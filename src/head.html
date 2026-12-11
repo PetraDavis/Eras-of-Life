@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eras of Life</title>
+<meta name="claude:search" content="A text-based life roleplay game played in the browser. You pick a name, gender, era and family class, then the game rolls your birthplace, religion, looks and family, and you live a whole life from birth to old age, season by season, spending energy on activities, making friends with friendship meters and answering story choices. It looks like an illustrated storybook with a changing seasonal landscape above a story box and choice buttons, similar to a slower, story-driven life simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, slow storybook game for a young player
+   IDEA an illustrated storybook page whose landscape changes with the season, era and birthplace
+   PICTURE the scene band: sky, hills, trees and a landmark of your homeland, recoloured each season
+   COLOUR the season owns the page field (spring green, summer blue, autumn rust, winter slate); white page, one accent from the season
+   TYPE Fraunces for titles, Nunito for story text and buttons
+   LAYOUT laptop: story column with a side panel of family, friends and journal; phone: one column, stats, scene, story, choices, then panels */
+:root{color-scheme:light dark;--field:#2e6b4f;--acc:#2e6b4f;--page:light-dark(#ffffff,#1a1c22);--ink:light-dark(#1e1d1b,#ece9e3);--soft:light-dark(#5d5a55,#b3afa8);--line:light-dark(#e4e0d8,#33363f);--tint:light-dark(#f4f2ee,#23262e);--good:light-dark(#2f7d3c,#7fd18c);--bad:light-dark(#b23a2a,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--field);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .6s}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,3vw) 40px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#fff;padding:4px 2px 12px}
+.top h1{font-size:28px}
+.top .where{font-size:15px;opacity:.92}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid.play{grid-template-columns:minmax(0,1fr) 330px;align-items:start}}
+.card{background:var(--page);border-radius:14px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.stats{padding:14px 18px;display:grid;gap:10px}
+.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.who h2{font-size:24px}
+.who .when{color:var(--soft);font-size:15px;white-space:nowrap}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px}
+.m{font-size:14px;color:var(--soft)}
+.m b{color:var(--ink);font-weight:800;float:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--tint);border-radius:5px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .5s}
+.row2{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:15px;color:var(--soft)}
+.row2 b{color:var(--ink)}
+.pips{display:inline-flex;gap:4px;vertical-align:middle;margin-left:6px}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc)}
+.pips i.on{background:var(--acc)}
+.scene{position:relative;width:100%;aspect-ratio:10/3;max-height:300px;overflow:hidden;border-radius:14px 14px 0 0}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.story{padding:20px clamp(16px,3vw,30px) 22px}
+.story h3{font-size:22px;margin-bottom:8px}
+.story p{margin:0 0 12px;max-width:66ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.chip{font-size:13px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--tint);white-space:nowrap}
+.chip.up{color:var(--good)}
+.chip.dn{color:var(--bad)}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 10px}
+.choices{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ch{min-height:48px;text-align:left;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--page);cursor:pointer;font-weight:800;line-height:1.3;transition:border-color .15s,transform .1s}
+.ch small{display:block;font-weight:600;color:var(--soft);font-size:14px;margin-top:2px}
+.ch:hover{border-color:var(--acc)}
+.ch:active{transform:translateY(1px)}
+.ch:focus-visible,.opt:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ch.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.ch.main small{color:#fff;opacity:.85}
+.ch:disabled{opacity:.5;cursor:not-allowed}
+.side{display:grid;gap:16px}
+.panel{padding:16px 18px}
+.panel h3{font-size:19px;margin-bottom:8px}
+.ppl{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.ppl li{font-size:15px;line-height:1.35}
+.ppl .n{font-weight:800}
+.ppl .s{color:var(--soft);font-size:14px}
+.fm{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.fm .bar{flex:1;margin:0}
+.log{max-height:280px;overflow:auto;font-size:14px;display:grid;gap:6px;padding-right:4px}
+.log div{border-left:3px solid var(--line);padding-left:8px}
+.log em{font-style:normal;color:var(--soft);font-size:13px;display:block}
+.empty{color:var(--soft);font-size:14px}
+/* creator */
+.create{padding:clamp(18px,3vw,32px);display:grid;gap:22px}
+.create h2{font-size:clamp(30px,4vw,44px)}
+.lead{color:var(--soft);margin:6px 0 0;max-width:60ch}
+.fld>label,.fld>.lab{display:block;font-weight:800;margin-bottom:8px}
+.fld input{font:inherit;font-size:17px;padding:11px 13px;border-radius:10px;border:2px solid var(--line);background:var(--page);color:var(--ink);width:min(100%,380px)}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.opt{text-align:left;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--page);cursor:pointer;min-height:48px}
+.opt b{display:block}
+.opt span{display:block;font-size:14px;color:var(--soft);line-height:1.35;margin-top:2px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--page))}
+.err{color:var(--bad);font-weight:800;font-size:15px;min-height:1.2em}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 22px;margin:0}
+.facts div{border-top:1px solid var(--line);padding-top:8px}
+.facts dt{font-size:14px;color:var(--soft)}
+.facts dd{margin:0;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns .ch{min-width:180px}
+.modal{position:fixed;inset:0;background:rgba(10,12,20,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.mbox{max-width:520px;width:100%;padding:22px}
+.mbox h3{font-size:22px;margin-bottom:8px}
+.mbox p{margin:0 0 16px}
+.foot{color:#fff;opacity:.85;font-size:13px;text-align:center;margin-top:18px}
+@media(max-width:600px){.scene{aspect-ratio:auto;height:150px}.top h1{font-size:24px}.story h3{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Eras of Life</h1><span class="where" id="where">A life, one season at a time</span></div>
+  <div id="app"><div class="card create"><h2>Loading your story…</h2></div></div>
+  <p class="foot">Your game saves itself in this browser. Working title, the name can change.</p>
+</div>

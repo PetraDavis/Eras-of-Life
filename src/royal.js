@@ -1,0 +1,77 @@
+// ===== ROYALTY (Middle Ages only). p.royal, p.heir, p.ruler, p.warn (ignored plot warnings)
+const ROYALT={England:['king','queen'],France:['king','queen'],'Byzantine Empire':['emperor','empress'],'Arabia and Persia':['sultan','sultana'],Japan:['emperor','empress'],Mali:['mansa','queen']};
+const PALACE={England:'a great stone castle with towers, a moat and hundreds of servants',France:'the royal palace on an island in the river, glowing with stained glass',
+ 'Byzantine Empire':'the Great Palace, full of golden mosaics, with gardens that run down to the sea','Arabia and Persia':'a palace of fountains, tiled courtyards and walled gardens',
+ Japan:'the imperial palace, with long wooden halls and quiet moss gardens',Mali:'the royal palace, with a great audience hall and drummers at the gates'};
+const MATCHLAND={England:['France','Castile','Scotland'],France:['England','Castile','Aragon'],'Byzantine Empire':['Hungary','Georgia','Serbia'],'Arabia and Persia':['Egypt','the Seljuk lands','Delhi'],Japan:['the Fujiwara clan','the Minamoto clan','the Taira clan'],Mali:['Songhai','Kanem','the Wolof kingdom']};
+const PLOTTER=['your cousin, who secretly wants the throne','a royal councilor who was paid by an enemy kingdom','a new kitchen helper, bribed by a rival noble family','a knight who blames your family for losing his lands','a smiling courtier who always gave the best gifts'];
+const isRoyal=()=>!!(st.p&&st.p.royal);
+const rT=()=>ROYALT[cty().n]||['king','queen'];
+function clsName(){const p=st.p;return p&&p.royal?'Royal family':CLSL[p.cls]}
+function rulerWord(){return rT()[st.p.g==='girl'?1:0]}
+function royalJob(l){const p=st.p,pc=p.g==='girl'?'princess':'prince';if(p.ruler)return `${rulerWord()} of ${cty().n==='Arabia and Persia'?'the realm':cty().n}`;if(p.heir)return l?`crown ${pc} and royal councilor`:`crown ${pc}`;return ['royal '+pc,'royal ambassador','royal governor'][Math.min(l,2)]}
+CAR.med.push({k:'royal',L:['royal','royal','royal'],e:'none',pay:60,royal:1});
+function royalize(p){const c=C.med[p.cn],T=ROYALT[c.n]||['king','queen'];p.royal=1;p.cls='rich';p.town=c.t[0];p.dad.job=T[0];p.mom.job=T[1];p.school=true;p.stype='tutor';
+ p.heir=p.sibs.some(s=>s.d>0)?0:1;p.coins=12;p.stats.health=cl(p.stats.health+4);p.warn=0;if(p.mg&&pr(.9)){p.mg=null}return p}
+const _rollR=rollLife;
+rollLife=function(f){if(f.cls!=='royal'||f.era!=='med')return _rollR(f.cls==='royal'?{...f,cls:'rich'}:f);return royalize(_rollR({...f,cls:'rich'}))};
+const _homeR=homeTxt;
+homeTxt=function(cls){return isRoyal()?PALACE[cty().n]||'a royal palace':_homeR(cls)};
+// teen path: royals do not apprentice or labor; they can train as knights
+const _teenStartR=A.teenStart;
+A.teenStart=function(){_teenStartR.apply(this,arguments);if(!isRoyal()||!st.sc||!st.sc.c)return;
+ st.sc.c=st.sc.c.filter(o=>!(o.a==='pathSet'&&(o.d==='apprentice'||o.d==='work')));
+ if(!st.sc.c.some(o=>o.d==='warrior'))st.sc.c.push({t:'Train as a knight',s:'Swords, horses and honor',a:'pathSet',d:'warrior'});
+ st.sc.t.push(st.p.heir?'As the heir to the throne, everyone watches what you choose.':'You are not the heir, so you have a little more freedom than your older sibling.')};
+// at 18 royals take up royal duties (knights may stay knights)
+const _uniGoR=A.uniGo;
+A.uniGo=function(k){const p=st.p;if(isRoyal()&&k==='work'&&(p.heir||p.path!=='warrior')){A.hire('royal',[p.heir?'You take up your duties as heir to the throne. You sit in on council meetings and learn how the realm is run.':'You take up royal duties: hosting guests, visiting towns and representing the crown.']);return}return _uniGoR.apply(this,arguments)};
+// yearly: royal duties pay, coronation check
+const _newYearR=newYear;
+newYear=function(){_newYearR.apply(this,arguments);const p=st.p;if(!p||!p.royal||st.dead)return;
+ if(st.adult&&!job()&&!p.college){p.career={k:'royal',lvl:0,perf:50,yrs:0}}
+ if(!st.adult)p.coins+=2};
+const REV=[
+{id:'r_feast',w:4,once:0,era:['med'],ages:[5,90],ok:isRoyal,h:'A royal feast',t:()=>[`The great hall is full of nobles, music and enough food for an army. ${st.age<13?'You are allowed to stay up late, as long as you behave.':'Everyone watches the royal table, including you.'}`],
+ c:()=>[['Charm the guests','Be the star of the night',()=>{if(lk()+st.p.tal.stage/2>=85){rbump('pop',4);bump('happy',4);return['You tell a funny story and the whole table laughs. A duke says you will be a fine ruler one day.']}bump('happy',-2);return['You try a joke. Only one old lady laughs, and she might have been coughing.']}],
+  ['Sneak food to the servants\' children','They never get treats like this',()=>{rbump('nice',4);bump('happy',4);return['You slip out with a napkin full of honey cakes. The kids in the kitchen cheer quietly. Their faces make your whole night.']}],
+  ['Sit still and be polite','Make your parents proud',()=>{bump('fam',5);return[`${st.p.mom.n} squeezes your hand under the table. It is boring, but it matters.`]}]]},
+{id:'r_lessons',w:3,once:0,era:['med'],ages:[6,15],ok:isRoyal,h:'Royal lessons',t:()=>['Your tutors have a full day planned: languages, history, manners, dancing, and how to greet a foreign king without insulting him.'],
+ c:()=>[['Study hard','A ruler must be wise',()=>{bump('smarts',3);if(st.p.gr!=null)gbump(2);return['You learn the names of every kingdom on the map. Your tutor actually smiles.']}],['Practice sword fighting','A ruler must be brave',()=>{bump('health',3);skill('sport',1);return['The master-at-arms knocks you down ten times. The eleventh time, you block him.']}],['Hide in the library','Escape for a while',()=>{bump('happy',4);skill('words',1);return['You find a book of old legends and read until a servant finds you. Worth it.']}]]},
+{id:'r_servant',w:3,once:1,era:['med'],ages:[5,14],ok:()=>isRoyal()&&st.npcs.length<npcCap(),h:'A friend in the kitchens',t:()=>{const n=makeNPC('neighbor');n.cls='poor';n.age=st.age;st.rsv=n.id;return[`You keep seeing ${n.first}, a servant's child about your age, peeking at you from the kitchen door.`]},
+ c:()=>{const n=npc(st.rsv);return[['Say hello','Who cares about rank?',()=>{meetNPC(n,12,true);rbump('nice',3);return[`${n.first} is shocked that you talked to ${P(n).o}. Soon you are sneaking off to play together whenever you can.`,say(n,'meet')]}],['Ignore them','Royals do not mix with servants',()=>{st.npcs=st.npcs.filter(x=>x.id!==n.id);return['You walk past. Your tutor nods approvingly. For some reason, you feel a little lonely.']}]]}},
+{id:'r_escape',w:3,once:0,era:['med'],ages:[10,19],ok:isRoyal,h:'Sneak out of the palace?',t:()=>['From the tower window you can see the busy market below. Real people, real noise, real fun. You have never been there without fifty guards.'],
+ c:()=>[['Sneak out in disguise','Borrow a servant\'s cloak',()=>{if(pr(.55)){bump('happy',7);skill('stage',1);return['Nobody recognizes you! You buy a pie with your own coin and watch a puppet show. Best day ever.']}bump('fam',-6);rbump('trouble',3);return['You get halfway to the gate before a guard spots your royal shoes. Your parents are NOT happy.']}],['Stay inside','It is too dangerous',()=>{bump('happy',-1);return['You watch the market from the window and imagine what it would be like.']}]]},
+{id:'r_ambassador',w:3,once:0,era:['med'],ages:[10,90],ok:isRoyal,h:'A visitor from far away',t:()=>[`An ambassador from ${R(MATCHLAND[cty().n]||['a distant land'])} arrives at court with gifts: spices, silk, and a very confused parrot.`],
+ c:()=>[['Ask about their land','Learn something new',()=>{bump('smarts',3);rbump('nice',2);return['The ambassador talks for hours. You learn more than a month of lessons.']}],['Show off your riches','Make them jealous',()=>{rbump('pop',3);if(pr(.4)){rbump('nice',-2);return['They look impressed, but later you hear they called you "a bit spoiled".']}return['They leave very impressed with your kingdom.']}],['Give a gift back','Be generous',()=>{bump('coins',-3);rbump('nice',3);return['You give them a fine cloak. They promise their ruler will hear of your kindness.']}]]},
+{id:'r_judge',w:3,once:0,era:['med'],ages:[16,90],ok:isRoyal,h:'Judging at court',t:()=>['Two farmers stand before you, both shouting. Each says the same cow is his. Everyone waits for your decision.'],
+ c:()=>[['Ask clever questions','Find the truth',()=>{if(st.p.stats.smarts+ri(-15,15)>=55){rbump('nice',3);rbump('pop',3);return['You ask what the cow likes to eat. Only one farmer knows. The truth comes out, and the court murmurs that you are wise.']}return['You ask lots of questions, but both farmers are good liars. You never figure it out.']}],['Split the difference','Each gets something',()=>{rbump('nice',2);return['You give the cow to one and a pig to the other. Nobody is thrilled, but nobody is angry.']}],['Side with the richer one','He might be useful later',()=>{bump('coins',4);rbump('nice',-4);return['The rich farmer sends you a fat purse later. The poor farmer walks home with nothing. People notice.']}]]},
+{id:'r_famine',w:2,once:0,era:['med'],ages:[20,90],ok:()=>isRoyal()&&(st.p.ruler||st.p.heir),h:'A hard winter',t:()=>['The harvest failed. People in the villages are going hungry, and the royal storehouses are full.'],
+ c:()=>[['Open the royal storehouses','Feed the people',()=>{bump('coins',-8);rbump('nice',6);bump('happy',3);return['Wagons of grain roll out to every village. People cheer your name in the streets.']}],['Keep the stores for the army','Safety first',()=>{rbump('nice',-5);if(pr(.3))st.p.warn=(st.p.warn||0)+1;return['The army is fed. The villages are not. You hear angry whispers in the city.']}]]},
+// ---- assassination plots (child plots always survivable)
+{id:'r_plot',w:3,once:0,era:['med'],ages:[8,90],ok:isRoyal,h:'Something is wrong',t:()=>{const k=R(['cup','stair','letter','shadow']);st.rplot=k;return[{cup:'Your evening drink smells strange, bitter, like almonds. Your dog sniffs it and backs away.',stair:'A heavy stone falls from the tower stairs and smashes right where you were about to step.',letter:'You find a note slipped under your door: "Not everyone at court is your friend. Watch the one who smiles most."',shadow:'In the middle of the night, you hear soft footsteps outside your door. Then they stop.'}[k],st.age<13?'Your heart pounds.':'Someone may be trying to harm you.']},
+ c:()=>[['Tell the guards right away','Let them handle it',()=>{const p=st.p;p.warn=0;if(pr(.6)){const w=R(PLOTTER);log(`Uncovered a plot against the royal family by ${w.replace('your ','a ')}.`);rbump('pop',3);return[`The guards search the palace. By morning they have caught the plotter: ${w}. They are taken away and you are safe.`]}bump('happy',-3);return['The guards double the watch. They find nothing, but nothing else happens either. You sleep with one eye open.']}],
+  ['Investigate it yourself','Find out who is behind this',()=>{const p=st.p;if(p.stats.smarts+ri(-20,20)>=55){p.warn=0;const w=R(PLOTTER);log('Uncovered a plot against the crown.');rbump('pop',5);bump('happy',6);bump('smarts',2);return['You follow the clues, ask careful questions, and notice who looks nervous at dinner.',`It was ${w}! You reveal it in front of the whole court. Everyone is stunned, and the plotter is caught.`]}p.warn=(p.warn||0)+1;return['You search for days but find nothing. Whoever it is, they are careful.']}],
+  ['Ignore it','It was probably nothing',()=>{const p=st.p;p.warn=(p.warn||0)+1;
+   if(st.adult&&p.warn>=3&&pr(.3)){st.dead=`The warnings were real. At ${st.age}, a plot against the crown finally succeeds, and your life ends far too soon. Bells ring across ${cty().n} and the whole kingdom mourns.`;log('Died in a plot against the crown.');A.dieScene();return null}
+   return[p.warn>=2?'You shrug it off again. But deep down, you know someone at court wants you gone. Maybe you should be more careful.':'You tell yourself it was nothing and try to forget it.']}]]},
+// ---- royal match
+{id:'r_wed',w:6,once:1,era:['med'],ages:[16,26],ok:()=>isRoyal()&&!partner(),h:'A royal match',t:()=>{const p=st.p,g=p.g==='girl'?'boy':'girl',land=R(MATCHLAND[cty().n]||['a neighboring kingdom']);const fc=C.med.find(x=>x.n===land)||R(C.med.filter((x,i)=>i!==p.cn));const key=fc.a[0][1];
+  const n=makeNPC('neighbor');n.g=g;n.first=R(NAMES[key][g==='girl'?'g':'b']);n.n=n.first;n.cls='rich';n.age=st.age+ri(-2,4);n.from=land;n.royalB=1;n.rel=p.rel;st.rwm=n.id;
+  return[`Your parents call you to the throne room. They have arranged a match with ${n.first}, the ${g==='girl'?'princess':'prince'} of ${land}. The marriage would join your two lands in peace.`,`${cap(P(n).s)} is said to be ${PERS[n.pers]} and ${n.looks>=70?'very good-looking':'pleasant-looking'}.`]},
+ c:()=>{const n=npc(st.rwm);return[['Accept the match','For peace and the crown',()=>{const p=st.p;meetNPC(n,22,true);p.partner=n.id;p.rs='engaged';n.rom=45;bump('fam',10);rbump('pop',4);log(`Agreed to a royal match with ${n.n} of ${n.from}.`);return[`${n.first} arrives with a long line of carriages and gifts. You meet properly for the first time.`,say(n,'meet'),'The whole kingdom starts planning a royal wedding.']}],
+  ['Ask to meet them first','No promises yet',()=>{meetNPC(n,15,true);st.p.partner=n.id;st.p.rs='dating';n.rom=35;return[`Your parents agree, a bit impatiently. ${n.first} comes to visit for the summer.`]}],
+  ['Refuse','You will choose your own love',()=>{bump('fam',-15);rbump('trouble',3);st.npcs=st.npcs.filter(x=>x.id!==n.id);return['Your father goes red in the face. "Do you know what this alliance means?" The match is off, and court is very frosty for a while.']}]]}},
+// ---- coronation
+{id:'r_crown',w:80,once:1,era:['med'],ages:[10,90],ok:()=>isRoyal()&&st.p.heir&&!st.p.ruler&&st.p.dad.dead&&st.age>=16,h:'The coronation',t:()=>[`After the days of mourning for ${st.p.dad.n}, the bells ring out. Today you will be crowned ${rulerWord()}.`,'The crown is heavier than it looks. Every noble in the land kneels as it is placed on your head.'],
+ c:()=>{const done=t=>{const p=st.p;p.ruler=1;if(st.adult){p.career={k:'royal',lvl:2,perf:50,yrs:0}}log(`Crowned ${rulerWord()} of ${cty().n}.`);D.push(['Crowned!',true]);bump('happy',8);return t};
+  return[['Promise to be fair','A just ruler',()=>{rbump('nice',5);return done(['"I will be fair to rich and poor alike." The crowd outside cheers so loudly the windows rattle.'])}],
+  ['Promise glory','A great ruler',()=>{rbump('pop',5);return done(['"Our kingdom will be the greatest in the world!" The nobles roar. The peasants hope it does not mean war.'])}],
+  ['Promise peace','A calm ruler',()=>{bump('happy',3);return done(['"There will be peace in my time." Mothers across the land breathe a little easier.'])}]]}},
+{id:'r_sibcrown',w:40,once:1,era:['med'],ages:[10,90],ok:()=>isRoyal()&&!st.p.heir&&st.p.dad.dead,h:'A new ruler',t:()=>{const s=st.p.sibs.find(x=>x.d>0);return[`Your older ${s&&s.g==='girl'?'sister':'brother'}${s?`, ${s.n},`:''} is crowned. You kneel with everyone else.`]},
+ c:()=>[['Support them loyally','Family first',()=>{bump('fam',6);rbump('nice',3);return['You become their most trusted advisor. Together you are a strong team.']}],['Feel a little jealous','It could have been you',()=>{bump('happy',-3);return['You smile at the ceremony, but later you stare at the throne a little too long.']}]]}
+];
+EV.push(...REV);for(const e of REV)EVM[e.id]=e;
+// a crowned ruler does not go job hunting
+const _adultActsR=adultActs;
+adultActs=function(){const o=_adultActsR();return isRoyal()&&st.p.ruler&&job()&&job().k==='royal'?o.filter(x=>x.a!=='jobBoard'):o};
