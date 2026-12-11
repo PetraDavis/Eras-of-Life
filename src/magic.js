@@ -1,11 +1,12 @@
 // ===== LOOKS LEVELS + STYLES (everyone) and MAGIC (Ancient + Middle Ages only)
 // Hooks in by wrapping existing block-level functions, so other files stay untouched.
-const lookLevel=v=>v>=84?'Stunning':v>=68?'Beautiful':v>=50?'Good-looking':v>=30?'Average':'Plain';
+const isBoy=g=>(g||(st&&st.p&&st.p.g))==='boy';
+const lookLevel=(v,g)=>v>=84?(isBoy(g)?'Dashing':'Stunning'):v>=68?(isBoy(g)?'Handsome':'Beautiful'):v>=50?'Good-looking':v>=30?'Average':'Plain';
 const STY={
- cute:{n:'Cute',d:'soft and friendly, so people trust you and want to protect you'},
+ cute:{n:'Cute',b:'Boyish',d:'soft and friendly, so people trust you and want to protect you'},
  classic:{n:'Classic',d:'the timeless kind of attractive'},
  striking:{n:'Striking',d:'bold features people remember'},
- scarypretty:{n:'Scary pretty',d:'beautiful but a little unsettling, so people are drawn in but nervous'},
+ scarypretty:{n:'Scary pretty',b:'Dangerously handsome',d:'beautiful but a little unsettling, so people are drawn in but nervous',bd:'handsome but a little unsettling, so people are drawn in but nervous'},
  intimidating:{n:'Intimidating',d:'sharp, serious looks that make people keep their distance or do what you say'},
  scary:{n:'Scary',d:'people are startled at first, but true friends see past it'},
  rugged:{n:'Rugged',d:'a tough, outdoorsy look'},
@@ -13,7 +14,8 @@ const STY={
  unusual:{n:'Unusual',d:'odd features that make you stand out'}
 };
 function rollStyle(v){const L=[['classic',22],['cute',14],['striking',12],['rugged',10],['mysterious',10],['unusual',10],['intimidating',8],['scarypretty',v>=55?7:0],['scary',v<60?6:0]];return wp(L)[0]}
-const styN=k=>STY[k||'classic'].n;
+const styN=(k,g)=>{const x=STY[k||'classic'];return (isBoy(g)&&x.b)||x.n};
+const styD=(k,g)=>{const x=STY[k||'classic'];return (isBoy(g)&&x.bd)||x.d};
 const myLook=()=>`${lookLevel(st.p.stats.looks)}, ${styN(st.p.style).toLowerCase()}`;
 // first impressions from your looks style, by their personality
 function styleReact(n){const s=st.p.style,pp=n.pers,lv=st.p.stats.looks,F=n.first;const has=(...a)=>a.includes(pp);
@@ -127,6 +129,17 @@ const SP={
   boost:p=>{p.tal.music=cl(p.tal.music+10,1,99);p.stats.happy=cl(p.stats.happy+5)},
   pw:[['Heal someone with light','Kind, and noticed',()=>{if(st.p.mg.dim)return['You try, but the light only flickers. You have not been very kind lately.'];rbump('nice',5);bump('happy',4);bump('fam',2);return['You heal a sick neighbor with warm light. They cry and thank you over and over.']},.1],['Sense the truth','Spot lies',()=>{bump('smarts',3);return['You can feel when someone is lying, like a cold breeze.']},.02]],
   end:'At the very end, people say the room fills with gentle light. Everyone there feels calm.'},
+ aracinia:{n:'Aracinia',a:'an',lv:[70,83],sty:['mysterious'],life:500,ageless:1,
+  birth:'In certain light, your newborn eyes have the faintest red shine. Your mother decides it must be the candle.',
+  kid:['You climb everything: trees, walls, the roof. You never fall, and spiders never bother you, not even once.','You can see in the dark better than the cat. Your eyes seem to catch a slight red hue at night.','You are patient and clever, and you can sit and watch something for hours without moving.'],
+  late:'Your irises have grown unusually large, so your eyes look deep and dark, with a red hue when the light hits them. Small tremors in the ground tell you who is coming before you see them.',
+  tell:'very large irises with a slight red hue',tshort:'unusually large irises',
+  weak:'Fire is very dangerous to you, bright open spaces drain your energy, and most people are terrified of spiders, so being found out is frightening.',
+  reveal:'One night, a terrible storm traps a little child on a cliff ledge. Without thinking, you leap, and your body changes. You become long and serpent-like, covered in scales from black to deep red, with eight fully red eyes, horns with a web strung between them, and great wings like spider legs joined by shining threads. Silk streams from the two spikes on your tail, and you lower the child safely to the ground. An ancient voice hums through the threads: "You are Aracinia. The rarest of us. Be gentle with your strength."',
+  glimpse:'your long, black-to-red scaled body, eight red eyes, and wings like spider legs strung with shining silk',
+  boost:p=>{p.stats.smarts=cl(p.stats.smarts+8);p.tal.art=cl(p.tal.art+15,1,99);p.tal.build=cl(p.tal.build+10,1,99)},
+  pw:[['Spin magical silk','Weave and sell',()=>{skill('art',2);bump('coins',4);return['You spin silk finer than anything in the market. A tailor pays a small fortune for one bolt.']},.05],['Feel the vibrations','Nobody can sneak up on you',()=>{heat(-5);bump('smarts',2);return['You lay your hand on the ground and feel every footstep in town. You know exactly who is near, and who is watching.']},.02],['Glide on your web-wings','At night, in true form',()=>{bump('happy',7);return['You glide over the sleeping town on your great silk-strung wings. It is the most free you have ever felt.']},.1],['Protect someone with your venom','Only when you must',()=>{rbump('nice',3);bump('fam',2);return['A wild animal corners a neighbor. You show a flash of fang and one warning drop of your venom, and it runs away. You never have to use it.']},.08]],
+  end:'At the very end of your many centuries, you spin a cocoon of shining silk in a quiet place. People say that on still nights, you can see threads glimmering in the moonlight.'},
  wechuge:{n:'wechuge',a:'a',lv:[52,66],sty:['intimidating','scary'],life:40,
   birth:'Your parents notice you never seem to feel the cold. You sleep happily with the blankets kicked off in the middle of winter.',
   kid:['Animals keep their distance from you. Even the family pet watches you from across the room.','You keep dreaming about a giant animal walking through the snow, and in the dream, it feels like you.','Other kids say your stare is a little unsettling, even when you are just thinking.'],
@@ -152,7 +165,7 @@ const ageless=()=>!!(spec()&&spec().ageless&&st.age>=25);
 const nxt=()=>({t:'Continue',s:st.yearly?'On to the next year':'On to the next season',a:'next',m:1});
 function spirit(v){const m=mg();if(!m||m.sp!=='wechuge'||!v)return;m.spirit=cl((m.spirit||0)+v)}
 function newMg(){return{sp:null,how:'',known:0,world:0,deals:[],gifts:{},curse:null,heat:0,clues:[],fed:0,visits:0,job:null,famKnows:0,escapes:0,lifeMod:0,caught:0,curses:0}}
-function heat(v){const m=mg();if(!m||!v)return;if(v>0)v=Math.round(v*(st.p.era==='med'?1.3:1)*(m.sp==='wechuge'&&m.known?1.4:1));m.heat=cl(m.heat+v);D.push([`Hunter danger ${v>0?'+':''}${v}`,v<0])}
+function heat(v){const m=mg();if(!m||!v)return;if(v>0)v=Math.round(v*(st.p.era==='med'?1.3:1)*(['wechuge','aracinia'].includes(m.sp)&&m.known?1.4:1));m.heat=cl(m.heat+v);D.push([`Hunter danger ${v>0?'+':''}${v}`,v<0])}
 function setSpecies(p,k,how){const s=SP[k],m=p.mg;m.sp=k;m.how=how;p.style=R(s.sty);
  if(how==='born'){p.stats.looks=ri(...s.lv);s.boost(p)}
  else{if(p.stats.looks<s.lv[0])p.stats.looks=s.lv[0]+ri(0,4);if(k==='fae')p.stats.smarts=Math.max(p.stats.smarts,72);m.known=1}}
@@ -165,7 +178,7 @@ rollLife=function(f){const p=_rollLife(f);p.style=rollStyle(p.stats.looks);p.mg=
 const _makeNPC=makeNPC;
 makeNPC=function(kind){const n=_makeNPC(kind);n.style=rollStyle(n.looks);if(mg()&&MAGIC_ERAS.includes(st.p.era)&&pr(.1)){const k=R(SPK);n.sp=k;n.secret=1;n.looks=ri(...SP[k].lv);n.style=R(SP[k].sty)}return n};
 const _looksWord=looksWord;
-looksWord=function(v){if(!st.p||!st.p.style)return _looksWord(v);const s=STY[st.p.style];return `${lookLevel(v).toLowerCase()}, with a ${s.n.toLowerCase()} look: ${s.d}`};
+looksWord=function(v){if(!st.p||!st.p.style)return _looksWord(v);return `${lookLevel(v).toLowerCase()}, with a ${styN(st.p.style).toLowerCase()} look: ${styD(st.p.style)}`};
 const _ensure=ensure;
 ensure=function(){_ensure();const p=st.p;if(!p)return;if(!p.style)p.style=rollStyle(p.stats.looks);if(p.mg===undefined)p.mg=MAGIC_ERAS.includes(p.era)?newMg():null};
 const _impression=impression;
@@ -342,7 +355,7 @@ const MEV=[
 {id:'m_reveal',w:6,once:1,ages:[13,17],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known,h:()=>`What you really are`,
  t:()=>{const s=spec();return[s.reveal,`Later, your ${R(['mother','father'])} sits you down. "Your great-grandmother was ${s.a} ${s.n}," ${R(['she','he'])} says quietly. "The blood skips some people. We hoped it had skipped you, to keep you safe."`]},
  c:()=>{const s=spec(),m=mg();const done=x=>{m.known=1;m.world=1;m.famKnows=1;m.revealAge=st.age;log(`Found out you are ${s.a} ${s.n}.`);x.push(`A few days later, a messenger from the hidden world finds you. "Welcome," it says. "There is a whole secret world of people like you." You can now visit the hidden world, and use your ${s.n} gifts.`);return x};
-  return[['Embrace it','This is who you are',()=>{bump('happy',8);return done(['You laugh, then cry, then laugh again. Everything about you finally makes sense.'])}],['Keep it a total secret','Tell nobody, ever',()=>{bump('happy',-2);heat(-5);return done(['You promise yourself nobody outside your family will ever know.'])}],['Tell your best friend','Trust them with it',()=>{const f=bestFriend();const x=[];if(f){const o=f.open+f.meter/3+(s===SP.angel?20:['vampire','demon','wechuge'].includes(m.sp)?-15:0);if(o>=55){fbump(f,10);f.kn=1;x.push(`${f.first} listens, then grins. "I always knew there was something cool about you." Your secret is safe with ${P(f).o}.`)}else{fbump(f,-12);heat(10);x.push(`${f.first} goes pale and backs away. By the next week, there are whispers around town.`)}}else x.push('You have nobody to tell yet.');return done(x)}]]}},
+  return[['Embrace it','This is who you are',()=>{bump('happy',8);return done(['You laugh, then cry, then laugh again. Everything about you finally makes sense.'])}],['Keep it a total secret','Tell nobody, ever',()=>{bump('happy',-2);heat(-5);return done(['You promise yourself nobody outside your family will ever know.'])}],['Tell your best friend','Trust them with it',()=>{const f=bestFriend();const x=[];if(f){const o=f.open+f.meter/3+(s===SP.angel?20:['vampire','demon','wechuge','aracinia'].includes(m.sp)?-15:0);if(o>=55){fbump(f,10);f.kn=1;x.push(`${f.first} listens, then grins. "I always knew there was something cool about you." Your secret is safe with ${P(f).o}.`)}else{fbump(f,-12);heat(10);x.push(`${f.first} goes pale and backs away. By the next week, there are whispers around town.`)}}else x.push('You have nobody to tell yet.');return done(x)}]]}},
 {id:'m_find',w:3,ages:[11,90],era:MAGIC_ERAS,ok:()=>mg()&&!mg().world&&(st.p.cls!=='rich'||pr(.08)),h:'A hidden door',
  ctx:()=>({v:known().length&&pr(.4)?'friend':R(['door','market'])}),
  t:c=>{if(c.v==='friend'){const f=R(known());c.f=f.id;f.sp=f.sp||R(SPK);f.spOpen=1;f.kn=1;return[`${f.n} pulls you aside, looking nervous. "Can you keep a secret?" For a moment, ${P(f).s} lets the human form slip, and you see what ${P(f).s} really is: ${spA(f.sp)}! "There is a whole world of people like me," ${P(f).s} whispers. "Want to see it?"`]}
@@ -367,7 +380,7 @@ const MEV=[
  ctx:()=>{const f=known().filter(n=>!n.kn&&!n.sp);const v=f.length&&pr(.5)?'friend':pr(.4)&&!mg().famKnows?'family':'stranger';return{v,f:v==='friend'?R(f).id:null}},
  t:c=>{const s=spec(),what=spKnown()&&pr(.75)?s.glimpse:'little flames dancing in your palm';const who=c.v==='friend'?npc(c.f).n:c.v==='family'?(sibName()||`your ${R(['mother','father'])}`):`a ${R(['nosy neighbor','traveling merchant','farmer\'s kid'])}`;c.who=who;return[`You thought you were alone. But ${who} saw ${what}. They are staring at you with huge eyes.`]},
  c:c=>{const m=mg(),s=spec(),cantLie=(s&&s.nolie&&m.known)||m.nolie===1;
-  const truth=()=>{m.caught++;const n=c.f&&npc(c.f);let o=(n?n.open+n.meter/3:c.v==='family'?st.p.fam:ri(20,70))-ERAS[st.p.era].strict*10;if(s&&m.known){if(m.sp==='angel')o+=20;if(['vampire','demon','wechuge'].includes(m.sp))o-=(m.sp==='wechuge'?22:15)}
+  const truth=()=>{m.caught++;const n=c.f&&npc(c.f);let o=(n?n.open+n.meter/3:c.v==='family'?st.p.fam:ri(20,70))-ERAS[st.p.era].strict*10;if(s&&m.known){if(m.sp==='angel')o+=20;if(['vampire','demon','wechuge','aracinia'].includes(m.sp))o-=(['wechuge','aracinia'].includes(m.sp)?22:15)}
    if(o>=45){if(n){fbump(n,10);n.kn=1}if(c.v==='family'){m.famKnows=1;bump('fam',6)}if(c.v==='stranger')heat(3);log(`Told ${c.who} your secret, and they kept it.`);return[`You tell ${c.who} the truth. There is a long silence. Then: "Okay. Wow. I will keep your secret." You feel a weight lift off your shoulders.`]}
    if(n)fbump(n,-15);if(c.v==='family'){m.famKnows=1;bump('fam',-10);heat(3);return['Your family is frightened. They need time. But they are still your family, and they promise not to tell anyone.']}heat(18);return[`${cap(c.who)} backs away, scared. "Stay away from me!" Soon there are whispers around town.`]};
   const lie=()=>{if(cantLie){if(m.nolie===1&&!(s&&s.nolie&&m.known)){m.nolie=2;const r=[`"It was just a trick of the light," you say.`,curse('breaking your vow')];heat(4);return r}heat(10);return['You open your mouth to lie, but the words will not come out. You can not tell a lie. You just stand there, and that looks even stranger.']}
@@ -394,7 +407,7 @@ const MEV=[
  c:c=>{const n=npc(c.f);return[['Tell the truth','Trust an old friend',()=>{if(n.meter>=50||n.open>=50){n.kn=1;fbump(n,8);return[`You tell ${n.first} everything. ${cap(P(n).s)} laughs. "That explains SO much." Your secret is safe.`]}fbump(n,-10);heat(12);return[`${n.first} looks scared and leaves quickly. You hear whispers soon after.`]}],['Blame good luck','"Clean living!"',()=>{heat(4);return[`${n.first} laughs, but does not look totally convinced.`]}],['Move away for a while','Before people notice',()=>{const p=st.p;p.town=R(cty().t.filter(x=>x!==p.town))||p.town;mg().heat=0;mg().moved=1;for(const x of known())x.meter=cl(x.meter-10);log(`Moved to ${p.town} so nobody would notice you were not aging.`);return[`You move to ${p.town} where nobody knows how old you really are. It is lonely starting over.`]}]]}},
 {id:'m_tellpartner',w:4,once:1,ages:[16,110],era:MAGIC_ERAS,ok:()=>spKnown()&&partner()&&!partner().sp&&!partner().kn&&(partner().rom||0)>=45,h:'Your biggest secret',
  t:()=>{const n=partner();return[`Things with ${n.first} are getting serious. But ${P(n).s} does not know you are ${spA(mg().sp)}. Should you tell ${P(n).o}?`]},
- c:()=>{const n=partner();return[['Tell them everything','No secrets in love',()=>{const o=n.open+(n.rom||40)/2+(mg().sp==='angel'?15:['vampire','demon','wechuge'].includes(mg().sp)?-12:0);if(o>=70){n.kn=1;n.rom=cl((n.rom||40)+12);return[`${n.first} is quiet for a long time. Then ${P(n).s} takes your hand. "You are still you. I love you." Romance across worlds!`]}n.rom=cl((n.rom||40)-20);heat(6);return[`${n.first} is shocked and needs time apart. ${cap(P(n).s)} promises not to tell, but things are rocky now.`]}],['Keep it hidden','For now',()=>{bump('happy',-2);return['You keep your secret. Sometimes it feels like a wall between you.']}]]}},
+ c:()=>{const n=partner();return[['Tell them everything','No secrets in love',()=>{const o=n.open+(n.rom||40)/2+(mg().sp==='angel'?15:['vampire','demon','wechuge','aracinia'].includes(mg().sp)?-12:0);if(o>=70){n.kn=1;n.rom=cl((n.rom||40)+12);return[`${n.first} is quiet for a long time. Then ${P(n).s} takes your hand. "You are still you. I love you." Romance across worlds!`]}n.rom=cl((n.rom||40)-20);heat(6);return[`${n.first} is shocked and needs time apart. ${cap(P(n).s)} promises not to tell, but things are rocky now.`]}],['Keep it hidden','For now',()=>{bump('happy',-2);return['You keep your secret. Sometimes it feels like a wall between you.']}]]}},
 // modern: photos, cameras, social media
 {id:'m_photo',w:3,ages:[11,110],era:['mod'],ok:()=>spKnown()&&!st.done['mp'+st.year],h:'Caught on camera',
  t:()=>{st.done['mp'+st.year]=1;const f=bestFriend();return[`${f?f.n:'Someone'} posts a photo of you online, and your tell shows up clear as day: ${spec().tell.split(',')[0]}. People are already commenting "is that edited??"`]},
@@ -421,7 +434,7 @@ const MEV=[
    kind:`Even though you are rivals, ${F} never says anything about your looks. That is just not ${P(n).p} style.`};
   t.push(L[n.pers]||`${F} makes a snide comment about your ${sn} look.`);
   if(n.pers==='nosy'&&spKnown())heat(5);
-  if(lv>=84||s==='scarypretty'){t.push(`Honestly, it is because your ${lookLevel(lv).toLowerCase()==='stunning'?'stunning':'scary pretty'} looks make ${P(n).o} extra jealous.`);rvbump(n,3,1)}
+  if(lv>=84||s==='scarypretty'){t.push(`Honestly, it is because your ${lv>=84?lookLevel(lv).toLowerCase():styN('scarypretty').toLowerCase()} looks make ${P(n).o} extra jealous.`);rvbump(n,3,1)}
   if(n.pers==='kind')rvbump(n,-6,1);
   return t},
  c:c=>{const n=npc(c.r);return[['Laugh it off','Confidence',()=>{rbump('pop',2);rvbump(n,-3);return['You laugh it off. Your confidence makes their words fall flat.']}],['Fire back','Two can play',()=>{rvbump(n,8);rbump('trouble',2);return['You fire back with something about their looks. Now it is personal.']}],['Be kind anyway','Rise above',()=>{rvbump(n,n.pers==='kind'||n.pers==='shy'?-12:-6);rbump('nice',3);return[`You say something nice to ${n.first} instead. ${cap(P(n).s)} has no idea how to react.`]}]]}}
@@ -429,7 +442,7 @@ const MEV=[
 EV.push(...MEV);for(const e of MEV)EVM[e.id]=e;
 
 // ===== side panels: looks + magic
-function lookPanel(){const p=st.p,s=STY[p.style||'classic'];return `<section class="card panel"><h3>Your looks</h3><p class="empty" style="color:var(--ink)"><b>${esc(lookLevel(p.stats.looks))}, ${esc(s.n.toLowerCase())}.</b> ${esc(cap(s.d))}.</p></section>`}
+function lookPanel(){const p=st.p,s=STY[p.style||'classic'];return `<section class="card panel"><h3>Your looks</h3><p class="empty" style="color:var(--ink)"><b>${esc(lookLevel(p.stats.looks))}, ${esc(styN(p.style).toLowerCase())}.</b> ${esc(cap(styD(p.style)))}.</p></section>`}
 function magicPanel(){const p=st.p,m=mg();if(!m)return '';const s=spec(),L=[];
  if(s&&m.known){L.push([cap(s.n),{born:'Born this way',deal:'Changed by a fae deal, so it can be undone',rite:'Changed by the Rite of Change, forever'}[m.how]]);L.push(['Human form tell',cap(s.tell)]);L.push(['Weakness',s.weak]);if(m.sp==='angel'&&m.dim)L.push(['Your light','Dim. Be kind and honest to get it back'])}
  else if(s&&m.clues.length)L.push(['Strange signs',`${m.clues.length} so far. Something about you is different.`]);
@@ -488,3 +501,77 @@ A.wildOut=function(){const m=mg(),t=[];spirit(-60);heat(15);log('Lost control of
  return t};
 const _magicPanelW=magicPanel;
 magicPanel=function(){const h=_magicPanelW();if(!wch()||!h)return h;return h.replace('<ul class="ppl">',()=>`<ul class="ppl"><li><span class="n">Wild spirit</span><div class="s">${esc(spiritW(mg().spirit||0))}</div></li>`)};
+// ===== Aracinia extras
+const arc=()=>!!(mg()&&mg().sp==='aracinia'&&mg().known);
+const _impressionA=impression;
+impression=function(n){const r=_impressionA(n);const m=mg();if(arc()&&n.sp&&(n.spOpen||n.hidden)){const d={fae:[5,`${n.first} is delighted by you. Fae adore Aracinia silk.`],vampire:[4,`${n.first} nods at you with quiet respect.`],wechuge:[4,`${n.first} looks at you like an equal.`],elf:[-3,`${n.first} is polite, but nervous about your venom.`],dryad:[-3,`${n.first} keeps a careful distance. Venom makes dryads nervous.`],merfolk:[-3,`${n.first} keeps a little distance.`]}[n.sp];if(d){r.s+=d[0];r.notes.push(d[1])}}
+ else if(m&&m.sp==='aracinia'&&!n.kn&&!n.sp&&st.age>=12&&['dreamy','curious','artsy'].includes(n.pers)){r.s+=3;r.notes.push(`${n.first} finds your deep, mysterious eyes fascinating.`)}
+ r.s=cl(r.s,5,60);return r};
+const _beginSeasonA=beginSeason;
+beginSeason=function(){_beginSeasonA();if(arc()&&st.season===1&&!st.yearly&&st.energy>1){st.energy--;if(st.sc)st.sc.t.push('The bright, open summer days drain you. You have 1 less energy this season.')}};
+const ARAEV=[{id:'m_fire',w:2,ages:[10,600],era:MAGIC_ERAS,ok:()=>arc()&&!st.done['mfire'+st.year],h:'Fire!',
+ t:()=>{st.done['mfire'+st.year]=1;return[R(['A barn catches fire at the edge of town, and people are trapped inside.','Sparks from a bonfire fly toward you. Fire is the one thing that can really hurt you.'])]},
+ c:()=>[['Help anyway, carefully','Brave',()=>{if(pr(.6)){rbump('nice',4);bump('happy',4);return['You use your silk to lower people out of a window, far from the flames. Everyone gets out safe.']}bump('health',-10);return['You help, but the fire singes you badly. It takes a long time to heal.']}],['Stay far back','Fire is too dangerous for you',()=>{bump('happy',-2);return['You stay back and call for help. It is the safe choice, but it is hard to watch.']}]]}];
+EV.push(...ARAEV);for(const e of ARAEV)EVM[e.id]=e;
+
+// ===== GOVERNMENT ATTENTION: m.gov. Rises when your secret spreads. Stages: rumors, watched, the knock, caught.
+const futB=()=>typeof isFut==='function'&&isFut()&&FB();
+const futD=()=>typeof isFut==='function'&&isFut()&&!FB();
+function govWho(){if(futB())return'the Special Beings Office';if(futD())return'government enforcers';return{anc:'the king\'s soldiers and temple priests',med:'the lord\'s guards and church inquisitors',c19:'detectives from a secret government office',c50:'men in dark suits from a secret agency',mod:'a secret government agency'}[st.p.era]||'the authorities'}
+function govPlace(){if(futB())return'a bright, clean Special Beings Office center';if(futD())return'a locked government facility';return{anc:'a cell beneath the palace',med:'a cold tower room in the church',c19:'a locked room in an unmarked government building',c50:'a secret base out in the desert',mod:'a hidden lab with no windows'}[st.p.era]||'a secret place'}
+function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia'].includes(m.sp)?1.5:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
+const _heatG=heat;
+heat=function(v){_heatG(v);if(v>=8&&(spKnown()||hasGift()))gov(Math.round(v*.5))};
+const _magicYearG=magicYear;
+magicYear=function(){_magicYearG();const m=mg();if(!m)return;if(m.gov>0)m.gov=Math.max(0,m.gov-3);if(m.govJob&&st.age>=16){bump('coins',3);bump('happy',-3);if(st.age>=5)st.msg=(st.msg||[]).concat([`You still work secretly for ${govWho()}, helping them find magical people. The pay is good, but it feels wrong.`])}};
+const govOk=()=>mg()&&(spKnown()||hasGift())&&!st.gc;
+const GOVEV=[
+{id:'g_rumor',w:4,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=20&&mg().gov<40&&!st.done['gr'+st.year],h:'Strange rumors',
+ t:()=>{st.done['gr'+st.year]=1;return[st.p.era==='mod'?'A local news post mentions "a strange sighting" near your home. A neighbor keeps looking at you funny.':'People in town are gossiping about "something strange" going on with you. A neighbor crosses the road to avoid you.']},
+ c:()=>{const o=[['Lie low','Be as normal as possible',()=>{gov(-8);bump('happy',-2);return['You keep your head down for a while. The gossip slowly moves on to someone else.']}],['Make up a story','Explain it away',()=>{if(spec()&&spec().nolie&&mg().known)return['You can not lie, so you just shrug and change the subject. People keep whispering.'];if(pr(.3+st.p.stats.smarts/200)){gov(-12);return['Your story is so boring and believable that people forget all about it.']}gov(3);return['Your story has holes in it. People whisper even more.']}]];
+  if(mg().world)o.push(['Ask hidden-world friends to cover for you','They know how',()=>{gov(-15);return['Your friends from the hidden world spread a different, more boring explanation. It works.']}]);return o}},
+{id:'g_watch',w:5,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=40&&mg().gov<65&&!st.done['gw'+st.year],h:'Being watched',
+ t:()=>{st.done['gw'+st.year]=1;const f=bestFriend();return[`${st.p.era==='mod'?'A drone hovers over your street a little too often, and a car with tinted windows parks outside.':'A stranger has moved in nearby, and he always seems to be watching you.'} ${f?`${f.first} says someone asked ${P(f).o} a lot of questions about you.`:''} You are pretty sure it is ${govWho()}.`]},
+ c:()=>[['Act extra normal','Give them nothing',()=>{gov(-6);bump('happy',-3);return['You live the most boring life possible for months. It is exhausting.']}],['Find out who is watching','Turn the tables',()=>{if(pr(.35+st.p.stats.smarts/250)){gov(-12);return['You figure out who they are and quietly feed them false clues. They start looking in the wrong places.']}gov(6);return['You get too close and they notice you noticing. Uh oh.']}],['Warn your family','They should know',()=>{const m=mg();m.famKnows=1;bump('fam',3);gov(-2);return['You warn your family. They promise to keep their stories straight if anyone comes asking.']}]]},
+{id:'g_knock',w:9,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=65,h:'A knock at the door',
+ t:()=>[`There is a knock at the door. It is ${govWho()}. ${futB()?'"We just need you to come in and register," they say politely.':'"We need you to come with us," they say.'}`],
+ c:()=>{const m=mg(),p=st.p,o=[];
+  if(futB())o.push(['Agree to register','Be watched, but free',()=>{m.gov=10;m.govRec='Registered with the Special Beings Office';log('Registered with the Special Beings Office.');bump('happy',-3);return['You fill out forms, do a few gentle tests and get an ID card. You can go home, but they will check in on you.']}]);
+  o.push(['Talk your way out','Be smart and charming',()=>{if(pr(.25+p.stats.smarts/300+p.stats.looks/400)){gov(-25);return['You stay calm and polite and answer every question so boringly that they leave, confused.']}gov(5);return A.gCatch(['They do not buy it.'])}]);
+  o.push(['Use your powers to escape','Risky',()=>{if(pr(.5)){gov(15);return A.gFlee(['You escape in a blur of magic.'])}return A.gCatch(['They were ready for magic. It does not work.'])}]);
+  o.push(['Run and hide','Leave everything',()=>A.gFlee(['You slip out the back and run.'])]);
+  const ally=st.npcs.find(n=>n.kn&&n.met&&!n.dead&&!n.far&&n.meter>=65);
+  if(ally)o.push([`Let ${ally.first} help you`,'A loyal friend',()=>{fbump(ally,8);gov(-30);log(`${ally.n} helped you escape the authorities.`);return[`${ally.first} creates a distraction outside, and you get away. Later, ${P(ally).s} grins at you. "That is what friends are for."`]}]);
+  if(p.cls==='rich'&&p.coins>=15)o.push(['Pay them to go away','15 coins',()=>{bump('coins',-15);m.gov=10;return['Money talks. The file on you is quietly lost.']}]);
+  o.push(['Go with them','Face it',()=>A.gCatch([])]);return o}}
+];
+EV.push(...GOVEV);for(const e of GOVEV)EVM[e.id]=e;
+function govQ2(){const e=st.p.era;return e==='anc'||e==='med'?R(['"Are you a servant of the devil?"','"Did you curse the crops?"']):'"Where is the hidden world? How do people get in?"'}
+function govTest(){const k=mg().sp;return{wechuge:'They put you in a hot room to find your weakness, then measure your strength',aracinia:'They take silk and venom samples, then shine bright lights on you to find your weakness',merfolk:'They keep you in a dry room to see how long you last, then test your voice',vampire:'They open a curtain to see what sunlight does, then test your hearing',dryad:'They take you far from any trees and watch you weaken',fae:'They test whether you can lie, and wave iron near you'}[k]||'They test your powers, your senses and your weaknesses, writing everything down'}
+Object.assign(A,{
+ gFlee(t){const p=st.p,m=mg();const nt=R(cty().t.filter(x=>x!==p.town))||p.town;p.town=nt;m.gov=40;m.heat=Math.max(0,m.heat-20);m.moved=1;for(const n of known())n.meter=cl(n.meter-12);log(`Ran from ${govWho()} and started over in ${nt}.`);bump('happy',-6);return t.concat([`You start a whole new life in ${nt}. Nobody knows you here. It is lonely, but you are free.`])},
+ gCatch(t){st.gc={hb:0,strong:0,coop:0,gave:0};log(`Was taken by ${govWho()}.`);bump('happy',-8);scene('Taken',t.concat([`You are taken to ${govPlace()}. A stern person sits across a table from you. "What are you, and who else knows? Who else is like you?"`]),[{t:'Tell the truth about yourself, protect the others',s:'Give them nothing about your friends',a:'gc',d:'q1a'},{t:'Stay silent',s:'Say nothing at all',a:'gc',d:'q1b'},{t:'Trade names for better treatment',s:'Give away friends',a:'gc',d:'q1c'},{t:'Lie',s:'Smarts help',a:'gc',d:'q1d'}]);return null},
+ gc(k){const g=st.gc,m=mg(),t=[];let next=null;
+  if(k==='q1a'){bump('happy',2);t.push('You tell them what you are, but you refuse to name anyone else. Hidden-world folk will respect that.');next='q2'}
+  if(k==='q1b'){bump('happy',-2);t.push('You stare at the wall and say nothing. They sigh and write something down.');next='q2'}
+  if(k==='q1c'){g.gave=1;g.coop++;bump('happy',-8);for(const n of st.npcs.filter(n=>n.kn||(n.sp&&n.spOpen)))if(n.met){fbump(n,-25,1);n.betrayed=1}t.push('You give them names. They treat you better after that, but you feel sick about it. Your magical friends will find out.');next='q2'}
+  if(k==='q1d'){if(spec()&&spec().nolie&&m.known){t.push('You try to lie, but you can not. You end up saying nothing.')}else if(pr(.25+st.p.stats.smarts/200))t.push('Your lies are convincing. They are not sure what to believe.');else t.push('They catch you in a lie right away.');next='q2'}
+  if(next==='q2'){scene('Questions',t.concat([`Then they ask: ${govQ2()}`]),[{t:'Deny everything',s:'Calm and steady',a:'gc',d:'q2a'},{t:'Tell them',s:'Make it stop',a:'gc',d:'q2b'},{t:'Stay silent',s:'Brave',a:'gc',d:'q2c'}]);return}
+  if(k==='q2a'||k==='q2b'||k==='q2c'){if(k==='q2b'){g.coop++;bump('happy',-5);t.push(st.p.era==='anc'||st.p.era==='med'?'You tell them the truth: you are not evil, and you never cursed anything. They do not seem to believe you.':'You tell them a little about the hidden world. You hope your friends there will forgive you.')}else if(k==='q2c'){bump('happy',2);t.push('You say nothing. It is hard, but you are proud of yourself.')}else t.push('You deny it all. They write a long note.');
+   scene('Tests',t.concat([`Over the next few weeks, they run tests. ${govTest()}. Each one leaves you tired.`]),[{t:'Show your full power',s:'They will want to keep you longer',a:'gc',d:'t1'},{t:'Hold back and seem weaker',s:'Maybe they will lose interest',a:'gc',d:'t2'}]);return}
+  if(k==='t1'||k==='t2'){if(k==='t1'){g.strong=1;bump('health',-5);t.push('You show them what you can do. Their eyes go wide, and they whisper excitedly.')}else{g.hb=1;bump('health',-3);t.push('You hold back and seem much weaker than you are. They look a little disappointed.')}
+   const th=st.p.era==='anc'||st.p.era==='med'?R(['"Cooperate, or you will stand trial for witchcraft."','"Help us, or your family loses its land."']):futD()?'"Help us, or your social score drops to zero, forever."':R(['"Cooperate and you could go home by spring. Refuse and you stay here."','"We could bring your family in for questions too."','"Help us, or everyone in your town finds out what you are."']);
+   scene('Pressure',t.concat([`They take away your letters and your window, then say: ${th}`]),[{t:'Agree to work for them',s:'Go home, but at a price',a:'gc',d:'deal'},{t:'Refuse',s:'Stay brave',a:'gc',d:'ref'}]);return}
+  if(k==='deal'){m.govJob=1;m.gov=5;m.govRec=`Agreed to secretly work for ${govWho()}`;st.gc=null;bump('happy',-6);log(`Agreed to secretly work for ${govWho()} to be released.`);scene('Free, for a price',[`You sign their papers. They let you go home, but now you secretly work for them, helping find other magical people. Every year it will feel a little more wrong.`],[nxt()]);return}
+  if(k==='ref'){bump('happy',4);bump('happy',-6);const o=[{t:'Try to escape',s:'Plan carefully',a:'gc',d:'esc'}];const help=m.world||st.npcs.some(n=>n.kn&&n.met&&!n.dead&&n.meter>=50);if(help)o.push({t:'Wait for rescue',s:'Your friends will come',a:'gc',d:'res'});o.push({t:'Wait to be released',s:g.hb?'They may decide you are harmless':'It could take a long time',a:'gc',d:'rel'});
+   scene('Holding on',['You refuse. They are not happy, but you feel braver than ever. In the next cell, another magical prisoner whispers that you are not alone.'],o);return}
+  if(k==='esc'){if(pr(.3+st.p.stats.smarts/250+(g.strong?0:.1))){st.gc=null;m.govRec=`Escaped from ${govPlace()}`;log(`Escaped from ${govWho()}.`);m.escapes++;scene('Escape!',A.gFlee(['Late one night, you slip out through a gap nobody else noticed and run for your life.']),[nxt()]);return}bump('health',-5);bump('happy',-6);scene('Caught again',['They catch you before you reach the gate. They watch you more closely now.'],[{t:'Wait to be released',s:'Nothing else to do',a:'gc',d:'rel'}]);return}
+  if(k==='res'){st.gc=null;m.govRec=`Rescued from ${govPlace()} by friends`;log('Rescued by friends from a secret prison.');bump('happy',8);scene('Rescued!',A.gFlee(['One night the lights go out. Your friends from the hidden world burst in, and you all run out together into the dark.']),[nxt()]);return}
+  if(k==='rel'){st.gc=null;const quick=g.hb&&!g.strong&&pr(.7);bump('happy',quick?-4:-12);bump('health',quick?0:-5);m.gov=25;m.govRec=`Held by ${govWho()} for ${quick?'a season':'over a year'}, then released`;log(m.govRec+'.');scene('Released',[quick?'After a season, they decide you are not dangerous after all, and let you go home. They will still keep an eye on you.':'You are held for more than a year. Then one day, the door opens, and they let you go. Home has never looked so good.'],[nxt()]);return}
+ }
+});
+// life summary rows for government + Aracinia handled by species row
+const _renderEndG=renderEnd;
+renderEnd=function(){_renderEndG();const m=mg();if(!m||!m.govRec)return;const dl=document.querySelector('#app .facts');if(dl)dl.insertAdjacentHTML('beforeend',`<div><dt>The government</dt><dd>${esc(m.govRec)}</dd></div>`)};
+const _magicPanelG=magicPanel;
+magicPanel=function(){const h=_magicPanelG();const m=mg();if(!h||!m||!(m.gov>=15))return h;return h.replace('</ul>',()=>`<li><span class="n">Government attention</span><div class="s">${m.gov>=65?'Very high. They are coming':m.gov>=40?'High. You are being watched':'Rumors are spreading'}</div></li></ul>`)};

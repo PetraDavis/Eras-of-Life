@@ -8,7 +8,9 @@ const TEACH=[
  {k:'creatures',n:'Tobias Underhill',sp:'giant',pers:'kind',c:'Magical creatures',d:'A gentle half-giant with a pocket full of baby moon-moths.'},
  {k:'history',n:'Sable',sp:'vampire',pers:'bookish',c:'Hidden-world history',d:'Was actually there for most of it.'},
  {k:'hunters',n:'Master Orrin Stonebrow',sp:'dwarf',pers:'stubborn',c:'Hiding from hunters',d:'Gruff and strict, but he has kept hundreds of students safe.'},
- {k:'fae',n:'Pell',sp:'fae',pers:'funny',c:'Fae deal rules',d:'Never answers a question directly. Somehow you still learn a lot.'}
+ {k:'fae',n:'Pell',sp:'fae',pers:'funny',c:'Fae deal rules',d:'Never answers a question directly. Somehow you still learn a lot.'},
+ {k:'silk',n:'Veyra Nightloom',sp:'aracinia',pers:'kind',c:'Silk and weaving magic',d:'A gentle Aracinia with huge dark eyes who never raises her voice.'},
+ {k:'spirit',n:'Hale Frostmantle',sp:'wechuge',pers:'calm',c:'Calming the wild spirit',d:'A towering wechuge with icy hands and the calmest voice you have ever heard.'}
 ];
 const tch=k=>TEACH.find(t=>t.k===k);
 const msOn=()=>!!(st.p&&st.p.ms&&!st.p.ms.grad&&!st.p.ms.quit);
@@ -37,6 +39,8 @@ Object.assign(A,{
   if(k==='history'){msGr(2+mb);bump('smarts',3);t.push(R(['Sable tells you about the great hiding, when all the magical folk vanished from the normal world in a single night. "I remember it well," she says.','You learn why dwarves and elves still argue about a bridge built eight hundred years ago.']))}
   if(k==='hunters'){msGr(2+mb);heat(-10);t.push(R(['Master Orrin teaches you how to spot a hunter in a crowd, and how to vanish before they spot you.','You practice blending in until Master Orrin grunts, which from him is high praise.']))}
   if(k==='fae'){msGr(2+mb);s.faeWise=1;t.push(R(['Pell teaches you that every fae deal has a loophole, if you are clever enough to find it.','"Never say thank you to a fae," Pell says. "It means you owe them." You write that down twice.']))}
+  if(k==='silk'){msGr(2+mb);skill('art',2);if(mg().sp==='aracinia'&&mg().known){bump('coins',2);t.push('Veyra shows you how to spin silk strong enough to hold a horse and fine enough to see through.')}else t.push(R(['Veyra teaches you to weave enchanted thread that keeps its wearer warm.','You learn why Aracinia silk is worth more than gold in the night market.']))}
+  if(k==='spirit'){msGr(2+mb);if(m.sp==='wechuge'&&m.known){spirit(-20-mb*3);t.push(R(['Hale teaches you to breathe slowly and picture deep snow until the wild spirit inside you lies down to sleep.','You practice with Hale, letting the spirit rise a little and then calming it back down. You feel more in control than ever.']))}else{heat(-2);bump('happy',2);t.push(R(['Hale teaches the class how to stay calm when strong feelings take over, magical or not.','You learn the old stories of the wechuge, and why they need friends who are not afraid of them.']))}}
   if(k==='mates'){bump('happy',4);const ms=msMates();if(!ms.length||(ms.length<4&&pr(.5)))meet=msMate();else{const n=R(ms);fbump(n,6);t.push(`You and ${n.first} ${R(['practice spells on the roof','swap snacks from both worlds','race moon-moths down the hall'])}.`)}}
   if(k!=='mates'&&pr(.2)&&msMates().length<5)meet=msMate();
   // sneaking risk
