@@ -107,7 +107,7 @@ function renderPlay(){
  $('app').innerHTML=`<div class="grid play"><div class="card">
  <div class="stats"><div class="who"><h2>${esc(fullName(p.name,p.last,p.nk))}</h2><span class="when">${when}</span></div>
  <div class="meters">${meter('Happiness',ss.happy)}${meter('Health',ss.health)}${meter('Smarts',ss.smarts)}${meter('Looks',ss.looks)}</div>
- <div class="row2"><span>Family: <b>${clsName()}</b></span><span>Coins: <b>${p.coins}</b></span>${st.age>=8&&p.repu?`<span>Known as: <b>${repLabel()}</b></span>`:''}${p.gr!=null&&!st.adult&&((st.age<13&&p.school&&st.age>=6)||p.path==='school')?`<span>Grades: <b>${grL(p.gr)}</b></span>`:''}${p.clan?`<span>Clan honor: <b>${p.clan.honor}</b></span>`:''}${p.job?`<span>Job: <b>${esc(p.job.n)}</b></span>`:''}${st.adult&&job()?`<span>Job: <b>${esc(cap(jt()))}</b></span>`:''}${st.adult&&p.college?`<span>Studying: <b>${esc(p.major)}</b></span>`:''}${p.debt?`<span>Debt: <b>${p.debt}</b></span>`:''}${p.fame>=20&&typeof fameL==='function'?`<span>Fame: <b>${fameL()}</b></span>`:''}${p.jailT>0?`<span>In jail: <b>${p.jailT} ${st.yearly?'yr':'seasons'} left</b></span>`:''}${p.immig&&st.year-p.immig.y<6?`<span>From: <b>${esc(p.immig.from)}</b></span>`:''}${p.path&&p.path!=='school'&&st.age>=13&&!st.adult?`<span>Path: <b>${esc({apprentice:'Apprentice '+(p.trade||''),faith:'Faith and learning',warrior:'Warrior training',work:'Working',tutor:'Tutor'}[p.path])}</b></span>`:''}${pips}</div></div>
+ <div class="row2"><span>Family: <b>${clsName()}</b></span><span>Coins: <b>${p.coins}</b></span>${st.age>=8&&p.repu?`<span>Known as: <b>${repLabel()}</b></span>`:''}${p.gr!=null&&!st.adult&&((st.age<13&&p.school&&st.age>=6)||p.path==='school')?`<span>Grades: <b>${grL(p.gr)}</b></span>`:''}${p.clan?`<span>Clan honor: <b>${p.clan.honor}</b></span>`:''}${p.job?`<span>Job: <b>${esc(p.job.n)}</b></span>`:''}${st.adult&&job()?`<span>Job: <b>${esc(cap(jt()))}</b></span>`:''}${st.adult&&p.college?`<span>Studying: <b>${esc(p.major)}</b></span>`:''}${p.debt?`<span>Debt: <b>${p.debt}</b></span>`:''}${p.fame>=20&&typeof fameL==='function'?`<span>Fame: <b>${fameL()}</b></span>`:''}${typeof extraStats==='function'?extraStats():''}${p.jailT>0?`<span>In jail: <b>${p.jailT} ${st.yearly?'yr':'seasons'} left</b></span>`:''}${p.immig&&st.year-p.immig.y<6?`<span>From: <b>${esc(p.immig.from)}</b></span>`:''}${p.path&&p.path!=='school'&&st.age>=13&&!st.adult?`<span>Path: <b>${esc({apprentice:'Apprentice '+(p.trade||''),faith:'Faith and learning',warrior:'Warrior training',work:'Working',tutor:'Tutor'}[p.path])}</b></span>`:''}${pips}</div></div>
  <div class="scene">${sceneSVG()}</div>
  <div class="story" aria-live="polite"><h3>${esc(sc.h)}</h3>${sc.t.map(x=>`<p>${esc(x)}</p>`).join('')}
  ${sc.d.length?`<div class="chips">${sc.d.map(([l,u])=>`<span class="chip ${u?'up':'dn'}">${esc(l)}</span>`).join('')}</div>`:''}
@@ -137,7 +137,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-i]');if(b&&st.sc){const c=st.sc.c[+b.dataset.i];if(c)act(c.a,c.d);return}
  const a=e.target.closest('[data-a]');if(a)act(a.dataset.a);
 });
-window.__g=()=>({st,C});
+window.__g=()=>({st,C});window.__ev=(id,c)=>{const e=EVM[id];const cc=c||(e.ctx?e.ctx():{});if(!cc)return 0;evScene(id,cc);render();return 1};window.__roll=f=>{const s0=st;try{st={...st,p:null};return rollLife(f)}finally{st=s0}};
 function start(data){
  if(data&&data.scr)st=data;else{try{const s=localStorage.getItem(KEY);if(s)st=JSON.parse(s)}catch(e){st=null}}
  if(!st||!st.scr)st={scr:'create',form:{name:'',g:'girl',era:'mod',cls:'comfortable'}};
@@ -146,3 +146,4 @@ function start(data){
 }
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.__A=A;window.__heat=v=>heat(v);
