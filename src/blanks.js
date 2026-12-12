@@ -91,7 +91,7 @@ const _bsPP=beginSeason;beginSeason=function(){_bsPP();if(st.npcs)for(const n of
 
 // ===== AFTER A FAKED DEATH (Petra 2026-12-12): people who think you are dead never reach out. Any event aimed at one of them is skipped.
 (function(){const tdId=v=>{if(typeof v==='string'||typeof v==='number'){const n=st.npcs.find(x=>x.id===v);return !!(n&&n.thinkDead)}return false};
- const tdAny=c=>{if(!c||typeof c!=='object'||!st.p||!st.p.ids)return false;for(const k in c){const v=c[k];if(Array.isArray(v)?v.some(tdId):tdId(v))return true}return false};
+ const tdAny=c=>{if(!c||typeof c!=='object'||!st.p||!st.p.ids)return false;if(typeof c.s==='number'&&st.p.sibs&&st.p.sibs[c.s]&&st.p.sibs[c.s].thinkDead)return true;for(const k in c){const v=c[k];if(Array.isArray(v)?v.some(tdId):tdId(v))return true}return false};
  for(const e of EV){if(!e.ctx||/^ll_/.test(e.id))continue;const f=e.ctx;e.ctx=function(){const c=f.apply(this,arguments);return tdAny(c)?null:c}}
  if(EVM.o_grandkids){const o=EVM.o_grandkids.ok;EVM.o_grandkids.ok=()=>(!o||o())&&(st.p.kids||[]).some(k=>!k.dead&&!k.thinkDead)}
  if(EVM.fd_kidscore){const o=EVM.fd_kidscore.ok;EVM.fd_kidscore.ok=()=>(!o||o())&&!((st.p.kids||[])[0]||{}).thinkDead}
