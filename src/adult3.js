@@ -1,6 +1,6 @@
 // ===== LOVE, FAMILY, OLD AGE, DEATH
 const partner=()=>st.p.partner&&npc(st.p.partner);
-const kidsOf=()=>(st.p.kids||[]).map(k=>({...k,age:st.age-k.b}));
+const kidsOf=()=>(st.p.kids||[]).filter(k=>!k.thinkDead).map(k=>({...k,age:st.age-k.b}));
 const SPOUSE=n=>n.g==='girl'?'wife':'husband';
 function loveActs(){const p=st.p,o=[],pt2=partner();
  if(!pt2){o.push({t:'Look for love',s:'Meet someone special',a:'loveLook'})}

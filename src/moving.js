@@ -5,7 +5,7 @@ function farify(keepBest){const p=st.p,bf=bestFriend(),t=[];p.home0=p.home0||{to
   if(n.id===p.crush)p.crush=null;if(p.adm&&p.adm.id===n.id)p.adm=null}
  if(bf){bf.pen=keepBest||st.adult?1:0;t.unshift(keepBest||st.adult?`${bf.first} hugs you goodbye. "Promise you will write?" You promise.`:`You wave goodbye to ${bf.first} from the ${{anc:'cart',med:'cart',c19:'wagon',c50:'back seat of the car',mod:'car window'}[p.era]}. You wonder if you will ever see ${P(bf).o} again.`)}
  if(n0)log(`Left ${n0} friends behind in ${from}.`);p.newPlace=1;return t}
-const farList=()=>st.npcs.filter(n=>n.far&&!n.dead&&!n.lost&&!(n.riv>=30));
+const farList=()=>st.npcs.filter(n=>n.far&&!n.dead&&!n.lost&&!n.thinkDead&&!(n.riv>=30));
 const KEEPW=()=>({anc:'Send messages with travelers',med:'Write letters to old friends',c19:'Write letters to old friends',c50:'Write letters and call old friends',mod:'Call and text old friends'}[st.p.era]);
 // kid moves (family decides)
 A.moveTown=function(keep){const p=st.p,t=farify(keep);p.town=st.nt;log(`Moved to ${p.town}.`);if(keep)bump('fam',2);else bump('happy',3);
@@ -33,7 +33,7 @@ function farPanel(){const L=farList();const lost=st.npcs.filter(n=>n.far&&n.lost
 // trips home and chance reunions
 const _tripMenuM=A.tripMenu;
 A.tripMenu=function(){_tripMenuM();const p=st.p,h=p.home0;if(h&&(h.town!==p.town||h.cn!==p.cn)&&st.sc){const c=h.cn===p.cn?4:12;st.sc.c.splice(st.sc.c.length-1,0,{t:`Visit your hometown, ${h.town}`,s:`${c} coins${p.coins<c?', not enough yet':''}`,a:p.coins>=c?'tripHome':'tripMenu'})}};
-A.tripHome=function(){const p=st.p,h=p.home0,c=h.cn===p.cn?4:12;st.energy--;bump('coins',-c);bump('happy',6);const f=st.npcs.filter(n=>n.far&&!n.dead&&n.farFrom===h.town&&!(n.riv>=30));const t=[`You go back to ${h.town}. The streets look smaller than you remember.`];
+A.tripHome=function(){const p=st.p,h=p.home0,c=h.cn===p.cn?4:12;st.energy--;bump('coins',-c);bump('happy',6);const f=st.npcs.filter(n=>n.far&&!n.dead&&!n.thinkDead&&n.farFrom===h.town&&!(n.riv>=30));const t=[`You go back to ${h.town}. The streets look smaller than you remember.`];
  if(f.length){for(const n of f){n.meter=cl(n.meter+12);n.lost=0}const b=f.sort((a,b)=>b.meter-a.meter)[0];t.push(`You find ${b.n}, and it is like no time has passed at all. You talk until it gets dark.`,f.length>1?`You catch up with ${f.length-1} other old friend${f.length>2?'s':''} too.`:'')}else t.push('Nobody you knew is still around. But it is good to see the old places.');
  afterAct('Going home',t)};
 const MVE=[

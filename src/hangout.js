@@ -11,7 +11,7 @@ function hgAct(n){const b=hgBr(),p=st.p;if(typeof isFut==='function'&&isFut())re
  if(HGWILD.includes(n.pers))l=l.concat(b==='kid'?['explore somewhere you are NOT supposed to go']:b==='teen'?['sneak out after dark']:['try something a little reckless']);
  if(n.hob&&typeof TAL!=='undefined'&&TAL[n.hob]&&pr(.3))return`do ${TAL[n.hob].toLowerCase()} together`;
  return R(l)}
-function hgKids(){return (st.p.kids||[]).filter(k=>!k.dead&&st.age-k.b<10)}
+function hgKids(){return (st.p.kids||[]).filter(k=>!k.dead&&!k.thinkDead&&st.age-k.b<10)}
 const HGASK={kid:n=>R([`${n.first} runs up to you. "Wanna come over Saturday? We could %A!"`,`${n.first} slips you a note: "Come play? We can %A."`]),teen:n=>R([`${n.first} catches you after class. "Hey, want to %A this weekend?"`,`"We should %A," ${n.first} says. "You in?"`]),adult:n=>R([`${n.first} gets in touch. "It has been too long! Want to %A?"`,`"Are you free this week?" ${n.first} asks. "Let's %A."`])};
 const HGEV=[{id:'hg_inv',w:0,kind:'menu',get h(){return'An invitation'},
  t:c=>{const n=npc(c.n),b=hgBr();if(c.v==='want')return[R([`${n.first} suddenly wants to hang out. "Come over! Oh, and bring your homework. And maybe a few coins?"`,`${n.first} invites you over, being extra sweet. You get the feeling ${P(n).s} wants something.`])];
@@ -85,7 +85,7 @@ function kStay(k,e,t){const fe=typeof isFut==='function'&&isFut()?'fut':e;const 
  else{log(`${k.n} grew up and moved away.`);t.push(`${k.n} grows up and moves away to become a ${k.job}. The house feels quiet.`)}}
 // yearly: kids at home help out and may move out later; nearby kids visit
 const _nyKS=newYear;newYear=function(){_nyKS.apply(this,arguments);const p=st.p;if(!p||st.dead)return;
- for(const k of p.kids||[]){if(k.dead||!k.out)continue;const a=st.age-k.b;
+ for(const k of p.kids||[]){if(k.dead||k.thinkDead||!k.out)continue;const a=st.age-k.b;
   if(k.home){k.bond=cl((k.bond||60)+1);if(st.age>=60&&pr(.4)){bump('health',1);if(pr(.3)){st.msg=st.msg||[];st.msg.push(`${k.n} helps take care of you around the house.`)}}
    if((k.wed&&pr(.35))||(a>=26&&pr(.12))){k.home=0;k.near=pr(.6)?1:0;log(`${k.n} moved out${k.near?' to a place nearby':''}.`)}}
   else if(k.near){if(pr(.5)){k.bond=cl((k.bond||60)+1);bump('happy',1)}if(pr(.03)){k.near=0;log(`${k.n} moved further away.`)}}
