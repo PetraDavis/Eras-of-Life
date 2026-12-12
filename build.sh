@@ -19,6 +19,7 @@ for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout steal; do 
 [ -f spbehave.js ] && F="$F spbehave.js"
 [ -f stormkin.js ] && F="$F stormkin.js"
 [ -f blanks.js ] && F="$F blanks.js"
+[ -f silk.js ] && F="$F silk.js"
 F="$F render.js"
 { echo '{'; cat $F; echo '}'; } > /tmp/g2.js && node --check /tmp/g2.js || exit 1
 { cat head.html; echo '<script>{'; cat $F; echo '}</script></body></html>'; } > ../index.html
