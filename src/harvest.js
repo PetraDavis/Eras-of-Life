@@ -1,25 +1,26 @@
 // ===== HARVESTING stardust (Starborn) and silk (Aracinia), non-gory (Petra 2026-12-12). Loads after faefavor.js.
-const hvSp=()=>{const m=mg();return m&&m.known&&['starborn','aracinia'].includes(m.sp)?m.sp:null};
-const hvW=()=>hvSp()==='starborn'?'stardust':'silk';
+const hvSp=()=>{const m=mg();return m&&m.known&&['starborn','aracinia','storm'].includes(m.sp)?m.sp:null};
+const hvW=()=>hvSp()==='starborn'?'stardust':hvSp()==='storm'?'lightning':'silk';
 const hvWho=()=>{const p=st.p,fut=typeof isFut==='function'&&isFut();if(fut)return 'a space corporation';return{anc:'the king, who wants it for blessings and treasure',med:p.cls==='rich'?'the lord\'s treasurer':'the bishop, who wants it for holy relics',c19:'a scientist from the Royal Society',c50:'a government laboratory',mod:'a space agency contractor'}[p.era]||'a rich collector'};
-const hvUse=()=>{const fut=typeof isFut==='function'&&isFut(),e=st.p.era;if(hvSp()==='aracinia')return fut||e==='mod'?'to make armor and cables stronger than steel':e==='c19'||e==='c50'?'to study what makes it so strong':'to weave royal cloaks that never tear';return fut||e==='mod'?'as starship fuel and for research':e==='c19'||e==='c50'?'to study under their microscopes':'for blessings, cures and treasure'};
+const hvUse=()=>{const fut=typeof isFut==='function'&&isFut(),e=st.p.era;if(hvSp()==='storm'){if(fut)return typeof FB==='function'&&FB()?'to control the storms on Mars and power the colonies. They promise good pay, and they seem to mean it':'to power whole cities. They give you calming medicine to keep your temper down';return ({anc:'to win battles and save the harvests',med:'to bring rain to the crown\'s fields and wreck enemy ships',c19:'to study as electricity. A factory owner calls it free power',c50:'as a weather weapon that can knock out radar and power lines',mod:'as a power source, and for weather research'})[e]||'as a power source'}if(hvSp()==='aracinia')return fut||e==='mod'?'to make armor and cables stronger than steel':e==='c19'||e==='c50'?'to study what makes it so strong':'to weave royal cloaks that never tear';return fut||e==='mod'?'as starship fuel and for research':e==='c19'||e==='c50'?'to study under their microscopes':'for blessings, cures and treasure'};
 
 // when you are caught: a harvest step after the tests
 const _gcHV=A.gc;
+const hvTemp=v=>{if(typeof tmp==='function')tmp(v)};
 A.gc=function(k){const g=st.gc,sp=hvSp();
  if(g&&sp&&(k==='t1'||k==='t2')&&!g.hv){g.hv=1;g.tk=k;const w=hvW();
-  scene('They want your '+w,[`Then they bring a ${w==='stardust'?'glass jar':'wooden spool'} and set it on the table. "We know you can make ${w}," they say. "We want it ${hvUse()}. Make some. Every season."`],[
+  scene('They want your '+w,[`Then they bring ${w==='stardust'?'a glass jar':w==='lightning'?'a huge copper coil into a windowless, grounded room that makes you feel weak':'a wooden spool'} and set it in front of you. "We know you can make ${w}," they say. "We want it ${hvUse()}. Make some. Every season."`],[
    {t:`Make it`,s:'Better treatment, but they will want to keep you',a:'hvC',d:'make'},
    {t:'Make a little and pretend you are weak',s:'Lying helps',a:'hvC',d:'weak'},
-   {t:`Secretly make ${w==='stardust'?'fake, dull dust':'thin, useless silk'}`,s:'Risky',a:'hvC',d:'fake'},
+   {t:`Secretly make ${w==='stardust'?'fake, dull dust':w==='lightning'?'only weak little sparks':'thin, useless silk'}`,s:'Risky',a:'hvC',d:'fake'},
    {t:'Refuse',s:'They will not like it',a:'hvC',d:'ref'}]);return}
  const r=_gcHV.apply(this,arguments);
  if(k==='rel'&&sp&&st.sc&&st.sc.t&&g&&g.hv)st.sc.t.splice(st.sc.t.length-1,0,`Every season while you were held, they came for more ${hvW()}. It left you tired all the time.`);
  return r};
-A.hvC=function(d){const g=st.gc,w=hvW(),t=[];if(!g){afterAct('Free',['You are free now.']);return}
+A.hvC=function(d){const g=st.gc,w=hvW(),t=[];if(!g){afterAct('Free',['You are free now.']);return}if(hvSp()==='storm')hvTemp(d==='ref'?15:25);
  if(d==='make'){g.strong=1;g.lots=1;bump('health',-4);bump('happy',3);t.push(`You make ${w} until your hands shake. They are delighted. Suddenly you get letters from home, an hour of sunlight each day, and even a visit. But you hear them talking: "We should keep this one as long as we can."`)}
  if(d==='weak'){bump('health',-2);if(pr(.35+TL('lie')/150+(st.p.stats.smarts/400))){g.hb=1;t.push(`You make only a tiny bit and act exhausted. "That is all I have," you gasp. They frown and write "weak producer" in their notes.`)}else{g.strong=1;t.push('They do not believe you. "Again," they say. "Harder."')}}
- if(d==='fake'){if(pr(.4+TL('lie')/200+TL('magic')/250)){g.hb=1;t.push(`You make ${w==='stardust'?'dust that looks right but has no magic in it at all':'silk that looks fine but snaps like thread'}. Their tests come back useless. "Maybe this one is running dry," someone mutters.`)}else{g.strong=1;bump('health',-3);bump('happy',-4);t.push('They test it right away and catch the trick. After that, they watch you every single minute.')}}
+ if(d==='fake'){if(pr(.4+TL('lie')/200+TL('magic')/250)){g.hb=1;t.push(`You make ${w==='stardust'?'dust that looks right but has no magic in it at all':w==='lightning'?'nothing but tiny, weak sparks, like static from a sweater':'silk that looks fine but snaps like thread'}. Their tests come back useless. "Maybe this one is running dry," someone mutters.`)}else{g.strong=1;bump('health',-3);bump('happy',-4);t.push('They test it right away and catch the trick. After that, they watch you every single minute.')}}
  if(d==='ref'){bump('happy',2);bump('health',-1);t.push(`You fold your arms and refuse. They take away your blanket and your window. Then they start on the threats.`)}
  _gcHV(g.tk);if(st.sc&&st.sc.t)st.sc.t.unshift(...t)};
 

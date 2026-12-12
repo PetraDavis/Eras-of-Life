@@ -41,7 +41,7 @@ function sbReact(){const p=st.p,e=p.era,fut=typeof isFut==='function'&&isFut();
  if(e==='c19'){heat(4);gov(5);return 'Astronomers write letters asking to study you, a traveling show offers good money to put you on display, and revival preachers argue about you from their pulpits.'}
  if(e==='c50'){gov(12);return 'People are sure you came from another planet. Newspapers print "STAR '+(p.g==='girl'?'GIRL':'BOY')+'" headlines, and men in dark suits start parking across the street.'}
  gov(6);if(typeof p.fame==='number')p.fame+=3;return 'Within hours, it is all over the internet. Some say you are an alien, some say it is a hoax, and space agencies want to study you.'}
-for(const id of ['m_caught','fu_mgseen']){const e=EVM[id];if(!e)continue;const _c=e.c;e.c=function(c){return _c(c).map(o=>[o[0],o[1],function(){const r=o[2].apply(this,arguments);if(Array.isArray(r)&&sbE()&&/truth/i.test(o[0]))r.push(sbReact());return r}])}}
+for(const id of ['m_caught','fu_mgseen']){const e=EVM[id];if(!e)continue;const _c=e.c;e.c=function(c){return _c(c).map(o=>[o[0],o[1],function(){const r=o[2].apply(this,arguments);if(Array.isArray(r)&&/truth/i.test(o[0])){if(sbE())r.push(sbReact());else{const x=eraReact();if(x)r.push(x)}}return r}])}}
 
 // weaknesses: cloudy nights and the new moon; glow slips
 const _newYearSB=newYear;
@@ -98,3 +98,34 @@ Object.assign(A,{
 // the government wants the stardust
 const _govTestSB=govTest;
 govTest=function(){return mg()&&mg().sp==='starborn'?'They make you produce stardust again and again, weighing every speck, and ask how much more you can make. Then they test how long you can stay insubstantial, with the lights turned off to see you glow':_govTestSB()};
+
+// ===== 1800s and 1950s: how people react when they find out what you are (Petra 2026-12-12)
+const fameUp=v=>{if(typeof st.p.fame==='number')st.p.fame=Math.min(100,st.p.fame+v);else st.p.fame=v};
+const ERAREACT={
+ c19:{
+  elf:()=>{bump('coins',2);heat(3);return 'People whisper that you are a "fairy changeling" from the old tales. A wealthy folklorist writes to you, eager to "add you to their collection of curiosities."'},
+  fae:()=>{heat(5);return 'Country folk remember the old stories and grow afraid. Neighbors start leaving iron nails and slices of bread on their doorsteps to keep you away.'},
+  dwarf:()=>{bump('coins',2);rbump('pop',-1);return 'A mining company offers you good money to work their deepest tunnels, while gossips in town call you a goblin behind your back.'},
+  vampire:()=>{heat(14);gov(4);return 'Everyone has read the vampire novels, and now they are terrified. Word reaches the monster hunters in the city, and you are suddenly at the very top of their list.'},
+  merfolk:()=>{heat(8);return 'Sailors have told legends about your kind for centuries. Now whalers and traveling showmen both start asking where they might find you.'},
+  giant:()=>{bump('coins',2);return 'A circus offers to make you their star strongman, and a factory owner wants you working his heaviest machines.'},
+  dryad:()=>{bump('happy',4);fameUp(3);return 'Romantic poets adore you. They call you a true spirit of nature and write long, swooning poems about you.'},
+  demon:()=>{heat(8);bump('happy',-3);return 'People say you are possessed. A traveling preacher shows up at your door with a Bible and holy water, determined to perform an exorcism.'},
+  angel:()=>{rbump('nice',3);heat(4);return 'People treat you as holy. Crowds start gathering outside your home, hoping you will heal them.'},
+  wechuge:()=>{heat(10);return 'You fit the old "wild man" legends perfectly. Hunters and explorers start tracking you through the woods, hoping to bring back proof.'},
+  aracinia:()=>{heat(10);gov(4);return 'Naturalists want your silk badly, but most people just scream "Monster!" and run.'},
+  felisari:()=>{if(pr(.5)){rbump('pop',2);return 'Some people think you are charming, like a storybook cat come to life.'}heat(6);return 'Some whisper that you are a witch\'s cat come to life, and lock their doors at night.'}},
+ c50:{
+  elf:()=>{fameUp(5);gov(6);return 'People are sure you are from another planet. A Hollywood studio calls, wanting to put you in a picture.'},
+  fae:()=>{fameUp(5);gov(6);return 'Folks decide you must be a visitor from outer space. A Hollywood agent wants to sign you on the spot.'},
+  dwarf:()=>{gov(10);return 'Rumors spread that you are a secret Soviet experiment. Men in dark suits start asking your neighbors questions.'},
+  vampire:()=>{heat(8);rbump('pop',3);return 'There is a monster-movie panic in town. Grown-ups are terrified, but the teenagers think you are the coolest thing they have ever seen.'},
+  merfolk:()=>{gov(10);return 'The Navy gets very interested. They want you for "special submarine work."'},
+  giant:()=>{gov(10);return 'The army wants you. An officer keeps showing up to talk about "super soldier programs."'},
+  dryad:()=>{bump('happy',2);return 'People think you are a sweet oddity. A few neighbors ask for gardening tips, and then mostly forget about it.'},
+  demon:()=>{heat(10);return 'Church groups panic, and a TV preacher starts talking about you on his show.'},
+  angel:()=>{fameUp(8);rbump('nice',2);return 'People call it a miracle. Your face ends up on a magazine cover.'},
+  wechuge:()=>{fameUp(6);heat(8);return 'The tabloids go wild: "BIGFOOT FOUND IN TOWN!" Monster-hunters with cameras show up from three states away.'},
+  aracinia:()=>{heat(14);gov(12);return 'It is like a real giant-spider movie come to life, and people are terrified. The government quietly sends someone to ask about your silk.'},
+  felisari:()=>{fameUp(6);heat(4);return `You become a famous pin-up "cat ${st.p.g==='girl'?'girl':'boy'}." Everyone wants a photo, but some people are suspicious.`}}};
+function eraReact(){const m=mg(),e=st.p.era;if(!m||!m.known||!m.sp||!ERAREACT[e]||!ERAREACT[e][m.sp])return '';return ERAREACT[e][m.sp]()}

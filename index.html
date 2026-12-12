@@ -2043,7 +2043,7 @@ const futB=()=>typeof isFut==='function'&&isFut()&&FB();
 const futD=()=>typeof isFut==='function'&&isFut()&&!FB();
 function govWho(){if(futB())return'the Special Beings Office';if(futD())return'government enforcers';return{anc:'the king\'s soldiers and temple priests',med:'the lord\'s guards and church inquisitors',c19:'detectives from a secret government office',c50:'men in dark suits from a secret agency',mod:'a secret government agency'}[st.p.era]||'the authorities'}
 function govPlace(){if(futB())return'a bright, clean Special Beings Office center';if(futD())return'a locked government facility';return{anc:'a cell beneath the palace',med:'a cold tower room in the church',c19:'a locked room in an unmarked government building',c50:'a secret base out in the desert',mod:'a hidden lab with no windows'}[st.p.era]||'a secret place'}
-function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia','starborn'].includes(m.sp)?1.5:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
+function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia','starborn'].includes(m.sp)?1.5:m.sp==='storm'?1.3:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
 const _heatG=heat;
 heat=function(v){_heatG(v);if(v>=8&&(spKnown()||hasGift()))gov(Math.round(v*.5))};
 const _magicYearG=magicYear;
@@ -4961,7 +4961,7 @@ function sbReact(){const p=st.p,e=p.era,fut=typeof isFut==='function'&&isFut();
  if(e==='c19'){heat(4);gov(5);return 'Astronomers write letters asking to study you, a traveling show offers good money to put you on display, and revival preachers argue about you from their pulpits.'}
  if(e==='c50'){gov(12);return 'People are sure you came from another planet. Newspapers print "STAR '+(p.g==='girl'?'GIRL':'BOY')+'" headlines, and men in dark suits start parking across the street.'}
  gov(6);if(typeof p.fame==='number')p.fame+=3;return 'Within hours, it is all over the internet. Some say you are an alien, some say it is a hoax, and space agencies want to study you.'}
-for(const id of ['m_caught','fu_mgseen']){const e=EVM[id];if(!e)continue;const _c=e.c;e.c=function(c){return _c(c).map(o=>[o[0],o[1],function(){const r=o[2].apply(this,arguments);if(Array.isArray(r)&&sbE()&&/truth/i.test(o[0]))r.push(sbReact());return r}])}}
+for(const id of ['m_caught','fu_mgseen']){const e=EVM[id];if(!e)continue;const _c=e.c;e.c=function(c){return _c(c).map(o=>[o[0],o[1],function(){const r=o[2].apply(this,arguments);if(Array.isArray(r)&&/truth/i.test(o[0])){if(sbE())r.push(sbReact());else{const x=eraReact();if(x)r.push(x)}}return r}])}}
 
 // weaknesses: cloudy nights and the new moon; glow slips
 const _newYearSB=newYear;
@@ -5018,6 +5018,37 @@ Object.assign(A,{
 // the government wants the stardust
 const _govTestSB=govTest;
 govTest=function(){return mg()&&mg().sp==='starborn'?'They make you produce stardust again and again, weighing every speck, and ask how much more you can make. Then they test how long you can stay insubstantial, with the lights turned off to see you glow':_govTestSB()};
+
+// ===== 1800s and 1950s: how people react when they find out what you are (Petra 2026-12-12)
+const fameUp=v=>{if(typeof st.p.fame==='number')st.p.fame=Math.min(100,st.p.fame+v);else st.p.fame=v};
+const ERAREACT={
+ c19:{
+  elf:()=>{bump('coins',2);heat(3);return 'People whisper that you are a "fairy changeling" from the old tales. A wealthy folklorist writes to you, eager to "add you to their collection of curiosities."'},
+  fae:()=>{heat(5);return 'Country folk remember the old stories and grow afraid. Neighbors start leaving iron nails and slices of bread on their doorsteps to keep you away.'},
+  dwarf:()=>{bump('coins',2);rbump('pop',-1);return 'A mining company offers you good money to work their deepest tunnels, while gossips in town call you a goblin behind your back.'},
+  vampire:()=>{heat(14);gov(4);return 'Everyone has read the vampire novels, and now they are terrified. Word reaches the monster hunters in the city, and you are suddenly at the very top of their list.'},
+  merfolk:()=>{heat(8);return 'Sailors have told legends about your kind for centuries. Now whalers and traveling showmen both start asking where they might find you.'},
+  giant:()=>{bump('coins',2);return 'A circus offers to make you their star strongman, and a factory owner wants you working his heaviest machines.'},
+  dryad:()=>{bump('happy',4);fameUp(3);return 'Romantic poets adore you. They call you a true spirit of nature and write long, swooning poems about you.'},
+  demon:()=>{heat(8);bump('happy',-3);return 'People say you are possessed. A traveling preacher shows up at your door with a Bible and holy water, determined to perform an exorcism.'},
+  angel:()=>{rbump('nice',3);heat(4);return 'People treat you as holy. Crowds start gathering outside your home, hoping you will heal them.'},
+  wechuge:()=>{heat(10);return 'You fit the old "wild man" legends perfectly. Hunters and explorers start tracking you through the woods, hoping to bring back proof.'},
+  aracinia:()=>{heat(10);gov(4);return 'Naturalists want your silk badly, but most people just scream "Monster!" and run.'},
+  felisari:()=>{if(pr(.5)){rbump('pop',2);return 'Some people think you are charming, like a storybook cat come to life.'}heat(6);return 'Some whisper that you are a witch\'s cat come to life, and lock their doors at night.'}},
+ c50:{
+  elf:()=>{fameUp(5);gov(6);return 'People are sure you are from another planet. A Hollywood studio calls, wanting to put you in a picture.'},
+  fae:()=>{fameUp(5);gov(6);return 'Folks decide you must be a visitor from outer space. A Hollywood agent wants to sign you on the spot.'},
+  dwarf:()=>{gov(10);return 'Rumors spread that you are a secret Soviet experiment. Men in dark suits start asking your neighbors questions.'},
+  vampire:()=>{heat(8);rbump('pop',3);return 'There is a monster-movie panic in town. Grown-ups are terrified, but the teenagers think you are the coolest thing they have ever seen.'},
+  merfolk:()=>{gov(10);return 'The Navy gets very interested. They want you for "special submarine work."'},
+  giant:()=>{gov(10);return 'The army wants you. An officer keeps showing up to talk about "super soldier programs."'},
+  dryad:()=>{bump('happy',2);return 'People think you are a sweet oddity. A few neighbors ask for gardening tips, and then mostly forget about it.'},
+  demon:()=>{heat(10);return 'Church groups panic, and a TV preacher starts talking about you on his show.'},
+  angel:()=>{fameUp(8);rbump('nice',2);return 'People call it a miracle. Your face ends up on a magazine cover.'},
+  wechuge:()=>{fameUp(6);heat(8);return 'The tabloids go wild: "BIGFOOT FOUND IN TOWN!" Monster-hunters with cameras show up from three states away.'},
+  aracinia:()=>{heat(14);gov(12);return 'It is like a real giant-spider movie come to life, and people are terrified. The government quietly sends someone to ask about your silk.'},
+  felisari:()=>{fameUp(6);heat(4);return `You become a famous pin-up "cat ${st.p.g==='girl'?'girl':'boy'}." Everyone wants a photo, but some people are suspicious.`}}};
+function eraReact(){const m=mg(),e=st.p.era;if(!m||!m.known||!m.sp||!ERAREACT[e]||!ERAREACT[e][m.sp])return '';return ERAREACT[e][m.sp]()}
 // ===== FAE FAVORS get called in (Petra 2026-12-12). m.favor 1 = owed, 2 = done. m.favorY = year it comes due, m.favorZ = 'small'|'medium'|'big'. m.fcurse = curse until you make it right.
 if(EVM.m_favor)EVM.m_favor.ok=()=>false;
 const _fdPriceFF=A.fdPrice;
@@ -5074,27 +5105,28 @@ A.ffRight=function(){const m=mg(),t=[];st.energy--;if(!m.fcurse){afterAct('The f
 const _magicPanelFF=magicPanel;
 magicPanel=function(){let h=_magicPanelFF();const m=mg();if(!h||!m||!m.fcurse)return h;return h.replace('</ul>',()=>`<li><span class="n">Fae curse</span><div class="s">${esc({luck:'Bad luck',looks:'A plainer face',dreams:'Nightmares'}[m.fcurse.k])}, until you make it right</div></li></ul>`)};
 // ===== HARVESTING stardust (Starborn) and silk (Aracinia), non-gory (Petra 2026-12-12). Loads after faefavor.js.
-const hvSp=()=>{const m=mg();return m&&m.known&&['starborn','aracinia'].includes(m.sp)?m.sp:null};
-const hvW=()=>hvSp()==='starborn'?'stardust':'silk';
+const hvSp=()=>{const m=mg();return m&&m.known&&['starborn','aracinia','storm'].includes(m.sp)?m.sp:null};
+const hvW=()=>hvSp()==='starborn'?'stardust':hvSp()==='storm'?'lightning':'silk';
 const hvWho=()=>{const p=st.p,fut=typeof isFut==='function'&&isFut();if(fut)return 'a space corporation';return{anc:'the king, who wants it for blessings and treasure',med:p.cls==='rich'?'the lord\'s treasurer':'the bishop, who wants it for holy relics',c19:'a scientist from the Royal Society',c50:'a government laboratory',mod:'a space agency contractor'}[p.era]||'a rich collector'};
-const hvUse=()=>{const fut=typeof isFut==='function'&&isFut(),e=st.p.era;if(hvSp()==='aracinia')return fut||e==='mod'?'to make armor and cables stronger than steel':e==='c19'||e==='c50'?'to study what makes it so strong':'to weave royal cloaks that never tear';return fut||e==='mod'?'as starship fuel and for research':e==='c19'||e==='c50'?'to study under their microscopes':'for blessings, cures and treasure'};
+const hvUse=()=>{const fut=typeof isFut==='function'&&isFut(),e=st.p.era;if(hvSp()==='storm'){if(fut)return typeof FB==='function'&&FB()?'to control the storms on Mars and power the colonies. They promise good pay, and they seem to mean it':'to power whole cities. They give you calming medicine to keep your temper down';return ({anc:'to win battles and save the harvests',med:'to bring rain to the crown\'s fields and wreck enemy ships',c19:'to study as electricity. A factory owner calls it free power',c50:'as a weather weapon that can knock out radar and power lines',mod:'as a power source, and for weather research'})[e]||'as a power source'}if(hvSp()==='aracinia')return fut||e==='mod'?'to make armor and cables stronger than steel':e==='c19'||e==='c50'?'to study what makes it so strong':'to weave royal cloaks that never tear';return fut||e==='mod'?'as starship fuel and for research':e==='c19'||e==='c50'?'to study under their microscopes':'for blessings, cures and treasure'};
 
 // when you are caught: a harvest step after the tests
 const _gcHV=A.gc;
+const hvTemp=v=>{if(typeof tmp==='function')tmp(v)};
 A.gc=function(k){const g=st.gc,sp=hvSp();
  if(g&&sp&&(k==='t1'||k==='t2')&&!g.hv){g.hv=1;g.tk=k;const w=hvW();
-  scene('They want your '+w,[`Then they bring a ${w==='stardust'?'glass jar':'wooden spool'} and set it on the table. "We know you can make ${w}," they say. "We want it ${hvUse()}. Make some. Every season."`],[
+  scene('They want your '+w,[`Then they bring ${w==='stardust'?'a glass jar':w==='lightning'?'a huge copper coil into a windowless, grounded room that makes you feel weak':'a wooden spool'} and set it in front of you. "We know you can make ${w}," they say. "We want it ${hvUse()}. Make some. Every season."`],[
    {t:`Make it`,s:'Better treatment, but they will want to keep you',a:'hvC',d:'make'},
    {t:'Make a little and pretend you are weak',s:'Lying helps',a:'hvC',d:'weak'},
-   {t:`Secretly make ${w==='stardust'?'fake, dull dust':'thin, useless silk'}`,s:'Risky',a:'hvC',d:'fake'},
+   {t:`Secretly make ${w==='stardust'?'fake, dull dust':w==='lightning'?'only weak little sparks':'thin, useless silk'}`,s:'Risky',a:'hvC',d:'fake'},
    {t:'Refuse',s:'They will not like it',a:'hvC',d:'ref'}]);return}
  const r=_gcHV.apply(this,arguments);
  if(k==='rel'&&sp&&st.sc&&st.sc.t&&g&&g.hv)st.sc.t.splice(st.sc.t.length-1,0,`Every season while you were held, they came for more ${hvW()}. It left you tired all the time.`);
  return r};
-A.hvC=function(d){const g=st.gc,w=hvW(),t=[];if(!g){afterAct('Free',['You are free now.']);return}
+A.hvC=function(d){const g=st.gc,w=hvW(),t=[];if(!g){afterAct('Free',['You are free now.']);return}if(hvSp()==='storm')hvTemp(d==='ref'?15:25);
  if(d==='make'){g.strong=1;g.lots=1;bump('health',-4);bump('happy',3);t.push(`You make ${w} until your hands shake. They are delighted. Suddenly you get letters from home, an hour of sunlight each day, and even a visit. But you hear them talking: "We should keep this one as long as we can."`)}
  if(d==='weak'){bump('health',-2);if(pr(.35+TL('lie')/150+(st.p.stats.smarts/400))){g.hb=1;t.push(`You make only a tiny bit and act exhausted. "That is all I have," you gasp. They frown and write "weak producer" in their notes.`)}else{g.strong=1;t.push('They do not believe you. "Again," they say. "Harder."')}}
- if(d==='fake'){if(pr(.4+TL('lie')/200+TL('magic')/250)){g.hb=1;t.push(`You make ${w==='stardust'?'dust that looks right but has no magic in it at all':'silk that looks fine but snaps like thread'}. Their tests come back useless. "Maybe this one is running dry," someone mutters.`)}else{g.strong=1;bump('health',-3);bump('happy',-4);t.push('They test it right away and catch the trick. After that, they watch you every single minute.')}}
+ if(d==='fake'){if(pr(.4+TL('lie')/200+TL('magic')/250)){g.hb=1;t.push(`You make ${w==='stardust'?'dust that looks right but has no magic in it at all':w==='lightning'?'nothing but tiny, weak sparks, like static from a sweater':'silk that looks fine but snaps like thread'}. Their tests come back useless. "Maybe this one is running dry," someone mutters.`)}else{g.strong=1;bump('health',-3);bump('happy',-4);t.push('They test it right away and catch the trick. After that, they watch you every single minute.')}}
  if(d==='ref'){bump('happy',2);bump('health',-1);t.push(`You fold your arms and refuse. They take away your blanket and your window. Then they start on the threats.`)}
  _gcHV(g.tk);if(st.sc&&st.sc.t)st.sc.t.unshift(...t)};
 
@@ -5120,6 +5152,231 @@ const HVEV=[
   ['Say you have no idea what they mean','Play dumb',()=>{if(pr(.4+TL('lie')/150))return[`"${cap(w)}? That is a fairy tale," you laugh. ${n.first} looks disappointed and drops it.`];heat(5);return[`${n.first} does not believe you, and starts asking other people about you.`]}]]}}
 ];
 EV.push(...HVEV);for(const e of HVEV)EVM[e.id]=e;
+// ===== Per-species hunter traps, escape tricks and government demands (Petra 2026-12-12). Non-gory. Loads after harvest.js.
+const SPH={
+ vampire:{trap:'They wait until midday, when you are deep asleep. Garlic is strung over every window, and the hunter has a wooden stake on their belt, just in case.',want:'They plan to hand you over to a society that studies vampires.',esc:['Wait for nightfall','You are strongest in the dark'],et:'The moment the sun sets, your strength floods back. You are out of the window and gone before they even turn around.'},
+ fae:{trap:'The hunter lays out cold iron chains and smiles. "Promise you will come quietly, and I will not need these." A fae promise binds forever.',want:'They want to make you grant their wishes, bound by your own promise.',esc:['Answer in riddles','Promise nothing, lie about nothing'],et:'You talk in such clever circles that the hunter ends up promising to let YOU go. A deal is a deal, even for hunters.',sp:['Make a promise with a loophole','Smarts helps',()=>pr(.35+st.p.stats.smarts/250)]},
+ elf:{trap:'A rich collector has hired a hunter to bring you in. "A real elf," the hunter says. "My client has a glass room waiting for you."',want:'They plan to sell you to a rich collector of rare things.',esc:['Sing them to sleep','An old elven lullaby'],et:'You hum a lullaby older than the town. One by one, the hunters\' eyes close, and you walk right past them.'},
+ dwarf:{trap:'The hunters lure you into an old mine shaft, then rig a cave-in behind you. "Dig us gold," they shout down, "and we might let you out."',want:'They want you to dig for gold until they are rich.',esc:['Dig your own way out','Stone listens to dwarves'],et:'You put your hands on the rock and feel where it is weak. By morning you have tunneled out the other side of the hill.'},
+ merfolk:{trap:'There are nets hidden under the water at your favorite swimming spot, and the hunter is waiting on the bank with an empty barrel.',want:'They plan to sell you to a traveling showman, or an aquarium.',esc:['Slip into the water','Any water will do'],et:'You wriggle free and dive into the nearest water. In the water, nobody on earth can catch you.'},
+ giant:{trap:'A whole gang of hunters comes for you at once, with heavy chains and a wagon.',want:'They plan to sell you to a circus, or to an army.',esc:['Snap the chains','You are stronger than they think'],et:'You take a deep breath and pull. The chains snap like string. The hunters drop everything and run.'},
+ dryad:{trap:'The hunter is standing by your home tree with a lit torch. "Come with me," they say, "or the tree burns."',want:'They want you far away from your tree, where you are weak.',esc:['Call the roots','The forest protects its own'],et:'Roots burst up from the ground and wrap around the hunter\'s boots. The torch falls into a puddle. Your tree is safe.',sp:['Stand by your tree','Protect it no matter what',()=>pr(.5+TL('magic')/200)]},
+ demon:{trap:'An exorcist-hunter corners you with a flask of holy water and a book of prayers, chanting loudly.',want:'They want to "cast the demon out of you," which would only hurt you.',esc:['Melt the locks with heat','Your anger burns'],et:'Heat pours off you until the iron locks glow and soften. You push the door open and walk out into the night.'},
+ angel:{trap:'Hunters rarely bother your kind, but a strange cult does. They surround you, smiling. "Come with us. We will build you a temple."',want:'They want to keep you forever and worship you.',esc:['Blind them with light','A flash of pure gold'],et:'You let your light blaze out. Everyone covers their eyes, and when they can see again, you are gone.'},
+ wechuge:{trap:'Wilderness trackers have followed your footprints for weeks. Now they have you surrounded in the snowy woods.',want:'They want to bring back "the wild man" as proof, alive.',esc:['Vanish into the snow','The cold is your home'],et:'You walk into a blizzard that nobody else can see through. The trackers lose your trail completely.',sp:['Let the spirit roar','Scare them off',()=>{if(typeof spirit==='function')spirit(10);return pr(.7)}]},
+ aracinia:{trap:'The hunters come wearing fireproof cloaks and thick venom-proof gloves, carrying torches. They have done their homework.',want:'They want your silk and your venom, every season, forever.',esc:['Climb and spin a silk rope','Up the walls and away'],et:'You scuttle straight up the wall, spin a silk rope across the rooftops, and swing away into the dark.'},
+ felisari:{trap:'A cage is hidden behind a bowl of cream, and buckets of water are rigged above the doorway.',want:'They plan to sell you as an "exotic pet" to a rich family.',esc:['Slip through the bars','Cats fit anywhere'],et:'You squeeze through bars nobody thought you could fit through and land silently on your feet outside.'},
+ starborn:{trap:'They strike on a cloudy night with a new moon, when you are at your weakest and your glow is gone.',want:'They want your stardust. All of it, forever.',esc:['Turn insubstantial','Hard when you are weak'],et:'You let yourself go thin as starlight. It takes everything you have, but you drift right through the wall.',hard:1}
+};
+const spHere=()=>{const m=mg();return m&&m.known&&SPH[m.sp]?m.sp:null};
+const spEscCh=()=>{const s=spHere();return (s&&SPH[s].hard?.35:.55)+TL('magic')/200};
+// hunter trap
+const SPHEV=[{id:'h_trap',w:5,ages:[10,1000],era:SBERAS,ok:()=>typeof hn==='function'&&hn()&&spHere()&&(mg().heat||0)>=40&&!st.gc&&!st.done['htr'+st.year],h:'A trap',
+ t:()=>{st.done['htr'+st.year]=1;return[SPH[spHere()].trap]},
+ c:()=>{const s=spHere(),H=SPH[s],m=mg(),o=[];
+  o.push([H.esc[0],H.esc[1],()=>{if(pr(spEscCh())){heat(-10);m.escapes=(m.escapes||0)+1;if(typeof tlUp==='function')tlUp('magic',2);return[H.et]}return spCaught()}]);
+  if(H.sp)o.push([H.sp[0],H.sp[1],()=>{if(H.sp[2]()){heat(-6);return[s==='wechuge'?'The wild spirit rises and lets out a roar that shakes the snow from the trees. The trackers run and do not stop running.':s==='dryad'?'You stand in front of your tree and do not move. Something in your eyes makes the hunter lower the torch and back away.':'You make the promise, but it is so cleverly worded that it binds the hunter, not you. They leave, confused and furious.']}return spCaught()}]);
+  o.push(['Run','Stealth helps',()=>{if(pr(.35+TL('stealth')/150)){heat(-4);return['You slip away before the trap closes.']}return spCaught()}]);
+  if(m.world)o.push(['Signal the hidden world','Help is close',()=>{heat(-12);return['Your hidden-world friends arrive just in time and spring the trap on the hunters instead.']}]);
+  return o}}];
+EV.push(...SPHEV);for(const e of SPHEV)EVM[e.id]=e;
+function spCaught(){const s=spHere(),H=SPH[s];scene('Caught by hunters',[`The trap closes. ${H.want}`],[{t:H.esc[0],s:'Try again, now that you know the trap',a:'spEsc',d:'h'},...(known().some(n=>n.meter>=60)||mg().world?[{t:'Wait for rescue',s:'Your friends will look for you',a:'spEsc',d:'r'}]:[]),{t:'Bide your time',s:'Wait for a chance',a:'spEsc',d:'w'}]);return null}
+A.spEsc=function(d){const s=spHere(),H=s?SPH[s]:null,m=mg(),t=[];
+ const flee=x=>{const p=st.p;const nt=R(cty().t.filter(y=>y!==p.town))||p.town;p.town=nt;m.moved=1;m.heat=15;for(const n of known())n.meter=cl(n.meter-10);if(typeof hEnd==='function')hEnd(`Escaped from hunters and moved to ${nt}.`);x.push(`You do not dare go home. You start over in ${nt}.`);return x};
+ if(st.gc){ // escaping the government with your species trick
+  if(H&&pr(spEscCh()+.05)){st.gc=null;m.govRec=`Escaped from ${govPlace()} using ${H.esc[0].toLowerCase()}`;log(m.govRec+'.');m.escapes=(m.escapes||0)+1;scene('Escape!',A.gFlee([H.et]),[nxt()]);return}
+  bump('health',-3);bump('happy',-4);scene('Caught again',['It does not work this time. They are ready for it now.'],[{t:'Wait to be released',s:'Nothing else to do',a:'gc',d:'rel'}]);return}
+ if(d==='h'&&H&&pr(spEscCh()+.1)){heat(-6);afterAct('Free!',flee([H.et]));return}
+ if(d==='r'){bump('happy',4);afterAct('Rescued!',flee(['Days later, your friends find you and break you out in the middle of the night.']));return}
+ bump('happy',-10);bump('health',-5);if(st.p.coins>0)st.p.coins=Math.floor(st.p.coins/2);afterAct('Free, at last',flee(['It takes weeks, but one night a guard falls asleep and you finally slip away. You lost a lot of time, and a lot of what you owned.']))};
+
+// government: what they want from each species (Starborn and Aracinia already have harvesting)
+const SPG={
+ vampire:{w:'They take blood samples every week. They think you might hold the secret to living forever.',job:'helping with their immortality research'},
+ fae:{w:'They want you to make fae deals for them, with their enemies.',job:'making deals for the government'},
+ elf:{w:'They watch you very closely, but then they offer you a job as a diplomat to the hidden world.',job:'working as a diplomat to the hidden world'},
+ dwarf:{w:'They want you working in their mines and weapons workshops.',job:'working in their mines and workshops'},
+ merfolk:{w:'They want you for secret navy and ocean research work.',job:'doing secret ocean work'},
+ giant:{w:'They keep pushing you to become a soldier.',job:'serving as their soldier'},
+ dryad:{w:'They mostly just watch you, and seem to think you are harmless.',soft:1,job:'reporting to them every season'},
+ angel:{w:'They mostly leave you alone and just watch, a little nervous of you.',soft:1,job:'reporting to them every season'},
+ demon:{w:'They treat you as dangerous and keep you on a very short leash.',hard:1,job:'checking in with them every week'},
+ wechuge:{w:'They lock you up as a threat and test your wild spirit, trying to make it rise.',hard:1,job:'living under their watch'},
+ felisari:{w:'They are very interested in how quietly you move. They want to train you as a spy.',job:'working as their spy'}
+};
+const _gcSP=A.gc;
+A.gc=function(k){const g=st.gc,m=mg(),s=m&&m.known?m.sp:null,G=s&&SPG[s];
+ if(g&&G&&(k==='t1'||k==='t2')&&!g.spw){g.spw=1;if(G.soft)g.hb=1;if(G.hard)g.strong=1;if(s==='wechuge'&&typeof spirit==='function')spirit(15);g.job=G.job;
+  const r=_gcSP.apply(this,arguments);if(st.sc&&st.sc.t)st.sc.t.splice(1,0,G.w);if(st.sc&&st.sc.c&&!G.soft)st.sc.c.splice(1,0,{t:'Pretend you cannot do what they want',s:'Lying helps',a:'spGovLie'});return r}
+ const r=_gcSP.apply(this,arguments);
+ if(k==='ref'&&st.sc&&st.sc.c&&spHere())st.sc.c.unshift({t:SPH[spHere()].esc[0],s:'Your own escape trick',a:'spEsc',d:'g'});
+ if(k==='deal'&&g&&g.job&&m){m.govRec=`Agreed to keep ${g.job} for ${govWho()}`}
+ return r};
+A.spGovLie=function(){const g=st.gc;if(!g){afterAct('Free',['You are free now.']);return}if(pr(.35+TL('lie')/150)){g.hb=1;g.strong=0;scene('Holding on',['You act clumsy, weak and useless at the very thing they want. They lose interest fast.'],[{t:'Wait to be released',s:'They may decide you are harmless',a:'gc',d:'rel'}])}else{g.strong=1;scene('Holding on',['They see right through you. "Nice try," they say, and write something in your file.'],[{t:'Wait to be released',s:'It could take a long time',a:'gc',d:'rel'},...(spHere()?[{t:SPH[spHere()].esc[0],s:'Your own escape trick',a:'spEsc',d:'g'}]:[])])}};
+// gov tests per species
+const _govTestSP=govTest;
+govTest=function(){const s=mg()&&mg().sp;return {elf:'They check how fast you heal and how good your hearing is, then quietly ask what the hidden world wants',dwarf:'They test how much you can lift and how long you can work underground',giant:'They measure your strength with machines that keep breaking',demon:'They test how hot you can make the room, with guards standing ready',angel:'They test whether your light can really heal, very politely',felisari:'They time how silently you can cross a room and how far you can see in the dark'}[s]||_govTestSP()};
+// ===== STORMKIN, sky spirits (Petra 2026-12-12). Working name: change STORMN to rename everywhere. Key 'storm'. Loads after spbehave.js.
+const STORMN='Stormkin';
+SP.storm={n:STORMN,a:'one of the',lv:[52,66],sty:['mysterious'],life:150,ageless:1,
+ birth:'You are born in the middle of the biggest thunderstorm anyone can remember. The moment you cry for the first time, the thunder stops.',
+ kid:['You love thunderstorms. While everyone else hides, you press your face to the window and watch the lightning.','You give everyone little static shocks when you touch them. The other kids call you "Zap."','The weather seems to follow your mood. On your worst days, it always seems to rain.'],
+ late:'When you get angry, the wind picks up out of nowhere and the shutters bang. Your gray eyes flash like lightning for a second, and your hair lifts as if the air is full of static.',
+ tell:'storm-gray eyes that flash when you are angry, and hair that floats a little before a storm',tshort:'storm-gray eyes',
+ weak:'Still, windless days leave you drained and grumpy, closed places like basements and mines make you sick, and if your temper gets too high, a storm breaks loose.',
+ reveal:'During a wild summer storm, you climb the highest hill to watch. Lightning strikes the ground right in front of you, and instead of fear, you feel joy. Your skin turns pale and glows with patterns like lightning cracks, your hair rises like moving clouds, and sparks dance around your hands. A voice rumbles out of the thunder itself: "Child of the sky. You are one of the '+STORMN+'. The storm is yours to calm, or to unleash."',
+ glimpse:'your pale skin glowing with lightning-crack patterns, cloud-like hair moving on its own, and sparks around your hands',
+ boost:p=>{p.stats.health=cl(p.stats.health+8);p.tal.music=cl(p.tal.music+10,1,99)},
+ pw:[['Call the wind','Feel alive again',()=>{st.p.mg.fed=1;tmp(-15);bump('happy',5);return['You raise your hands and the wind comes running. It tugs your hair and fills you with energy.']},.04],
+  ['Throw lightning','Spectacular, and very noticeable',()=>{tmp(-25);bump('happy',6);return['You throw a bolt of lightning at an old dead tree in the field. The crack echoes for miles. Your temper feels much lighter.']},.15],
+  ['Sense the coming weather','Help people get ready',()=>{bump('coins',2);rbump('nice',1);if(typeof tlUp==='function')tlUp('perc',1);return['You feel a storm coming three days away and warn the farmers. Everyone gets the harvest in just in time.']},.01],
+  ['Glide on the wind','On a stormy day',()=>{st.p.mg.fed=1;bump('happy',7);return['On a windy day, you jump off the hill and glide on the strong wind, soaring over the fields like a hawk.']},.08]],
+ end:'At the very end, a great storm rolls in, and you walk out into it smiling. People say that in the last flash of lightning, they saw you rise into the clouds.'};
+SPK.push('storm');
+REVAGE.storm=[11,13];
+SUBTLE.storm=['You give your friend a static shock again. That is the fifth time today.','You stand at the window during the thunderstorm, smiling, while everyone else hides.','It started raining right when you got upset. Funny timing.','The wind picks up every time you get angry.'];
+SPHOB.storm=['outdoor','sport','music'];
+SPTL.storm=['perc','str'];
+TELLH.storm=2;TELLSEE.storm='your storm-gray eyes and the way your hair lifts before a storm';
+const stk=()=>!!(mg()&&mg().sp==='storm'&&mg().known);
+function tmp(v){const m=mg();if(!m||m.sp!=='storm'||!v)return;m.temper=cl((m.temper||0)+v)}
+const tmpW=v=>v>=80?'About to break':v>=55?'Rumbling':v>=30?'Cloudy':'Calm';
+// temper fills from bad days, rivals, and people hurting you
+let tmpLock=0;
+const _bumpTM=bump;
+bump=function(k,n){_bumpTM(k,n);if(!tmpLock&&stk()&&k==='happy'&&n<=-3)tmp(Math.round(-n*1.2))};
+const _newYearTM=newYear;
+newYear=function(){const m=mg();try{if(stk()&&st.age>=11&&!m.fed){bump('happy',-2);D.push(['Drained by still, windless days',false])}}catch(e){}_newYearTM();try{if(stk()){tmp(-12);if(typeof rivals==='function'&&rivals().length)tmp(6)}}catch(e){console.error(e)}};
+const STEV=[{id:'m_storm',get w(){return 12},ages:[10,1000],era:SBERAS,ok:()=>stk()&&(mg().temper||0)>=80,h:'The storm breaks loose',
+ t:()=>['Everything has been building up inside you for too long. Today it all bursts out. The sky goes black, the wind howls, lightning cracks, and windows rattle all over town.'],
+ c:()=>{const m=mg();const after=x=>{m.temper=10;tmpLock=0;return x};return[
+  ['Try to calm it down','Magic control helps',()=>{tmpLock=1;if(pr(.35+TL('magic')/120)){heat(3);if(typeof tlUp==='function')tlUp('magic',2);return after(['You close your eyes and breathe, slow and deep. The storm shrinks to a hard rain and then fades. Only a few people noticed it came out of nowhere.'])}heat(12);bump('coins',-2);return after(['You try, but it is too strong. A window shatters, a fence blows down, and people stare at the sky, then at you.'])}],
+  ['Run somewhere empty','Away from people',()=>{tmpLock=1;heat(5);bump('happy',2);return after(['You run to an empty field and let it all out. Lightning hits the ground again and again until you are empty and calm. Somebody might have seen.'])}],
+  ['Let it all out','Feels amazing. Very noticeable',()=>{tmpLock=1;heat(18);gov(MOD()?14:6);bump('happy',6);bump('coins',-3);return after(['You let it all go. The storm tears through town: shutters fly, a roof leaks, the whole sky lights up. You feel wonderful afterward. Everyone else is talking about the "freak storm."'])}]]}},
+{id:'m_closed',w:2,ages:[11,1000],era:SBERAS,ok:()=>stk()&&!st.done['mcd'+st.year],h:'Closed in',
+ t:()=>{st.done['mcd'+st.year]=1;const e=st.p.era;return[`You have to spend the day in ${R(e==='mod'||e==='c50'?['a windowless basement','a stuffy office with no windows','an underground parking garage']:['a dark cellar','the bottom of a mine','a stone room with no windows'])}. With no sky above you, you start to feel sick and dizzy.`]},
+ c:()=>[['Push through it','Get it over with',()=>{bump('health',-4);return['You make it through the day, but you are sick for a week afterward.']}],['Find an excuse to get outside','Fresh air',()=>{const f=bestFriend();if(f)fbump(f,-2);return['You make up an excuse and get outside. The moment you see the sky, you feel better.']}]]}];
+EV.push(...STEV);for(const e of STEV)EVM[e.id]=e;
+// panel: temper
+const _magicPanelTM=magicPanel;
+magicPanel=function(){const h=_magicPanelTM();if(!stk()||!h)return h;return h.replace('<ul class="ppl">',()=>`<ul class="ppl"><li><span class="n">Temper</span><div class="s">${esc(tmpW(mg().temper||0))}</div></li>`)};
+// era reactions, hunters, government
+ERAREACT.anc=ERAREACT.anc||{};ERAREACT.med=ERAREACT.med||{};ERAREACT.mod=ERAREACT.mod||{};
+ERAREACT.anc.storm=()=>{rbump('pop',2);gov(4);return 'People believe a storm god has blessed you. Farmers bring gifts and beg you for rain, and the priests want you in the temple.'};
+ERAREACT.med.storm=()=>{heat(8);gov(6);return 'Some call you a weather-witch who curses the crops, while sailors whisper prayers to you for good winds.'};
+ERAREACT.c19.storm=()=>{heat(5);gov(5);return 'Scientists with strange electrical machines write begging to study you. Country folk call you a storm witch.'};
+ERAREACT.c50.storm=()=>{gov(12);if(typeof fameUp==='function')fameUp(5);return `The newspapers call you "Lightning ${st.p.g==='girl'?'Girl':'Boy'}." The power company and the military both want to talk to you.`};
+ERAREACT.mod.storm=()=>{gov(8);if(typeof fameUp==='function')fameUp(5);return 'Videos of your storm go viral. Storm chasers show up in town, and scientists want to measure you.'};
+SPH.storm={trap:'The hunters drive grounding rods into the ground all around your house, then try to drag you into a windowless room where your power cannot reach the sky.',want:'They plan to sell you to someone who wants to control the weather.',hard:1,esc:['Call down the storm','Even through walls'],et:'You reach for the sky with everything you have. Thunder shakes the walls, the grounding rods glow and melt, and in the confusion you run.'};
+
+const _govTestTM=govTest;
+govTest=function(){return mg()&&mg().sp==='storm'?'They lock you in a room full of grounding rods, then measure how much lightning you can make':_govTestTM()};
+// magic school teacher
+TEACH.push({k:'weather',n:'Corin Galebright',sp:'storm',pers:'calm',c:'Riding the winds',d:`A soft-spoken ${STORMN} teacher whose hair is always moving, even indoors.`});
+let tmPre=null;
+const _msClassTM=A.msClass;
+if(_msClassTM)A.msClass=function(k){if(k==='weather'){const s=st.p.ms,mb=s.mentor===k?2:0;msGr(2+mb);if(typeof tlUp==='function')tlUp('magic',1);
+  if(stk()){tmp(-25-mb*3);tmPre=[R(['Corin teaches you to breathe with the wind until your temper settles like a calm sea.','You practice letting a little storm out into a jar, then letting it go. You feel so much lighter.'])]}else{bump('happy',2);tmPre=[R(['Corin teaches the class to read the clouds and tell what tomorrow will bring.','You learn how sailors and farmers used to talk to the wind, and why the wind sometimes answers.'])]}}
+ _msClassTM(k)};
+const _afterActTM=afterAct;
+afterAct=function(h,t){if(tmPre){const x=tmPre;tmPre=null;t=x.concat(t||[])}return _afterActTM(h,t)};
+
+// held by the government: if your temper is high, a storm can break you out
+const _gcTM=A.gc;
+A.gc=function(k){const r=_gcTM.apply(this,arguments);if(stk()&&st.gc&&st.sc&&st.sc.c&&(k==='ref'||k==='deal'?k==='ref':false))st.sc.c.unshift({t:'Let your temper break loose',s:(mg().temper||0)>=50?'You are close to bursting anyway':'Your temper is not high enough yet',a:'tmBreak'});return r};
+A.tmBreak=function(){const m=mg();if(!st.gc){afterAct('Free',['You are free now.']);return}
+ if((m.temper||0)>=50||pr(.25)){st.gc=null;m.temper=10;m.gov=Math.min(100,(m.gov||0)+30);m.govRec=`Broke out of ${govPlace()} in a storm`;log(m.govRec+'.');m.escapes=(m.escapes||0)+1;scene('The storm breaks you out',A.gFlee(['Everything you have held in bursts out at once. Thunder shakes the building, the lights explode, and the doors blow off their hinges. You walk out into the rain. The government will never stop looking for you now.']),[nxt()]);return}
+ tmp(10);scene('Not yet',['You reach for the storm inside you, but in this grounded room it only crackles and fades. Your temper is rising, though.'],[{t:'Wait to be released',s:'For now',a:'gc',d:'rel'},{t:'Try again',s:'Your temper is building',a:'tmBreak'}])};
+// ===== BLANKS (15th species, outcasts), BLANK HUNTERS, SPECIES PERSONALITIES (Petra 2026-12-12). Loads after stormkin.js.
+SP.blank={n:'Blank',a:'a',lv:[52,66],sty:['unusual'],life:50,
+ birth:'The midwife says you are a lovely baby. Five minutes later, she cannot remember what your face looked like.',
+ kid:['A fortune teller at the fair takes your hand, frowns, and gives you your coin back. "I see nothing," she says. "Nothing at all."','Teachers and neighbors keep mixing you up with other kids. Nobody can ever quite remember your face.','Your school picture comes back blurry. So does the next one, and the one after that.'],
+ late:'Your eyes have turned a shiny gray-blue, like a mirror. When people look into them, they mostly see themselves.',
+ tell:'a face people find good-looking but can never describe afterward, and always looking blurry in photos',tshort:'mirror-like eyes',
+ weak:'Mirrors always show your true face, even when you are wearing someone else\'s. Holding a copied face too long makes you forget bits of yourself. Magic school spells never work for you, and most magical beings distrust you.',
+ reveal:'A magical stranger tries to cast a charm on you. Nothing happens. They try again, harder, and the magic just slides off you like rain off glass. Then you catch your reflection: smooth, pale, mirror-like skin, and colorless gray eyes. A quiet person with the same mirror eyes steps out of the crowd. "You are a Blank," they say. "Magic cannot touch us. The others will not like you for it. But you are not alone."',
+ glimpse:'your smooth, mirror-like skin reflecting their own face back at them',
+ boost:p=>{p.tal.stage=cl(p.tal.stage+15,1,99)},
+ pw:[['Spread your null field','Every spell nearby fizzles',()=>{heat(-5);if(typeof tlUp==='function')tlUp('magic',1);return['You let your null field spread. Every bit of magic around you fizzles out. For once, nobody magical can find you.']},.02],
+  ['Wear someone else\'s face','Copy a face and voice',()=>{const m=st.p.mg;m.copies=(m.copies||0)+1;bump('happy',3);const t=[R(['You copy the face and voice of a shopkeeper and talk your way into the back room. It is hilarious.','You wear the face of a famous singer for an afternoon. People ask for your autograph.','You copy a stranger\'s face just to see what it feels like to be someone else for a while.'])];if(m.copies>3){bump('happy',-4);t.push('But afterward, you cannot remember your favorite song. You are wearing other faces too much, and losing little bits of yourself.')}if(typeof tlUp==='function')tlUp('lie',1);return t},.05],
+  ['Shrug off magic','Nothing magical can touch you',()=>{bump('happy',3);return[R(['A fae tries its charm on you and pouts when it slides right off.','A vampire tries to hold your gaze. You just blink at them. Nothing happens.'])]},.03]],
+ end:'At the end, you look into a mirror one last time and finally see your own face clearly. It is a kind face. You were never really blank at all.'};
+SPK.push('blank');
+REVAGE.blank=[12,14];
+SUBTLE.blank=['A magic trick at the fair fails completely when you are standing nearby.','Someone calls you by the wrong name again. People mix you up all the time.','Your school photo came back blurry. Again.','A fortune teller refuses to read your palm.'];
+SPHOB.blank=['stage','games','photo'];
+SPTL.blank=['lie','stealth','perc'];
+TELLH.blank=1;TELLSEE.blank='how hard it is to remember your face';
+const blk=()=>!!(mg()&&mg().sp==='blank'&&mg().known);
+// copies fade each year
+const _newYearBL=newYear;newYear=function(){_newYearBL();const m=mg();if(m&&m.copies)m.copies=Math.max(0,m.copies-3)};
+// outcasts: magical folk start out uneasy
+const _impressionBL=impression;
+impression=function(n){const r=_impressionBL(n);if(blk()&&n.sp&&n.sp!=='blank'){r.s-=Math.max(4,12-Math.floor(TL('magic')/10));r.notes.push(`${n.first} feels strangely weak around you, and keeps a careful distance.`)}if(blk()&&n.sp==='blank'){r.s+=10;r.notes.push(`${n.first} has the same mirror eyes as you. You understand each other right away.`)}return r};
+// banned from the fae court
+if(EVM.m_faedeal){const _okFD=EVM.m_faedeal.ok;EVM.m_faedeal.ok=()=>_okFD()&&!blk()}
+const _mgGladeBL=A.mgGlade;
+A.mgGlade=function(){if(blk()){afterAct('The fae glade',['The fae guards cross their spears in front of you. "No Blanks," one says coldly. "Your kind is banned from the fae court."']);return}_mgGladeBL.apply(this,arguments)};
+// magic school: spells fizzle, teachers wary at first
+let blPre=null;
+const _msClassBL=A.msClass;
+if(_msClassBL)A.msClass=function(k){if(blk()&&k!=='mates'){const s=st.p.ms;blPre=[(s.cls||0)<3?'Your teacher watches you warily. Everyone knows what a Blank is.':'Your teachers have slowly started to trust you.'];if(['powers','potions','silk','spirit','stars','weather'].includes(k)){blPre.push('Your spells fizzle the moment you try them. You learn the theory instead.');}}
+ _msClassBL(k)};
+const _afterActBL=afterAct;afterAct=function(h,t){if(blPre){const x=blPre;blPre=null;t=x.concat(t||[])}return _afterActBL(h,t)};
+// outcast group
+const BLEV=[{id:'bl_group',w:3,once:1,ages:[13,1000],era:SBERAS,ok:()=>blk(),h:'Others like you',
+ t:()=>['In a quiet corner of town, you notice someone with the same shiny mirror eyes as you. They notice you too, and nod toward a door. Inside, a small group of Blanks meet in secret, outcasts from both worlds.'],
+ c:()=>[['Join them','Finally, people who understand',()=>{const n=makeNPC('neighbor');n.sp='blank';n.spOpen=1;n.kn=1;meetNPC(n,25,true);n.meter=Math.max(n.meter,50);mg().blGroup=1;bump('happy',8);log(`Joined a secret group of Blanks and met ${n.n}.`);return[`You spend the night talking with them. ${n.first} becomes a friend right away. For the first time in your life, you feel like you belong somewhere.`]}],['Stay on your own','You do not need anyone',()=>{bump('happy',-2);return['You walk away. Maybe someday.']}]]},
+// hunters try to recruit Blanks instead of hunting them
+{id:'bl_recruit',w:8,once:0,ages:[13,1000],era:SBERAS,ok:()=>blk()&&typeof hn==='function'&&hn()&&!hn().rec,h:'An offer from the hunters',
+ t:()=>{hn().rec=1;return[`${hKid()?hKid().first:'The '+hn().role} finds you alone. "We know what you are. Magic cannot touch you, and you can wear any face. Work with us. Spy on the hidden world, and walk with us on hunts so their magic fails. We pay well, and we protect our own."`]},
+ c:()=>{const m=mg();return[['Accept','Money and protection',()=>{m.huntJob=1;bump('coins',8);m.heat=0;for(const n of st.npcs.filter(n=>n.sp&&n.met&&!n.dead))fbump(n,-15);if(typeof hEnd==='function')hEnd('Agreed to work with the hunters.');log('Agreed to spy for the hunters.');bump('happy',-6);return['You shake on it. The money is good, and the hunters leave you alone. But every time you look at a magical person now, you know you are betraying them.']}],
+  ['Refuse','You will not betray anyone',()=>{heat(15);rbump('nice',2);return['"Then you are just another target," they say. From now on, they hunt you like the rest.']}]]}}];
+EV.push(...BLEV);for(const e of BLEV)EVM[e.id]=e;
+// hunter trap and government for Blanks
+SPH.blank={trap:'The hunters lure you into a room lined with mirrors. Every wall shows your true, mirror-skinned face. There is no face you can hide behind here.',want:'They want to force you to work for them, or sell you to someone who will.',esc:['Wear the head hunter\'s face','Order them to open the door'],et:'You copy the face and voice of the head hunter and snap, "Open that door, now!" Someone does, and you walk right out.'};
+SPG.blank={get w(){const e=st.p.era,fut=typeof isFut==='function'&&isFut();if(fut)return typeof FB==='function'&&FB()?'They want you on colony security, protecting people from rogue magic.':'They want to force you to guard magical prisoners and hunt rebels.';return {anc:'The king wants you as a spy, and the priests want you to break spells at witch trials.',med:'The crown wants you as a spy, and the church wants you to break spells at witch trials.',c19:'The secret police want a face-changer working for them.',c50:'They want you as a Cold War spy who can wear anyone\'s face.',mod:'A secret agency wants you as an agent who can wear any face.'}[e]||'They want you as a secret agent.'},job:'working as their secret agent'};
+const _govTestBL=govTest;govTest=function(){return mg()&&mg().sp==='blank'?'They make you copy face after face, then hold up mirrors to see your real one':_govTestBL()};
+const _magicActsBL=magicActs;
+magicActs=function(){const o=_magicActsBL();const m=mg();if(blk()&&m.govJob)o.push({t:'Secretly work against them',s:'Sabotage a mission or free a prisoner',a:'blSab'});return o};
+A.blSab=function(){const m=mg(),t=[];st.energy--;if(pr(.5+TL('lie')/200+TL('stealth')/250)){bump('happy',6);for(const n of st.npcs.filter(n=>n.sp&&n.met&&!n.dead).slice(0,3))fbump(n,4);t.push(R(['On a mission, you "accidentally" wear the wrong face and the whole operation falls apart. Nobody suspects you.','You slip a magical prisoner the key to their cell while wearing a guard\'s face. They escape that night.']))}else{gov(15);bump('happy',-4);t.push('Someone notices something does not add up. They start watching you more closely.')}afterAct('Working against them',t)};
+// era reactions
+for(const e of ['anc','med','c19','c50','mod'])ERAREACT[e]=ERAREACT[e]||{};
+ERAREACT.anc.blank=()=>{gov(6);return 'Word of someone magic cannot touch reaches the king. A royal messenger asks you to become the king\'s spy, and the priests want you at their trials to break spells.'};
+ERAREACT.med.blank=()=>{gov(6);return 'The lord wants you as a spy, and the church wants you at witch trials, because no spell can touch you.'};
+ERAREACT.c19.blank=()=>{gov(8);return 'The secret police take a sudden, quiet interest in someone who can wear any face.'};
+ERAREACT.c50.blank=()=>{gov(10);return 'In the middle of the Cold War, a face-changing spy is worth a fortune. Agents in gray suits want to recruit you.'};
+ERAREACT.mod.blank=()=>{gov(8);const fut=typeof isFut==='function'&&isFut();if(fut)return typeof FB==='function'&&FB()?'The colony security office asks if you would help protect people from rogue magic.':'The Agency wants to force you to guard magical prisoners and hunt rebels.';return 'A blurry video of your face changing goes viral. Nobody can tell what they are looking at, but a secret agency can.'};
+// government priority: just under Aracinia/Starborn (1.5) and sky spirits (1.3)
+const _govBL=gov;gov=function(v){if(v>0&&mg()&&mg().sp==='blank')v=Math.round(v*1.2);return _govBL(v)};
+
+// ===== BLANK HUNTERS: about 1 in 10, more in Modern, the 1950s and a Dark Future
+const _hNewBL=hNew;
+hNew=function(young){const h=_hNewBL(young);const e=st.p.era,dark=typeof futD==='function'&&futD();const ch=dark?.2:(e==='mod'||e==='c50')?.15:.1;if(!blk()&&pr(ch))h.blank=1;if(young&&h.id!=null){const k=npc(h.id);if(k)k.pers=R(['cheerful','kind'])}return h};
+const hBl=()=>typeof hn==='function'&&hn()&&hn().blank;
+// magic fizzles near a Blank hunter
+if(EVM.h_trap){const _c=EVM.h_trap.c;EVM.h_trap.c=function(c){const o=_c(c);if(!hBl())return o;return o.map((x,i)=>i===0?[x[0]+' (your magic feels weak)',x[1],()=>{if(pr(.1))return x[2]();heat(6);return spCaught()}]:x)}}
+const BHEV=[{id:'h_bface',w:7,ages:[10,1000],era:SBERAS,ok:()=>hBl()&&(spKnown()||hasGift())&&!hn().unmasked&&!st.done['hbf'+st.year],h:'Someone you trust',
+ ctx:()=>{const pt=partner(),f=bestFriend();const who=pt&&!pt.dead?{k:'p',id:pt.id}:f?{k:'f',id:f.id}:{k:'parent'};return who},
+ t:c=>{st.done['hbf'+st.year]=1;const who=c.k==='parent'?`your ${R(['mother','father'])}`:npc(c.id).first;c.who=who;const T=[`${cap(who)} comes to see you, acting a little strange. ${cap(who)} asks a lot of questions about what you are and who else knows.`];
+  const clues=['forgets an inside joke you have shared for years','looks blurry in the corner of your eye','has eyes that are a little too shiny and gray-blue'];T.push(`You notice that ${who} ${R(clues)}, and your own magic feels oddly weak.`);
+  if(TL('perc')>=25)T.push('Something is wrong. This might not really be them at all.');return T},
+ c:c=>{const h=hn(),o=[];const unmask=x=>{h.unmasked=1;h.spot=1;heat(-8);return x};
+  o.push(['Ask a secret question','Something only the real one would know',()=>{if(pr(.45+TL('perc')/150+st.p.stats.smarts/400))return unmask([`You ask about something only the real ${c.who} would know. They hesitate, then guess wrong. Their face ripples like water, and a stranger with mirror eyes is standing there. A Blank hunter!`]);heat(15);return['They answer smoothly. You relax and tell them more than you should have. Later, you find out the real one was out of town all week.']}]);
+  o.push(['Check them in a mirror','Mirrors show the truth',()=>{if(pr(.7))return unmask(['You casually steer them past a mirror. In the glass, there is no familiar face. Just smooth, pale, mirror-like skin. A Blank hunter!']);heat(10);return['There are no mirrors nearby, and they leave before you can find one.']}]);
+  o.push(['Get far away from them','Your powers come back at a distance',()=>{heat(-2);return['You make an excuse and leave. Once you are far enough away, your magic hums back to life. Whatever that was, you are not going near it again.']}]);
+  o.push(['Talk to them, kindly','Maybe they can be reached',()=>{const ch=.15+TL('charm')/200+((st.p.repu&&st.p.repu.nice)||0)/300;if(pr(ch)){if(typeof hEnd==='function')hEnd('Turned a Blank hunter into an ally.');st.p.blAlly=1;log('A Blank hunter became your secret ally.');bump('happy',6);return['You say you know they are not really '+c.who+', and that you do not blame them. The face melts away. "Nobody has ever been kind to me," the Blank hunter says quietly. "Not the hunters, not the magic folk." From now on, they warn you whenever hunters are near.']}heat(12);return['Their face hardens. "Kindness will not save you." They leave.']}]);
+  return o}}];
+EV.push(...BHEV);for(const e of BHEV)EVM[e.id]=e;
+// a Blank ally warns you about hunters
+const _bsBL=beginSeason;beginSeason=function(){_bsBL();const p=st.p;if(p&&p.blAlly&&typeof hn==='function'&&hn()&&!hn().spot&&st.sc&&st.sc.t){hn().spot=1;st.sc.t.push(`A message from your Blank ally: "Careful. ${hKid()?hKid().first:'The '+hn().role} is a hunter."`)}};
+
+// ===== SPECIES PERSONALITY TENDENCIES (new magical NPCs only, so existing friends keep theirs)
+const SPPERS={elf:['calm','artsy','bookish'],fae:['funny','dreamy','moody'],dwarf:['stubborn','loyal','honest'],vampire:['calm','moody','showoff'],merfolk:['curious','cheerful','dreamy'],giant:['kind','shy','loyal'],dryad:['kind','calm','artsy'],demon:['rebellious','bossy','stubborn'],angel:['kind','honest','cheerful'],wechuge:['moody','brave','stubborn'],aracinia:['shy','kind','bookish'],felisari:['curious','nosy','showoff'],starborn:['dreamy','curious','calm'],storm:['calm','brave','moody'],blank:['shy','nosy','ambitious']};
+const ppFix=n=>{if(n&&n.sp&&n.ppV&&!n.ppSet){n.ppSet=1;if(SPPERS[n.sp]&&pr(.8))n.pers=R(SPPERS[n.sp])}};
+const _makeNPCPP=makeNPC;makeNPC=function(kind){const n=_makeNPCPP(kind);n.ppV=1;ppFix(n);return n};
+const _meetNPCPP=meetNPC;meetNPC=function(n){ppFix(n);return _meetNPCPP.apply(this,arguments)};
+const _bsPP=beginSeason;beginSeason=function(){_bsPP();if(st.npcs)for(const n of st.npcs)ppFix(n)};
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},
