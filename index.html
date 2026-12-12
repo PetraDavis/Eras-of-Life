@@ -1674,6 +1674,7 @@ const SP={
   end:'At the very end, you walk out into the snow one last time. People say that on the coldest nights, they can see a tall shape with antlers watching over the town.'}
 };
 const SPK=Object.keys(SP);
+const TL=k=>typeof tlv==='function'?tlv(k):0;
 const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[16,18]};
 const revAge=()=>REVAGE[mg().sp]||[13,16];
 const MAGIC_ERAS=['anc','med','mod'];
@@ -1907,13 +1908,13 @@ const MEV=[
    if(o>=45){if(n){fbump(n,10);n.kn=1}if(c.v==='family'){m.famKnows=1;bump('fam',6)}if(c.v==='stranger')heat(3);log(`Told ${c.who} your secret, and they kept it.`);return[`You tell ${c.who} the truth. There is a long silence. Then: "Okay. Wow. I will keep your secret." You feel a weight lift off your shoulders.`]}
    if(n)fbump(n,-15);if(c.v==='family'){m.famKnows=1;bump('fam',-10);heat(3);return['Your family is frightened. They need time. But they are still your family, and they promise not to tell anyone.']}heat(18);return[`${cap(c.who)} backs away, scared. "Stay away from me!" Soon there are whispers around town.`]};
   const lie=()=>{if(cantLie){if(m.nolie===1&&!(s&&s.nolie&&m.known)){m.nolie=2;const r=[`"It was just a trick of the light," you say.`,curse('breaking your vow')];heat(4);return r}heat(10);return['You open your mouth to lie, but the words will not come out. You can not tell a lie. You just stand there, and that looks even stranger.']}
-   if(pr(.15+st.p.stats.smarts/140)){heat(2);return['"Ha, it was just a trick of the light," you say smoothly. They frown, but they believe you. Phew.']}if(c.f)fbump(npc(c.f),-6);heat(10);return['You make up a story, but it is not very convincing. They know you are hiding something.']};
+   if(pr(.15+st.p.stats.smarts/140+TL('lie')/250)){heat(2);return['"Ha, it was just a trick of the light," you say smoothly. They frown, but they believe you. Phew.']}if(c.f)fbump(npc(c.f),-6);heat(10);return['You make up a story, but it is not very convincing. They know you are hiding something.']};
   return[['Tell the truth','Hope they understand',truth],[cantLie?'Try to lie (you can not lie!)':'Lie','"You did not see that"',lie],['Run','Get out of there',()=>{if(c.f)fbump(npc(c.f),-8);heat(8);return['You run. Behind you, you hear them shouting for someone to come and look.']}]]}},
 {id:'m_hunter',get w(){return 2+Math.floor(mg().heat/10)},ages:[12,110],era:MAGIC_ERAS,ok:()=>mg()&&(spKnown()||hasGift())&&mg().heat>=35,h:'A hunter comes to town',
  t:()=>[MOD()?'Two people in plain gray suits show up in town. They are from a secret organization that hunts magical people, and they are showing people blurry phone videos and asking questions.':`A ${st.p.era==='med'?'witch-finder in a long gray coat':'hunter of the hidden folk, wearing iron charms'} rides into town. They are asking questions about strange things people have seen. Someone points in your direction.`],
  c:()=>{const m=mg(),o=[['Lay low','Act completely normal',()=>{heat(-15);bump('happy',-4);return['For weeks you act as boring and normal as possible. The hunter watches you, then moves on. For now.']}]];
   if(m.world)o.push(['Hide in the hidden world','Your friends there will help',()=>{heat(-25);bump('happy',-2);return['You hide in the hidden world until the hunter gives up and leaves town.']}]);
-  o.push(['Outsmart them','Lead them on a wild chase',()=>{if(pr(.3+st.p.stats.smarts/200)){heat(-30);m.escapes++;log('Outsmarted a hunter.');bump('happy',5);return['You leave false clues all over the countryside. The hunter rides off in completely the wrong direction. Ha!']}bump('health',-10);heat(10);return['The hunter nearly catches you. You escape with scrapes and bruises, and now they are even more sure.']}]);
+  o.push(['Outsmart them','Lead them on a wild chase',()=>{if(pr(.3+st.p.stats.smarts/200+TL('stealth')/300)){heat(-30);m.escapes++;log('Outsmarted a hunter.');bump('happy',5);return['You leave false clues all over the countryside. The hunter rides off in completely the wrong direction. Ha!']}bump('health',-10);heat(10);return['The hunter nearly catches you. You escape with scrapes and bruises, and now they are even more sure.']}]);
   o.push(['Leave town for good','Start over somewhere new',()=>{const p=st.p,c=cty();const nt=R(c.t.filter(x=>x!==p.town))||p.town;p.town=nt;m.heat=0;m.moved=1;m.escapes++;for(const n of known())n.meter=cl(n.meter-15);log(`Fled from a hunter and moved to ${nt}.`);bump('happy',-6);return[`You pack what you can and leave in the night. You start a new life in ${nt}. You miss your friends, and they miss you.`]}]);return o}},
 {id:'m_iron',w:2,ages:[10,110],era:MAGIC_ERAS,ok:()=>spKnown()&&spec().iron&&!st.done['mi'+st.year],h:'Cold iron',
  t:()=>{st.done['mi'+st.year]=1;return[`Someone hands you ${R(['an iron horseshoe for luck','an iron key','a heavy iron pot'])}. The moment it touches your skin, it burns like fire.`]},
@@ -2015,7 +2016,7 @@ const _beginSeasonW=beginSeason;
 beginSeason=function(){_beginSeasonW();if(wch()&&st.season===1&&!st.yearly&&st.energy>1){st.energy--;if(st.sc)st.sc.t.push('The summer heat drains you. You have 1 less energy this season.')}};
 const WEV=[{id:'m_wild',get w(){return 10},ages:[10,200],era:MAGIC_ERAS,ok:()=>wch()&&(mg().spirit||0)>=70,h:'The wild spirit wakes',
  t:()=>{const f=bestFriend();return[`Something sets you off, and the wild spirit inside you surges up. Your hands turn to ice, your eyes glow pale, and you feel yourself growing taller.${f?` ${f.first} is right there, staring at you.`:''}`]},
- c:()=>{const m=mg();return[['Hold it back','Fight for control',()=>{if(pr(.35+st.p.stats.smarts/250)){spirit(-25);bump('health',-3);return['You clench your fists and breathe until it passes. It takes everything you have, but you stay in control.']}return A.wildOut()}],['Run into the wild','Get away from people',()=>{spirit(-40);bump('happy',-3);bump('fam',-3);log('Ran into the wilderness when the wild spirit woke.');return['You run out of town and into the wilderness, where nobody can see you. You come back days later, cold-handed and calm. Your family was so worried.']}],['Let it out','Stop fighting it',()=>A.wildOut()]]}}];
+ c:()=>{const m=mg();return[['Hold it back','Fight for control',()=>{if(pr(.35+st.p.stats.smarts/250+TL('magic')/200)){spirit(-25);bump('health',-3);return['You clench your fists and breathe until it passes. It takes everything you have, but you stay in control.']}return A.wildOut()}],['Run into the wild','Get away from people',()=>{spirit(-40);bump('happy',-3);bump('fam',-3);log('Ran into the wilderness when the wild spirit woke.');return['You run out of town and into the wilderness, where nobody can see you. You come back days later, cold-handed and calm. Your family was so worried.']}],['Let it out','Stop fighting it',()=>A.wildOut()]]}}];
 EV.push(...WEV);for(const e of WEV)EVM[e.id]=e;
 A.wildOut=function(){const m=mg(),t=[];spirit(-60);heat(15);log('Lost control of the wild spirit.');
  const f=bestFriend();if(f){if(f.sp||['loyal','kind','brave'].includes(f.pers)||f.meter>=80){f.kn=1;fbump(f,-3);t.push(`${f.first} is shaking, but ${P(f).s} does not run. "I am still your friend," ${P(f).s} whispers when it is over.`)}else{fbump(f,-14);t.push(`${f.first} screams and runs. ${cap(P(f).s)} avoids you for a long time after.`)}}
@@ -2051,17 +2052,17 @@ const govOk=()=>mg()&&(spKnown()||hasGift())&&!st.gc;
 const GOVEV=[
 {id:'g_rumor',w:4,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=20&&mg().gov<40&&!st.done['gr'+st.year],h:'Strange rumors',
  t:()=>{st.done['gr'+st.year]=1;return[st.p.era==='mod'?'A local news post mentions "a strange sighting" near your home. A neighbor keeps looking at you funny.':'People in town are gossiping about "something strange" going on with you. A neighbor crosses the road to avoid you.']},
- c:()=>{const o=[['Lie low','Be as normal as possible',()=>{gov(-8);bump('happy',-2);return['You keep your head down for a while. The gossip slowly moves on to someone else.']}],['Make up a story','Explain it away',()=>{if(spec()&&spec().nolie&&mg().known)return['You can not lie, so you just shrug and change the subject. People keep whispering.'];if(pr(.3+st.p.stats.smarts/200)){gov(-12);return['Your story is so boring and believable that people forget all about it.']}gov(3);return['Your story has holes in it. People whisper even more.']}]];
+ c:()=>{const o=[['Lie low','Be as normal as possible',()=>{gov(-8);bump('happy',-2);return['You keep your head down for a while. The gossip slowly moves on to someone else.']}],['Make up a story','Explain it away',()=>{if(spec()&&spec().nolie&&mg().known)return['You can not lie, so you just shrug and change the subject. People keep whispering.'];if(pr(.3+st.p.stats.smarts/200+TL('stealth')/300)){gov(-12);return['Your story is so boring and believable that people forget all about it.']}gov(3);return['Your story has holes in it. People whisper even more.']}]];
   if(mg().world)o.push(['Ask hidden-world friends to cover for you','They know how',()=>{gov(-15);return['Your friends from the hidden world spread a different, more boring explanation. It works.']}]);return o}},
 {id:'g_watch',w:5,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=40&&mg().gov<65&&!st.done['gw'+st.year],h:'Being watched',
  t:()=>{st.done['gw'+st.year]=1;const f=bestFriend();return[`${st.p.era==='mod'?'A drone hovers over your street a little too often, and a car with tinted windows parks outside.':'A stranger has moved in nearby, and he always seems to be watching you.'} ${f?`${f.first} says someone asked ${P(f).o} a lot of questions about you.`:''} You are pretty sure it is ${govWho()}.`]},
- c:()=>[['Act extra normal','Give them nothing',()=>{gov(-6);bump('happy',-3);return['You live the most boring life possible for months. It is exhausting.']}],['Find out who is watching','Turn the tables',()=>{if(pr(.35+st.p.stats.smarts/250)){gov(-12);return['You figure out who they are and quietly feed them false clues. They start looking in the wrong places.']}gov(6);return['You get too close and they notice you noticing. Uh oh.']}],['Warn your family','They should know',()=>{const m=mg();m.famKnows=1;bump('fam',3);gov(-2);return['You warn your family. They promise to keep their stories straight if anyone comes asking.']}]]},
+ c:()=>[['Act extra normal','Give them nothing',()=>{gov(-6);bump('happy',-3);return['You live the most boring life possible for months. It is exhausting.']}],['Find out who is watching','Turn the tables',()=>{if(pr(.35+st.p.stats.smarts/250+TL('perc')/300)){gov(-12);return['You figure out who they are and quietly feed them false clues. They start looking in the wrong places.']}gov(6);return['You get too close and they notice you noticing. Uh oh.']}],['Warn your family','They should know',()=>{const m=mg();m.famKnows=1;bump('fam',3);gov(-2);return['You warn your family. They promise to keep their stories straight if anyone comes asking.']}]]},
 {id:'g_knock',w:9,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=65,h:'A knock at the door',
  t:()=>[`There is a knock at the door. It is ${govWho()}. ${futB()?'"We just need you to come in and register," they say politely.':'"We need you to come with us," they say.'}`],
  c:()=>{const m=mg(),p=st.p,o=[];
   if(futB())o.push(['Agree to register','Be watched, but free',()=>{m.gov=10;m.govRec='Registered with the Special Beings Office';log('Registered with the Special Beings Office.');bump('happy',-3);return['You fill out forms, do a few gentle tests and get an ID card. You can go home, but they will check in on you.']}]);
-  o.push(['Talk your way out','Be smart and charming',()=>{if(pr(.25+p.stats.smarts/300+p.stats.looks/400)){gov(-25);return['You stay calm and polite and answer every question so boringly that they leave, confused.']}gov(5);return A.gCatch(['They do not buy it.'])}]);
-  o.push(['Use your powers to escape','Risky',()=>{if(pr(.5)){gov(15);return A.gFlee(['You escape in a blur of magic.'])}return A.gCatch(['They were ready for magic. It does not work.'])}]);
+  o.push(['Talk your way out','Be smart and charming',()=>{if(pr(.25+p.stats.smarts/300+p.stats.looks/400+TL('charm')/250)){gov(-25);return['You stay calm and polite and answer every question so boringly that they leave, confused.']}gov(5);return A.gCatch(['They do not buy it.'])}]);
+  o.push(['Use your powers to escape','Risky',()=>{if(pr(.4+TL('magic')/250)){gov(15);return A.gFlee(['You escape in a blur of magic.'])}return A.gCatch(['They were ready for magic. It does not work.'])}]);
   o.push(['Run and hide','Leave everything',()=>A.gFlee(['You slip out the back and run.'])]);
   const ally=st.npcs.find(n=>n.kn&&n.met&&!n.dead&&!n.far&&n.meter>=65);
   if(ally)o.push([`Let ${ally.first} help you`,'A loyal friend',()=>{fbump(ally,8);gov(-30);log(`${ally.n} helped you escape the authorities.`);return[`${ally.first} creates a distraction outside, and you get away. Later, ${P(ally).s} grins at you. "That is what friends are for."`]}]);
@@ -2078,7 +2079,7 @@ Object.assign(A,{
   if(k==='q1a'){bump('happy',2);t.push('You tell them what you are, but you refuse to name anyone else. Hidden-world folk will respect that.');next='q2'}
   if(k==='q1b'){bump('happy',-2);t.push('You stare at the wall and say nothing. They sigh and write something down.');next='q2'}
   if(k==='q1c'){g.gave=1;g.coop++;bump('happy',-8);for(const n of st.npcs.filter(n=>n.kn||(n.sp&&n.spOpen)))if(n.met){fbump(n,-25,1);n.betrayed=1}t.push('You give them names. They treat you better after that, but you feel sick about it. Your magical friends will find out.');next='q2'}
-  if(k==='q1d'){if(spec()&&spec().nolie&&m.known){t.push('You try to lie, but you can not. You end up saying nothing.')}else if(pr(.25+st.p.stats.smarts/200))t.push('Your lies are convincing. They are not sure what to believe.');else t.push('They catch you in a lie right away.');next='q2'}
+  if(k==='q1d'){if(spec()&&spec().nolie&&m.known){t.push('You try to lie, but you can not. You end up saying nothing.')}else if(pr(.25+st.p.stats.smarts/200+TL('lie')/250))t.push('Your lies are convincing. They are not sure what to believe.');else t.push('They catch you in a lie right away.');next='q2'}
   if(next==='q2'){scene('Questions',t.concat([`Then they ask: ${govQ2()}`]),[{t:'Deny everything',s:'Calm and steady',a:'gc',d:'q2a'},{t:'Tell them',s:'Make it stop',a:'gc',d:'q2b'},{t:'Stay silent',s:'Brave',a:'gc',d:'q2c'}]);return}
   if(k==='q2a'||k==='q2b'||k==='q2c'){if(k==='q2b'){g.coop++;bump('happy',-5);t.push(st.p.era==='anc'||st.p.era==='med'?'You tell them the truth: you are not evil, and you never cursed anything. They do not seem to believe you.':'You tell them a little about the hidden world. You hope your friends there will forgive you.')}else if(k==='q2c'){bump('happy',2);t.push('You say nothing. It is hard, but you are proud of yourself.')}else t.push('You deny it all. They write a long note.');
    scene('Tests',t.concat([`Over the next few weeks, they run tests. ${govTest()}. Each one leaves you tired.`]),[{t:'Show your full power',s:'They will want to keep you longer',a:'gc',d:'t1'},{t:'Hold back and seem weaker',s:'Maybe they will lose interest',a:'gc',d:'t2'}]);return}
@@ -2088,7 +2089,7 @@ Object.assign(A,{
   if(k==='deal'){m.govJob=1;m.gov=5;m.govRec=`Agreed to secretly work for ${govWho()}`;st.gc=null;bump('happy',-6);log(`Agreed to secretly work for ${govWho()} to be released.`);scene('Free, for a price',[`You sign their papers. They let you go home, but now you secretly work for them, helping find other magical people. Every year it will feel a little more wrong.`],[nxt()]);return}
   if(k==='ref'){bump('happy',4);bump('happy',-6);const o=[{t:'Try to escape',s:'Plan carefully',a:'gc',d:'esc'}];const help=m.world||st.npcs.some(n=>n.kn&&n.met&&!n.dead&&n.meter>=50);if(help)o.push({t:'Wait for rescue',s:'Your friends will come',a:'gc',d:'res'});o.push({t:'Wait to be released',s:g.hb?'They may decide you are harmless':'It could take a long time',a:'gc',d:'rel'});
    scene('Holding on',['You refuse. They are not happy, but you feel braver than ever. In the next cell, another magical prisoner whispers that you are not alone.'],o);return}
-  if(k==='esc'){if(pr(.3+st.p.stats.smarts/250+(g.strong?0:.1))){st.gc=null;m.govRec=`Escaped from ${govPlace()}`;log(`Escaped from ${govWho()}.`);m.escapes++;scene('Escape!',A.gFlee(['Late one night, you slip out through a gap nobody else noticed and run for your life.']),[nxt()]);return}bump('health',-5);bump('happy',-6);scene('Caught again',['They catch you before you reach the gate. They watch you more closely now.'],[{t:'Wait to be released',s:'Nothing else to do',a:'gc',d:'rel'}]);return}
+  if(k==='esc'){if(pr(.3+st.p.stats.smarts/250+(g.strong?0:.1)+TL('stealth')/250)){st.gc=null;m.govRec=`Escaped from ${govPlace()}`;log(`Escaped from ${govWho()}.`);m.escapes++;scene('Escape!',A.gFlee(['Late one night, you slip out through a gap nobody else noticed and run for your life.']),[nxt()]);return}bump('health',-5);bump('happy',-6);scene('Caught again',['They catch you before you reach the gate. They watch you more closely now.'],[{t:'Wait to be released',s:'Nothing else to do',a:'gc',d:'rel'}]);return}
   if(k==='res'){st.gc=null;m.govRec=`Rescued from ${govPlace()} by friends`;log('Rescued by friends from a secret prison.');bump('happy',8);scene('Rescued!',A.gFlee(['One night the lights go out. Your friends from the hidden world burst in, and you all run out together into the dark.']),[nxt()]);return}
   if(k==='rel'){st.gc=null;const quick=g.hb&&!g.strong&&pr(.7);bump('happy',quick?-4:-12);bump('health',quick?0:-5);m.gov=25;m.govRec=`Held by ${govWho()} for ${quick?'a season':'over a year'}, then released`;log(m.govRec+'.');scene('Released',[quick?'After a season, they decide you are not dangerous after all, and let you go home. They will still keep an eye on you.':'You are held for more than a year. Then one day, the door opens, and they let you go. Home has never looked so good.'],[nxt()]);return}
  }
@@ -2147,7 +2148,7 @@ const TEACH=[
 const tch=k=>TEACH.find(t=>t.k===k);
 const msOn=()=>!!(st.p&&st.p.ms&&!st.p.ms.grad&&!st.p.ms.quit);
 const MSCAREER=[['healer','Heal humans and magical folk alike'],['potion master','Brew and sell potions in the night market'],['guard of the hidden world','Keep the hidden door safe from hunters'],['messenger between worlds','Carry secrets between the two worlds'],['creature keeper','Look after magical creatures'],['council scholar','Keep the hidden world\'s records and history']];
-function msCan(){const p=st.p,m=mg();if(!m||!m.world||p.ms)return false;return spKnown()||hasGift()||Math.max(...Object.values(p.tal))>=55||p.stats.smarts>=55}
+function msCan(){const p=st.p,m=mg();if(!m||!m.world||p.ms||p.msWait===st.year)return false;return spKnown()||hasGift()||Math.max(...Object.values(p.tal))>=55||p.stats.smarts>=55}
 function msGr(v){const s=st.p.ms;s.gr=cl(s.gr+v);D.push([`Magic grades ${v>0?'+':''}${v}`,v>0])}
 function msSus(v){const s=st.p.ms;s.sus=cl((s.sus||0)+v);if(v)D.push([`Family suspicion ${v>0?'+':''}${v}`,v<0])}
 const msL=v=>v>=85?'Top of the class':v>=70?'Doing well':v>=50?'Getting by':v>=35?'Struggling':'Failing';
@@ -2193,7 +2194,7 @@ magicYear=function(){_magicYear();const s=st.p&&st.p.ms;if(s&&msOn()&&s.cls){s.y
 const MSEV=[
 {id:'ms_invite',w:6,ages:[11,19],era:MAGIC_ERAS,ok:msCan,h:'A secret invitation',
  t:()=>[st.p.era==='mod'?`A text arrives from a number with no digits: "You have been noticed. ${cap(msName())} meets after dark. Lessons are free. Tell no one."`:`A ${R(['crow','moth with glowing wings','small, polite fox'])} drops a folded leaf in your lap. Written on it in silver: "You have been noticed. ${cap(msName())} meets after dark. Lessons are free. Tell no one."`,`It is a secret school for magical folk${spKnown()||hasGift()?'':', and for humans with real talent'}. You would have to sneak out and keep up with ${st.p.path==='school'||st.p.school?'normal school':'your normal life'} too.`],
- c:()=>[['Go to the first lesson','Two lives at once',()=>{A.msJoin();return null}],['Say no','One life is enough',()=>{st.p.ms={quit:1,yr:0,gr:0,tc:{}};return['You tuck the invitation away. Maybe some other time. Probably never.']}]]},
+ c:()=>[['Go to the first lesson','Two lives at once',()=>{A.msJoin();return null}],['Wait a while','Maybe next year',()=>{st.p.msWait=st.year;return['You tuck the invitation away for now. You have a feeling they will ask again.']}],['Say no and learn on your own','Your own way',()=>{st.p.ms={quit:1,self:1,yr:0,gr:0,tc:{}};return['You decide to learn magic your own way. It will be slower, but nobody can tell you what to do. You can practice alone whenever you like.']}]]},
 {id:'ms_exam',w:5,ages:[11,24],era:MAGIC_ERAS,ok:()=>msOn()&&st.p.ms.yr+st.p.ms.cls>0&&!st.done['mse'+st.year],h:'Magic exams',
  t:()=>{st.done['mse'+st.year]=1;return[`It is exam night at ${msName()}. ${R(['You have to brew a potion, calm a cranky creature and answer Sable\'s history questions, all before midnight.','You have to hold your human form perfectly while Master Orrin tries to make you slip.'])}`]},
  c:()=>{const go=b=>()=>{const s=st.p.ms,sc=s.gr+ri(-20,20)+b;if(sc>=55){msGr(5);bump('happy',5);log('Passed the magic exams.');return['You pass! Your teachers nod, and Pell gives you a wink.']}msGr(-5);bump('happy',-4);return['You fail a few parts. Your teachers say you can try again next year.']};
@@ -2211,7 +2212,7 @@ const MSEV=[
  c:()=>[['Help hide the youngest students','Protect them',()=>{rbump('nice',4);msGr(3);heat(3);return['You lead the little ones into a secret room. The hunter searches but finds nothing. The younger kids think you are a hero.']}],['Help Master Orrin trick the hunter','Fight smart',()=>{if(pr(.6)){msGr(5);heat(-5);bump('happy',5);return['You cast a false trail out the back door. The hunter follows it for miles. Master Orrin actually smiles.']}bump('health',-6);heat(8);return['The hunter catches a glimpse of you before you get away. That was way too close.']}],['Run home','Get out now',()=>{heat(-2);msGr(-2);return['You slip out and run all the way home. The school is fine in the end, but you feel bad for leaving.']}]]},
 {id:'ms_sus',w:6,ages:[11,24],era:MAGIC_ERAS,ok:()=>msOn()&&(st.p.ms.sus||0)>=35&&!st.adult,h:'Where do you go at night?',
  t:()=>[`Your ${R(['mother','father'])} is waiting at the door when you get home. "Where have you been going at night? Tell me the truth."`],
- c:()=>{const m=mg();return[['Tell the truth','Magic school',()=>{st.p.ms.sus=0;if(m.famKnows){bump('fam',3);return['"Magic school? Oh, thank goodness, I thought you were in trouble." Your family already knew about magic, so they just make you promise to be careful.']}if(st.p.fam>=55){m.famKnows=1;bump('fam',2);return['It takes a long time to explain. Your parent is shocked, then quiet, then says, "Just promise me you will be safe." Now your family knows your secret.']}m.famKnows=1;bump('fam',-8);return['Your family is frightened and upset. They do not forbid it, but things are tense at home for a while.']}],['Make up an excuse','"I was at a friend\'s house"',()=>{if(spec()&&spec().nolie&&m.known)return['You try to make up an excuse, but you can not lie. You just say "I was learning things," which is technically true. Your parent sighs.',(msSus(-10),'')].filter(Boolean);if(pr(.3+st.p.stats.smarts/200)){msSus(-20);return['Your parent believes you. Phew.']}msSus(5);bump('fam',-4);return['Your parent does not believe you. You are grounded for a week.']}],['Promise to stop sneaking out','Lie low for a while',()=>{msSus(-25);msGr(-4);return['You stay home for a while. Your grades at magic school slip, but your family relaxes.']}]]}},
+ c:()=>{const m=mg();return[['Tell the truth','Magic school',()=>{st.p.ms.sus=0;if(m.famKnows){bump('fam',3);return['"Magic school? Oh, thank goodness, I thought you were in trouble." Your family already knew about magic, so they just make you promise to be careful.']}if(st.p.fam>=55){m.famKnows=1;bump('fam',2);return['It takes a long time to explain. Your parent is shocked, then quiet, then says, "Just promise me you will be safe." Now your family knows your secret.']}m.famKnows=1;bump('fam',-8);return['Your family is frightened and upset. They do not forbid it, but things are tense at home for a while.']}],['Make up an excuse','"I was at a friend\'s house"',()=>{if(spec()&&spec().nolie&&m.known)return['You try to make up an excuse, but you can not lie. You just say "I was learning things," which is technically true. Your parent sighs.',(msSus(-10),'')].filter(Boolean);if(pr(.3+st.p.stats.smarts/200+(typeof tlv==='function'?tlv('lie'):0)/250)){msSus(-20);return['Your parent believes you. Phew.']}msSus(5);bump('fam',-4);return['Your parent does not believe you. You are grounded for a week.']}],['Promise to stop sneaking out','Lie low for a while',()=>{msSus(-25);msGr(-4);return['You stay home for a while. Your grades at magic school slip, but your family relaxes.']}]]}},
 {id:'ms_mentor',w:5,once:1,ages:[11,26],era:MAGIC_ERAS,ok:()=>msOn()&&!st.p.ms.mentor&&TEACH.some(t=>(st.p.ms.tc[t.k]||0)>=4),h:'A teacher notices you',
  ctx:()=>{const L=TEACH.filter(t=>(st.p.ms.tc[t.k]||0)>=4);return{k:R(L).k}},
  t:c=>{const T=tch(c.k);return[`After class, ${T.n} asks you to stay behind. ${T.d} "You have real promise," ${T.n.split(' ').pop()} says. "I would like to teach you myself, one on one."`]},
@@ -2234,6 +2235,124 @@ magicPanel=function(){let h=_magicPanel();const s=st.p.ms;if(!s||s.quit)return h
  if(!h)return `<section class="card panel"><h3>Magic</h3><ul class="ppl">${line}</ul></section>`;return h.replace('<ul class="ppl">',()=>'<ul class="ppl">'+line)};
 const _renderEnd2=renderEnd;
 renderEnd=function(){_renderEnd2();const s=st.p.ms;if(!s||s.quit)return;const dl=document.querySelector('#app .facts');if(dl)dl.insertAdjacentHTML('beforeend',`<div><dt>Magic school</dt><dd>${esc(s.grad?`Graduated from ${msName()}, became a ${s.career}`:`Studied at ${msName()} for ${s.yr} year${s.yr===1?'':'s'}`)}</dd></div>`)};
+
+// every magical kid gets invited right after discovery (and a year after waiting)
+const _nextMS=A.next;
+A.next=function(){const p=st.p,m=mg();if(m&&(spKnown()||hasGift())&&!p.ms&&st.age>=11&&st.age<=19&&m.world&&p.msWait!==st.year&&!st.done['msinv'+st.year]&&!st.adult2x){st.done['msinv'+st.year]=1;evScene('ms_invite',null);return}_nextMS()};
+// learning alone if you said no
+const _magicActsS=magicActs;
+magicActs=function(){const o=_magicActsS();const s=st.p.ms;if(s&&s.self&&(spKnown()||hasGift()))o.push({t:'Practice magic alone',s:'Slow, but your own way',a:'msSelf'});return o};
+A.msSelf=function(){st.energy--;heat(-2);bump('happy',2);if(typeof tlUp==='function')tlUp('magic',3);afterAct('Practicing alone',[R(['You find a quiet place and practice until your magic does what you want.','You make mistakes, but each one teaches you something.'])])};
+// ===== TALENTS (separate from hobbies): grow by using them in scenes. p.tl = {key: xp 0-100}. Loads after mschool.js.
+const TLN={stealth:'Stealth',charm:'Charm',lie:'Lying',str:'Strength',smart:'Smarts',perc:'Perception',surv:'Survival',lead:'Leadership',magic:'Magic control'};
+const TLD={stealth:'Sneaking, hiding and moving quietly',charm:'Talking your way in or out of things',lie:'Keeping secrets and fooling people',str:'Fights, hard jobs and sports',smart:'Tests, puzzles and figuring things out',perc:'Noticing clues, liars and fake friends',surv:'Finding food, the wild and hard times',lead:'Groups, clubs and being in charge',magic:'Using your powers without getting caught'};
+const SPTL={elf:['perc','smart'],fae:['charm','lie'],dwarf:['str','surv'],vampire:['stealth','charm'],merfolk:['surv','perc'],giant:['str','lead'],dryad:['surv','stealth'],demon:['lie','lead'],angel:['charm','lead'],wechuge:['surv','stealth'],aracinia:['stealth','smart']};
+const tlLv=v=>v>=70?'Master':v>=45?'Expert':v>=25?'Skilled':v>=10?'Getting good':'Beginner';
+function tlInit(){const p=st.p;if(!p)return null;if(!p.tl){p.tl={};for(const k of Object.keys(TLN))p.tl[k]=0;p.tl.smart=Math.round(Math.max(0,p.stats.smarts-50)/5)}const m=mg();if(m&&m.sp&&p.tlSp!==m.sp){p.tlSp=m.sp;for(const k of SPTL[m.sp]||[])p.tl[k]=Math.min(100,p.tl[k]+15);p.tl.magic=Math.max(p.tl.magic,10)}else if(m&&Object.keys(m.gifts||{}).length&&!p.tl.magic)p.tl.magic=5;return p.tl}
+const tlv=k=>{const t=tlInit();return t?t[k]||0:0};
+function tlUp(k,v){const t=tlInit();if(!t||!v||st.age<5)return;if(k==='magic'&&!(spKnown()||hasGift()))return;const was=tlLv(t[k]);t[k]=Math.min(100,t[k]+v);const now=tlLv(t[k]);if(now!==was){D.push([`${TLN[k]}: ${now}`,true]);log(`Your ${TLN[k].toLowerCase()} reached ${now}.`)}}
+// ---- growth hooks
+const _bumpT=bump;
+bump=function(k,n){_bumpT(k,n);if(!st.p||!n)return;if(k==='smarts'&&n>0&&pr(.35))tlUp('smart',1);if(k==='health'&&n<0&&tlv('surv')>=25){const back=Math.min(-n-1,tlv('surv')>=70?2:1);if(back>0){st.p.stats.health=cl(st.p.stats.health+back)}}};
+const _rbumpT=rbump;
+rbump=function(k,v){_rbumpT(k,v);if(v>0){if(k==='pop')tlUp(pr(.5)?'charm':'lead',1);if(k==='trouble')tlUp('stealth',1);if(k==='nice'&&pr(.3))tlUp('charm',1)}};
+const _skillT=skill;
+skill=function(k,v){const r=_skillT(k,v);if(v>0){if(['sport','fight'].includes(k))tlUp('str',1);if(['outdoor','garden','animal'].includes(k))tlUp('surv',1);if(['sci','games','words'].includes(k)&&pr(.5))tlUp('smart',1);if(k==='stage'&&pr(.5))tlUp('charm',1)}return r};
+const _doT=A.do;
+A.do=function(k){_doT(k);if(k==='explore'){tlUp('perc',1);tlUp('surv',1)}if(k==='work')tlUp('str',1);if(k==='school'||k==='learn')tlUp('smart',1)};
+if(A.ado){const _adoT=A.ado;A.ado=function(k){_adoT(k);if(k==='gym')tlUp('str',2);if(k==='work')tlUp(pr(.5)?'lead':'smart',1);if(k==='out')tlUp('charm',1);if(k==='lect')tlUp('smart',1)}}
+if(A.tdo){const _tdoT=A.tdo;A.tdo=function(k){_tdoT(k);if(k==='club')tlUp('lead',1);if(k==='study'||k==='class')tlUp('smart',1);if(k==='out')tlUp('charm',1);if(k==='trade')tlUp('str',1)}}
+if(A.fv){const _fvT=A.fv;A.fv=function(d){_fvT(d);if(d&&(d.k==='comp'||d.k==='ask'))tlUp('charm',1);if(d&&d.k==='secret')tlUp('perc',1)}}
+const _mgDoT=A.mgDo;A.mgDo=function(i){_mgDoT(i);tlUp('magic',i<0?3:2);if(i<0)tlUp('stealth',1)};
+const _mgCastT=A.mgCast;A.mgCast=function(k){_mgCastT(k);tlUp('magic',2)};
+if(A.msClass){const _msClassT=A.msClass;A.msClass=function(k){_msClassT(k);if(k==='powers'||k==='spirit')tlUp('magic',3);else if(k==='hunters'){tlUp('stealth',2);tlUp('magic',1)}else if(k==='history'||k==='potions')tlUp('smart',1);else if(k==='creatures')tlUp('surv',1);else if(k==='mates')tlUp('charm',1);else tlUp('magic',1)}}
+// ---- talents matter
+// stealth: sometimes avoid getting caught for mischief or skipping class
+const _caughtT=caught;
+caught=function(t){if(pr(tlv('stealth')/220)){t.push('Someone almost spots you, but you slip away without a sound. Your sneaking is getting really good.');tlUp('stealth',1);return}_caughtT(t)};
+// magic control: lowers hunter danger from using powers
+const _heatT=heat;
+heat=function(v){if(v>0&&tlv('magic')>=10)v=Math.max(1,Math.round(v*(1-tlv('magic')/250)));_heatT(v)};
+// perception: a feeling about fake friends
+const _beginSeasonT=beginSeason;
+beginSeason=function(){_beginSeasonT();if(!st.p||!st.sc||st.age<8)return;tlInit();const f=known().find(n=>n.fake&&!n.fakeK&&!n.tlFelt);if(f&&pr(.05+tlv('perc')/300)){f.tlFelt=1;tlUp('perc',2);st.sc.t.push(`Something about ${f.first} does not sit right with you lately. Little things ${P(f).s} says do not add up. You might want to keep an eye on ${P(f).o}.`)}};
+// rare stat checks other scenes can use
+window.__tl=k=>tlv(k);
+// ---- panel
+function tlPanel(){const t=tlInit();if(!t||st.age<5)return'';const keys=Object.keys(TLN).filter(k=>k!=='magic'||spKnown()||hasGift());
+ return `<section class="card panel"><h3>Talents</h3><ul class="ppl">${keys.map(k=>`<li><span class="n">${esc(TLN[k])}</span> <span class="s">${esc(tlLv(t[k]))}</span><div class="s">${esc(TLD[k])}</div><div class="fm"><div class="bar"><i style="width:${t[k]}%"></i></div>${t[k]}</div></li>`).join('')}</ul><p class="empty">Talents grow when you use them. Hobbies are in their own list.</p></section>`}
+const _sidePanelsT=sidePanels;
+sidePanels=function(){const h=_sidePanelsT();const add=tlPanel();if(!add)return h;const mk='<section class="card panel"><h3>Your looks</h3>';return h.includes(mk)?h.replace(mk,()=>add+mk):h.replace('</aside>',()=>add+'</aside>')};
+// ===== FELISARI: graceful cat folk (Petra approved 2026-12-12). Loads right after talents.js. Adds to SP/SPK/REVAGE/SUBTLE/SPHOB/SPTL/TEACH without editing other files.
+SP.felisari={n:'Felisari',a:'a',lv:[52,66],sty:['striking','cute'],life:30,
+ birth:'The family cat, who never likes anyone, curls up in your cradle and purrs all night. Your parents laugh about it for years.',
+ kid:['Every cat in the neighborhood follows you home. You never even call them.','You nap in sunny spots on the floor like it is the best place in the world, and you HATE bath time.','You fall off the fence and somehow land on your feet. You were not even trying.'],
+ late:'At night, your eyes catch the candlelight and shine back, like a cat\'s. Your sibling screams, then swears they imagined it. You can also hear people whispering two rooms away.',
+ tell:'eyes that shine in the dark, and always landing on your feet',tshort:'shining eyes',
+ weak:'You hate water, strong smells make you sneeze nonstop, and you get restless if you stay indoors too long.',
+ reveal:'One night you climb onto the roof to watch the moon, and the tiles give way. You twist in the air, land softly on all fours, and feel your ears shift and a tail curl out behind you. In the dark, your eyes glow gold. A tall figure with cat ears and fur markings steps out of the shadows and purrs a laugh. "Finally. You are Felisari, little one. One of the cat folk. Come, there is so much to show you."',
+ glimpse:'your cat ears, your tail, and your eyes glowing gold in the dark',
+ boost:p=>{p.tal.sport=cl(p.tal.sport+15,1,99);p.stats.health=cl(p.stats.health+5)},
+ pw:[['Roam the rooftops at night','Jump and run free',()=>{st.p.mg.fed=1;bump('happy',6);return['You leap from roof to roof under the moon, landing without a sound. You feel more free than you have in weeks.']},.06],
+  ['Purr to calm someone','A soothing gift',()=>{const f=bestFriend();bump('happy',3);if(f){fbump(f,6);return[`${f.first} is having an awful day. You sit close and let a soft purr rumble in your chest. Slowly ${P(f).s} relaxes and smiles. "I do not know what you did, but thank you."`]}rbump('nice',2);return['A crying little kid calms down the moment you sit beside them and purr quietly. Their parent thanks you, puzzled.']},.04],
+  ['Use your night vision','See what others miss',()=>{bump('smarts',2);if(typeof tlUp==='function')tlUp('perc',2);return['You walk through the dark streets seeing everything clearly. You spot a lost coin purse and a secret meeting nobody else noticed.']},.02],
+  ['Move silently','Sneak anywhere',()=>{heat(-4);if(typeof tlUp==='function')tlUp('stealth',2);return['You practice moving so quietly that even the dogs do not notice you. Being hard to notice keeps you safe.']},.01],
+  ['Listen with your sharp hearing','Hear every secret',()=>{bump('smarts',1);bump('happy',2);return[R(['You hear two people three houses away planning a surprise party. You act very surprised later.','You hear a hunter\'s footsteps long before he turns the corner, and you are gone before he arrives.'])]},.02]],
+ end:'At the very end, you curl up in a warm patch of sunlight, purring softly, and drift off. Cats gather at your door for days afterward.'};
+SPK.push('felisari');
+REVAGE.felisari=[12,14];
+SUBTLE.felisari=['A stray cat follows you all the way home again.','You fall asleep in a sunny spot by the window and wake up very happy.','You can see in the dark better than anyone you know.','You would rather do anything than take a bath.'];
+SPHOB.felisari=['sport','dance','games'];
+SPTL.felisari=['stealth','perc'];
+SPTL.aracinia=['stealth','smart','perc'];
+const fel=()=>!!(mg()&&mg().sp==='felisari'&&mg().known);
+
+// government test
+const _govTestF=govTest;
+govTest=function(){return mg()&&mg().sp==='felisari'?'They splash you with cold water and wave strong-smelling jars under your nose to find your weakness, then measure how high you can jump':_govTestF()};
+
+// restless indoors: if you never got out to roam this year (checked before the yearly upkeep resets it)
+const _newYearF=newYear;
+newYear=function(){try{const m=mg();if(fel()&&st.age>=13&&!m.fed){bump('happy',-4);D.push(['Restless from staying indoors',false]);log('Felt restless and cooped up all year.')}}catch(e){console.error(e)}_newYearF()};
+
+// weakness and tell events
+const FELEV=[
+{id:'m_water',w:2,ages:[10,200],era:MAGIC_ERAS,ok:()=>fel()&&!st.done['mwat'+st.year],h:'Into the water',
+ t:()=>{st.done['mwat'+st.year]=1;return[R([`Your friends want to go swimming in the ${st.p.era==='anc'||st.p.era==='med'?'river':'lake'}.`,'A huge rainstorm hits just as you need to walk across town.','Someone jokingly threatens to push you into the fountain.'])+' Every hair on your body stands on end.']},
+ c:()=>[['Grit your teeth and do it','Be a good sport',()=>{bump('happy',-4);bump('health',-2);const f=bestFriend();if(f)fbump(f,3);return['You do it. You hate every second, and you shiver for an hour, but your friends had fun with you.']}],
+  ['Make an excuse','Stay dry',()=>{bump('happy',-1);const f=bestFriend();if(f)fbump(f,-2);return['You say you have a cold. Your friends shrug, a little disappointed.']}],
+  ['Hiss and jump away','Pure instinct',()=>{heat(6);bump('happy',1);return['Before you can stop yourself, you hiss and leap backward higher than any person should. Everyone stares. "Did you just HISS?"']}]]},
+{id:'m_smell',w:2,ages:[10,200],era:MAGIC_ERAS,ok:()=>fel()&&!st.done['msm'+st.year],h:'A strong smell',
+ t:()=>{st.done['msm'+st.year]=1;return[R(['A merchant is selling strong perfumes at the market.','Someone is cooking a giant pot of garlic and onions next door.','Your aunt has started wearing a very, very strong perfume.'])+' Your nose starts tingling right away.']},
+ c:()=>[['Hold it in','Try not to sneeze',()=>{if(pr(.5)){bump('happy',-1);return['You hold your breath until your eyes water, but you make it through without a sneeze.']}bump('happy',-3);return['You sneeze eleven times in a row. Everyone counts.']}],
+  ['Leave quickly','Get some fresh air',()=>{bump('happy',-1);return['You slip outside and breathe fresh air. Much better.']}],
+  ['Laugh it off','Make it a joke',()=>{rbump('pop',1);bump('happy',1);return['You sneeze so many times you start laughing, and soon everyone is laughing with you.']}]]},
+{id:'m_feet',w:3,once:1,ages:[6,200],era:MAGIC_ERAS,ok:()=>mg()&&mg().sp==='felisari',h:'A long fall',
+ t:()=>[`You ${st.age<13?'climb too high in a tree':'lose your footing on a ladder'} and fall. Halfway down, your body twists all by itself, and you land softly on your feet.`],
+ c:()=>{const m=mg();return[['Brush it off','"Lucky landing!"',()=>{if(!m.known){const cl0='You fell and landed perfectly on your feet without trying.';if(!m.clues.includes(cl0))m.clues.push(cl0);return['You laugh it off, but your heart is pounding. That was not luck. Your body knew exactly what to do.']}heat(3);return['"Lucky landing!" you say. People nod, but one person gives you a long look.']}],
+  ['Pretend to be hurt','Seem normal',()=>{bump('happy',-1);if(m.known)heat(-2);return['You limp around for a day so nobody asks questions. Being normal is hard work.']}]]}},
+{id:'m_purrslip',w:2,once:1,ages:[12,200],era:MAGIC_ERAS,ok:()=>fel()&&known().some(n=>!n.sp&&!n.kn&&n.meter>=40),h:'A happy little sound',
+ ctx:()=>({f:R(known().filter(n=>!n.sp&&!n.kn&&n.meter>=40)).id}),
+ t:c=>[`You are relaxing with ${npc(c.f).first} in the warm sun, so content that a soft purr starts rumbling in your chest before you notice.`],
+ c:c=>{const n=npc(c.f);return[['Turn it into a cough','Cover it up',()=>{if(pr(.6+TL('lie')/200))return[`${n.first} does not seem to notice. Phew.`];heat(4);return[`${n.first} squints at you. "Were you... purring?" You laugh too loudly.`]}],
+  ['Tell the truth','Trust them',()=>{const o=n.open+n.meter/3;if(o>=60){n.kn=1;fbump(n,10);return[`${n.first} stares, then grins. "That is the cutest thing I have ever heard. Your secret is safe with me."`]}fbump(n,-6);heat(8);return[`${n.first} backs away, unsure what to think. You hope ${P(n).s} keeps quiet.`]}]]}}
+];
+EV.push(...FELEV);for(const e of FELEV)EVM[e.id]=e;
+
+// people with certain personalities react to the cat folk
+const _impressionF=impression;
+impression=function(n){const r=_impressionF(n);const m=mg();if(m&&m.sp==='felisari'&&!n.kn&&st.age>=10&&n.sp!=='felisari'){if(['curious','dreamy','kind'].includes(n.pers)&&pr(.4)){r.s+=2;r.notes.push(`${n.first} likes how graceful and calm you are, almost like a cat.`)}}
+ if(fel()&&n.sp==='felisari'&&(n.spOpen||n.hidden)){r.s+=4;r.notes.push(`${n.first} gives you a slow blink. Among cat folk, that means "I like you."`)}return r};
+
+// magic school: Old Mab Sunwhisker, the sleepy cat-elder
+TEACH.push({k:'prowl',n:'Old Mab Sunwhisker',sp:'felisari',pers:'calm',c:'Moving unseen',d:'A sleepy old Felisari who naps through half of every class, yet somehow notices everything.'});
+let felPre=null;
+const _msClassF=A.msClass;
+if(_msClassF)A.msClass=function(k){if(k==='prowl'){const s=st.p.ms,mb=s.mentor===k?2:0;msGr(2+mb);heat(-4);if(typeof tlUp==='function'){tlUp('stealth',2);tlUp('perc',1)}
+  felPre=fel()?[R(['Old Mab opens one eye. "Land softer, kitten." By the end of class, you can drop from the rafters without a sound.','Mab teaches you to purr on purpose, so softly that a frightened person calms without knowing why.'])]:[R(['Old Mab seems asleep the whole class. Then she says, without opening her eyes, "Your left foot is too loud." She is right.','You practice walking across a floor covered in dry leaves without making a sound. Mab finally gives a tiny, approving purr.'])]}
+ _msClassF(k)};
+const _afterActF=afterAct;
+afterAct=function(h,t){if(felPre){const x=felPre;felPre=null;t=x.concat(t||[])}return _afterActF(h,t)};
 // ===== ROYALTY (Middle Ages only). p.royal, p.heir, p.ruler, p.warn (ignored plot warnings)
 const ROYALT={England:['king','queen'],France:['king','queen'],'Byzantine Empire':['emperor','empress'],'Arabia and Persia':['sultan','sultana'],Japan:['emperor','empress'],Mali:['mansa','queen']};
 const PALACE={England:'a great stone castle with towers, a moat and hundreds of servants',France:'the royal palace on an island in the river, glowing with stained glass',
