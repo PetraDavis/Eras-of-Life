@@ -153,6 +153,8 @@ const SP={
   end:'At the very end, you walk out into the snow one last time. People say that on the coldest nights, they can see a tall shape with antlers watching over the town.'}
 };
 const SPK=Object.keys(SP);
+const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[16,18]};
+const revAge=()=>REVAGE[mg().sp]||[13,16];
 const MAGIC_ERAS=['anc','med','mod'];
 const MOD=()=>st.p&&st.p.era==='mod';
 const mg=()=>st.p&&st.p.mg;
@@ -173,7 +175,7 @@ function setSpecies(p,k,how){const s=SP[k],m=p.mg;m.sp=k;m.how=how;p.style=R(s.s
 // ===== hooks into character creation
 const _rollLife=rollLife;
 rollLife=function(f){const p=_rollLife(f);p.style=rollStyle(p.stats.looks);p.mg=null;
- if(MAGIC_ERAS.includes(p.era)&&f.magic!=='off'){p.mg=newMg();if(pr(p.cls==='rich'?.005:.05))setSpecies(p,R(SPK),'born')}
+ if(MAGIC_ERAS.includes(p.era)&&f.magic!=='off'){p.mg=newMg();const often=f.magic==='often';if(pr(p.cls==='rich'?(often?.03:.005):(often?.33:.05)))setSpecies(p,R(SPK),'born')}
  return p};
 const _makeNPC=makeNPC;
 makeNPC=function(kind){const n=_makeNPC(kind);n.style=rollStyle(n.looks);if(mg()&&MAGIC_ERAS.includes(st.p.era)&&pr(.1)){const k=R(SPK);n.sp=k;n.secret=1;n.looks=ri(...SP[k].lv);n.style=R(SP[k].sty)}return n};
@@ -196,7 +198,7 @@ const _meter=meter;
 meter=function(l,v){if(l==='Looks'&&st.p&&st.scr==='play')l=`Looks · ${lookLevel(v)}`;return _meter(l,v)};
 // creator: magic setting for Ancient and Middle Ages
 const _renderCreate=renderCreate;
-renderCreate=function(){_renderCreate();const f=st.form;if(MAGIC_ERAS.includes(f.era)&&$('err'))$('err').insertAdjacentHTML('beforebegin',`<div class="fld"><span class="lab">Settings: magic and hidden beings</span><div class="opts">${opt('magic','on',f.magic||'on','On','You might be born secretly magical, meet the fae or find a hidden world.')}${opt('magic','off',f.magic||'on','Off','A normal life with no magic.')}</div></div>`)};
+renderCreate=function(){_renderCreate();const f=st.form;if(MAGIC_ERAS.includes(f.era)&&$('err'))$('err').insertAdjacentHTML('beforebegin',`<div class="fld"><span class="lab">Settings: magic and hidden beings</span><div class="opts">${opt('magic','on',f.magic||'on','Rare','About 1 in 20 kids are born secretly magical. You can still meet the fae or find a hidden world.')}${opt('magic','often',f.magic||'on','Often','About 1 in 3 kids are born secretly magical (rich kids still rarely).')}${opt('magic','off',f.magic||'on','Off','A normal life with no magic.')}</div></div>`)};
 // birth sign
 const _babyScene=babyScene;
 babyScene=function(){_babyScene();const s=spec();if(st.age===0&&s&&s.birth&&st.sc){st.sc.t.push(s.birth);mg().clues.push(s.birth)}};
@@ -214,7 +216,7 @@ const _do=A.do;
 A.do=function(k){_do(k);if(k==='worship'&&spKnown()&&['vampire','demon'].includes(mg().sp)){bump('health',-3);if(st.sc)st.sc.t.push('Being on holy ground makes your skin prickle and your head ache. You hide it as best you can.')}};
 // forced teen reveal
 const _next=A.next;
-A.next=function(){const m=mg();if(m&&m.sp&&!m.known&&!st.done.m_reveal&&(st.age>=17||(st.age===16&&st.season>=2))){evScene('m_reveal',null);return}_next()};
+A.next=function(){const m=mg();if(m&&m.sp&&!m.known&&!st.done.m_reveal&&(st.age>revAge()[1]||(st.age===revAge()[1]&&st.season>=2))){evScene('m_reveal',null);return}_next()};
 // kids inherit
 const _newKid=A.newKid;
 A.newKid=function(adopt){const r=_newKid(adopt);const p=st.p,k=p.kids[p.kids.length-1],sp=partner();if(!adopt&&k){const a=mg()&&mg().sp,b=sp&&sp.sp;if(a&&b)k.sp=R([a,b]);else if(a&&pr(.75))k.sp=a;else if(b&&pr(.75))k.sp=b;if(k.sp)log(`${k.n} was born with ${SP[k.sp].n} blood.`)}return r};
@@ -352,7 +354,7 @@ const MEV=[
 {id:'m_lateclue',w:6,once:1,ages:[10,12],era:MAGIC_ERAS,ok:()=>{const s=spec();return s&&!mg().known&&s.late},h:'Something strange',
  t:()=>{const s=spec();mg().clues.push(s.late);return[s.late,'You have no idea what is happening to you.']},
  c:()=>[['Hide it','Nobody needs to know',()=>{bump('happy',-1);return['You keep it to yourself. It is lonely, but safe.']}],['Ask your parents','Get some answers',()=>{bump('fam',3);return['Your parents look at each other. "When you are a little older, we will tell you a family story," your father says. "Not yet."']}],['Show your best friend','Trust them',()=>{const f=bestFriend();if(!f)return['You have nobody to show yet, so you keep it to yourself.'];if(f.sp)return spFriendOk(f);if(f.open>=45||f.meter>=60){fbump(f,6);f.kn=1;return[`${f.first}'s eyes go wide. "That is amazing! I will never tell anyone." You feel so much lighter.`]}fbump(f,-4);heat(4);return[`${f.first} looks a bit scared and backs away. "That is weird," ${P(f).s} mumbles.`]}]]},
-{id:'m_reveal',w:6,once:1,ages:[13,17],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known,h:()=>`What you really are`,
+{id:'m_reveal',w:6,once:1,ages:[11,18],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known&&st.age>=revAge()[0],h:()=>`What you really are`,
  t:()=>{const s=spec();return[s.reveal,`Later, your ${R(['mother','father'])} sits you down. "Your great-grandmother was ${s.a} ${s.n}," ${R(['she','he'])} says quietly. "The blood skips some people. We hoped it had skipped you, to keep you safe."`]},
  c:()=>{const s=spec(),m=mg();const done=x=>{m.known=1;m.world=1;m.famKnows=1;m.revealAge=st.age;log(`Found out you are ${s.a} ${s.n}.`);x.push(`A few days later, a messenger from the hidden world finds you. "Welcome," it says. "There is a whole secret world of people like you." You can now visit the hidden world, and use your ${s.n} gifts.`);return x};
   return[['Embrace it','This is who you are',()=>{bump('happy',8);return done(['You laugh, then cry, then laugh again. Everything about you finally makes sense.'])}],['Keep it a total secret','Tell nobody, ever',()=>{bump('happy',-2);heat(-5);return done(['You promise yourself nobody outside your family will ever know.'])}],['Tell your best friend','Trust them with it',()=>{const f=bestFriend();const x=[];if(f&&f.sp){x.push(...spFriendOk(f))}else if(f){const o=f.open+f.meter/3+(s===SP.angel?20:['vampire','demon','wechuge','aracinia'].includes(m.sp)?-15:0);if(o>=55){fbump(f,10);f.kn=1;x.push(`${f.first} listens, then grins. "I always knew there was something cool about you." Your secret is safe with ${P(f).o}.`)}else{fbump(f,-12);heat(10);x.push(`${f.first} goes pale and backs away. By the next week, there are whispers around town.`)}}else x.push('You have nobody to tell yet.');return done(x)}]]}},

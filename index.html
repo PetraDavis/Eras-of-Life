@@ -1674,6 +1674,8 @@ const SP={
   end:'At the very end, you walk out into the snow one last time. People say that on the coldest nights, they can see a tall shape with antlers watching over the town.'}
 };
 const SPK=Object.keys(SP);
+const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[16,18]};
+const revAge=()=>REVAGE[mg().sp]||[13,16];
 const MAGIC_ERAS=['anc','med','mod'];
 const MOD=()=>st.p&&st.p.era==='mod';
 const mg=()=>st.p&&st.p.mg;
@@ -1694,7 +1696,7 @@ function setSpecies(p,k,how){const s=SP[k],m=p.mg;m.sp=k;m.how=how;p.style=R(s.s
 // ===== hooks into character creation
 const _rollLife=rollLife;
 rollLife=function(f){const p=_rollLife(f);p.style=rollStyle(p.stats.looks);p.mg=null;
- if(MAGIC_ERAS.includes(p.era)&&f.magic!=='off'){p.mg=newMg();if(pr(p.cls==='rich'?.005:.05))setSpecies(p,R(SPK),'born')}
+ if(MAGIC_ERAS.includes(p.era)&&f.magic!=='off'){p.mg=newMg();const often=f.magic==='often';if(pr(p.cls==='rich'?(often?.03:.005):(often?.33:.05)))setSpecies(p,R(SPK),'born')}
  return p};
 const _makeNPC=makeNPC;
 makeNPC=function(kind){const n=_makeNPC(kind);n.style=rollStyle(n.looks);if(mg()&&MAGIC_ERAS.includes(st.p.era)&&pr(.1)){const k=R(SPK);n.sp=k;n.secret=1;n.looks=ri(...SP[k].lv);n.style=R(SP[k].sty)}return n};
@@ -1717,7 +1719,7 @@ const _meter=meter;
 meter=function(l,v){if(l==='Looks'&&st.p&&st.scr==='play')l=`Looks · ${lookLevel(v)}`;return _meter(l,v)};
 // creator: magic setting for Ancient and Middle Ages
 const _renderCreate=renderCreate;
-renderCreate=function(){_renderCreate();const f=st.form;if(MAGIC_ERAS.includes(f.era)&&$('err'))$('err').insertAdjacentHTML('beforebegin',`<div class="fld"><span class="lab">Settings: magic and hidden beings</span><div class="opts">${opt('magic','on',f.magic||'on','On','You might be born secretly magical, meet the fae or find a hidden world.')}${opt('magic','off',f.magic||'on','Off','A normal life with no magic.')}</div></div>`)};
+renderCreate=function(){_renderCreate();const f=st.form;if(MAGIC_ERAS.includes(f.era)&&$('err'))$('err').insertAdjacentHTML('beforebegin',`<div class="fld"><span class="lab">Settings: magic and hidden beings</span><div class="opts">${opt('magic','on',f.magic||'on','Rare','About 1 in 20 kids are born secretly magical. You can still meet the fae or find a hidden world.')}${opt('magic','often',f.magic||'on','Often','About 1 in 3 kids are born secretly magical (rich kids still rarely).')}${opt('magic','off',f.magic||'on','Off','A normal life with no magic.')}</div></div>`)};
 // birth sign
 const _babyScene=babyScene;
 babyScene=function(){_babyScene();const s=spec();if(st.age===0&&s&&s.birth&&st.sc){st.sc.t.push(s.birth);mg().clues.push(s.birth)}};
@@ -1735,7 +1737,7 @@ const _do=A.do;
 A.do=function(k){_do(k);if(k==='worship'&&spKnown()&&['vampire','demon'].includes(mg().sp)){bump('health',-3);if(st.sc)st.sc.t.push('Being on holy ground makes your skin prickle and your head ache. You hide it as best you can.')}};
 // forced teen reveal
 const _next=A.next;
-A.next=function(){const m=mg();if(m&&m.sp&&!m.known&&!st.done.m_reveal&&(st.age>=17||(st.age===16&&st.season>=2))){evScene('m_reveal',null);return}_next()};
+A.next=function(){const m=mg();if(m&&m.sp&&!m.known&&!st.done.m_reveal&&(st.age>revAge()[1]||(st.age===revAge()[1]&&st.season>=2))){evScene('m_reveal',null);return}_next()};
 // kids inherit
 const _newKid=A.newKid;
 A.newKid=function(adopt){const r=_newKid(adopt);const p=st.p,k=p.kids[p.kids.length-1],sp=partner();if(!adopt&&k){const a=mg()&&mg().sp,b=sp&&sp.sp;if(a&&b)k.sp=R([a,b]);else if(a&&pr(.75))k.sp=a;else if(b&&pr(.75))k.sp=b;if(k.sp)log(`${k.n} was born with ${SP[k.sp].n} blood.`)}return r};
@@ -1873,7 +1875,7 @@ const MEV=[
 {id:'m_lateclue',w:6,once:1,ages:[10,12],era:MAGIC_ERAS,ok:()=>{const s=spec();return s&&!mg().known&&s.late},h:'Something strange',
  t:()=>{const s=spec();mg().clues.push(s.late);return[s.late,'You have no idea what is happening to you.']},
  c:()=>[['Hide it','Nobody needs to know',()=>{bump('happy',-1);return['You keep it to yourself. It is lonely, but safe.']}],['Ask your parents','Get some answers',()=>{bump('fam',3);return['Your parents look at each other. "When you are a little older, we will tell you a family story," your father says. "Not yet."']}],['Show your best friend','Trust them',()=>{const f=bestFriend();if(!f)return['You have nobody to show yet, so you keep it to yourself.'];if(f.sp)return spFriendOk(f);if(f.open>=45||f.meter>=60){fbump(f,6);f.kn=1;return[`${f.first}'s eyes go wide. "That is amazing! I will never tell anyone." You feel so much lighter.`]}fbump(f,-4);heat(4);return[`${f.first} looks a bit scared and backs away. "That is weird," ${P(f).s} mumbles.`]}]]},
-{id:'m_reveal',w:6,once:1,ages:[13,17],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known,h:()=>`What you really are`,
+{id:'m_reveal',w:6,once:1,ages:[11,18],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known&&st.age>=revAge()[0],h:()=>`What you really are`,
  t:()=>{const s=spec();return[s.reveal,`Later, your ${R(['mother','father'])} sits you down. "Your great-grandmother was ${s.a} ${s.n}," ${R(['she','he'])} says quietly. "The blood skips some people. We hoped it had skipped you, to keep you safe."`]},
  c:()=>{const s=spec(),m=mg();const done=x=>{m.known=1;m.world=1;m.famKnows=1;m.revealAge=st.age;log(`Found out you are ${s.a} ${s.n}.`);x.push(`A few days later, a messenger from the hidden world finds you. "Welcome," it says. "There is a whole secret world of people like you." You can now visit the hidden world, and use your ${s.n} gifts.`);return x};
   return[['Embrace it','This is who you are',()=>{bump('happy',8);return done(['You laugh, then cry, then laugh again. Everything about you finally makes sense.'])}],['Keep it a total secret','Tell nobody, ever',()=>{bump('happy',-2);heat(-5);return done(['You promise yourself nobody outside your family will ever know.'])}],['Tell your best friend','Trust them with it',()=>{const f=bestFriend();const x=[];if(f&&f.sp){x.push(...spFriendOk(f))}else if(f){const o=f.open+f.meter/3+(s===SP.angel?20:['vampire','demon','wechuge','aracinia'].includes(m.sp)?-15:0);if(o>=55){fbump(f,10);f.kn=1;x.push(`${f.first} listens, then grins. "I always knew there was something cool about you." Your secret is safe with ${P(f).o}.`)}else{fbump(f,-12);heat(10);x.push(`${f.first} goes pale and backs away. By the next week, there are whispers around town.`)}}else x.push('You have nobody to tell yet.');return done(x)}]]}},
@@ -2800,34 +2802,35 @@ const KEV=[
 ];
 EV.push(...KEV);for(const e of KEV)EVM[e.id]=e;
 // ===== CRUSH STYLES (dere types) + YOUNG LOVE FIGHTS, BREAKUPS, AFTERMATH, STRINGING ALONG
-const DERE={tsun:{n:'tsundere',d:'acts annoyed, secretly cares'},kuu:{n:'kuudere',d:'cool and calm, secretly sweet'},dan:{n:'dandere',d:'very shy, opens up to you'},dere:{n:'deredere',d:'openly sweet and cheerful'},hime:{n:'himedere',d:'acts like royalty'},kami:{n:'kamidere',d:'thinks they are the best'},bo:{n:'bodere',d:'flustered and bonky'}};
+const DERE={tsun:{n:'tsundere',d:'acts annoyed, secretly cares'},kuu:{n:'kuudere',d:'cool and calm, secretly sweet'},dan:{n:'dandere',d:'very shy, opens up to you'},dere:{n:'deredere',d:'openly sweet and cheerful'},hime:{n:'himedere',d:'acts like royalty'},kami:{n:'kamidere',d:'thinks they are the best'},bo:{n:'bodere',d:'gets flustered and laughs it off'}};
 const DEREMAP={shy:'dan',dreamy:'dan',kind:'dere',cheerful:'dere',loyal:'dere',stubborn:'tsun',moody:'tsun',rebellious:'tsun',calm:'kuu',bookish:'kuu',curious:'kuu',honest:'kuu',showoff:'kami',bossy:'kami',ambitious:'kami',funny:'bo',sporty:'bo'};
 const dereName=k=>k==='hime'?'':DERE[k].n;
 function dereOf(n){if(n.dere)return n.dere==='none'?null:n.dere;let k=DEREMAP[n.pers];if(k==='kami'&&n.cls==='rich'&&pr(.5))k='hime';if(!k||pr(.15))k=R(Object.keys(DERE));if(pr(.2))k='none';n.dere=k;return k==='none'?null:k}
 const dereLabel=n=>{const k=n.dere;if(!k||k==='none'||!n.dereSeen)return'';return k==='hime'?(n.g==='girl'?'himedere':'ojidere'):DERE[k].n};
 const he=n=>P(n).s,him=n=>P(n).o,his=n=>P(n).p;
-const DHINT={tsun:n=>[`${n.n} tells you your ${R(['outfit','hair','handwriting'])} looks "kind of dumb". Then turns bright red and storms off. Later you find ${he(n)} saved you the best seat anyway.`],
- kuu:n=>[`${n.n} barely says a word to you. But when you forget your lunch, a neat little package appears on your desk with no note. Everyone knows it was ${n.first}.`],
- dan:n=>[`${n.n} leaves a tiny folded note on your desk and practically runs away. It says: "I like how you laugh." Around everyone else ${he(n)} is silent, but around you ${he(n)} sometimes smiles.`],
- dere:n=>[`${n.n} lights up like the sun every time you walk in. "Hi! Hi! I saved you a spot! Did you sleep well? I made you a friendship bracelet!"`],
- hime:n=>[`${n.n} sweeps over and announces that you are "permitted" to carry ${his(n)} things today. "Consider it an honor." But ${he(n)} keeps glancing at you to see if you are impressed.`],
- kami:n=>[`${n.n} tells you that ${he(n)} is the smartest, best-looking person around, obviously. "But you are... not bad. Second best, maybe." ${cap(he(n))} looks away fast.`],
- bo:n=>[`You compliment ${n.n}, and ${he(n)} goes red as a tomato and bonks you on the arm. "D-don't say stuff like that!" Then ${he(n)} grins and does it again when you laugh.`]};
-const DASK={tsun:n=>`${n.n} shoves something at you without looking. "It's not like I WANT to go ${VENUE()} with you or anything! I just have an extra spot. So. Are you coming or not?"`,
- kuu:n=>`${n.n} looks at you calmly. "I would like to go ${VENUE()} with you." That is it. No blushing. But ${his(n)} hands are shaking a little.`,
- dan:n=>`${n.n} stands in front of you for a full minute without speaking. Then, barely a whisper: "W-would you... maybe... go ${VENUE()} with me?"`,
- dere:n=>`${n.n} bounces up to you. "I like you SO much! Will you go ${VENUE()} with me? Please please please?"`,
- hime:n=>`${n.n} snaps ${his(n)} fingers. "You will escort me ${VENUE()}. I have decided. You should be thrilled."`,
- kami:n=>`${n.n} smirks. "You are very lucky. I have chosen you to go ${VENUE()} with me. Try not to faint."`,
- bo:n=>`${n.n} bonks you on the shoulder. "Hey. HEY. Go ${VENUE()} with me. ...Ugh, stop smiling, this is embarrassing!"`};
-const DREJ={tsun:n=>`"W-whatever! I didn't even like you anyway! Hmph!" ${n.first} stomps off. But you see ${him(n)} sniffling around the corner.`,
- kuu:n=>`"I understand." ${n.first} nods once and walks away. Totally calm. You find out later ${he(n)} took a very long walk alone.`,
- dan:n=>`${n.first} nods, eyes wide, and hides for a week. You barely see ${him(n)} at all.`,
- dere:n=>`${n.first}'s smile wobbles. "Okay! That's okay! We can still be friends, right?" ${cap(he(n))} is trying very hard to be brave.`,
- hime:n=>`"Excuse me? Do you know who you are saying no to?" ${n.first} is so shocked ${he(n)} forgets to be dramatic for a whole minute.`,
- kami:n=>`${n.first} blinks. "That... has never happened before." ${cap(he(n))} seems genuinely confused that the world still works.`,
- bo:n=>`${n.first} bonks you one last time, gently. "Fine. Your loss, dummy." ${cap(he(n))} is smiling, but ${his(n)} eyes are a bit shiny.`};
-const DGOSS=(n,k)=>{const f=bestFriend();if(!f||f.id===n.id)return'';return st.p.era==='mod'?`${f.first} whispers: "Oh my gosh, ${n.first} is SO ${dereLabel(n)} for you."`:`${f.first} whispers: "Have you noticed how ${n.first} acts around you? Only around you."`};
+const DHINT={tsun:n=>[`${n.n} says your ${R(['outfit','haircut','handwriting'])} is "kind of weird", then goes red and changes the subject. Later you notice ${he(n)} saved you a seat anyway.`],
+ kuu:n=>[`${n.n} doesn't say much to you. But when you forget your lunch, one shows up on your desk with no note. You are pretty sure it was ${n.first}.`],
+ dan:n=>[`${n.n} is really quiet around most people, but ${he(n)} always seems to find a reason to stand near you. When you catch ${his(n)} eye, ${he(n)} looks away fast.`],
+ dere:n=>[`${n.n} always waves the second you walk in and saves you a spot. ${cap(he(n))} remembers every little thing you tell ${him(n)}.`],
+ hime:n=>[`${n.n} acts like ${he(n)} doesn't care what anyone thinks. But ${he(n)} keeps checking whether YOU noticed ${his(n)} new ${R(['clothes','haircut','shoes'])}.`],
+ kami:n=>[`${n.n} is pretty full of ${him(n)}self. "I'm the best at pretty much everything," ${he(n)} says. Then, quieter: "You're not bad either, though."`],
+ bo:n=>[`You give ${n.n} a compliment and ${he(n)} turns completely red, laughs too loud, and lightly shoves your arm. Then ${he(n)} grins at you for the rest of the day.`]};
+const DASK={tsun:n=>`${n.n} won't quite look at you. "So I have an extra spot ${VENUE()}. You can come if you want. It's not a big deal or anything."`,
+ kuu:n=>`${n.n} looks right at you. "I'd like to go ${VENUE()} with you." Short and simple. But ${his(n)} ears are a little pink.`,
+ dan:n=>`${n.n} hovers nearby for a while before finally speaking, really quietly. "Would you maybe want to go ${VENUE()}... with me?"`,
+ dere:n=>`${n.n} walks right up, smiling. "Okay, I'm just going to say it. I like you. Want to go ${VENUE()} with me?"`,
+ hime:n=>`${n.n} acts super casual. "I'm going ${VENUE()}. You should come with me." It's not really a question, but ${he(n)} looks nervous waiting for your answer.`,
+ kami:n=>`${n.n} grins confidently. "You and me, ${VENUE()}. You know you want to." But ${he(n)} is fidgeting with ${his(n)} sleeve.`,
+ bo:n=>`${n.n} nudges your shoulder. "Hey, so... want to go ${VENUE()} with me? Stop smiling like that, this is embarrassing!"`};
+const DREJ={tsun:n=>`"Fine. Whatever. It's not like I cared that much." ${n.first} walks off fast. You can tell ${he(n)} is upset.`,
+ kuu:n=>`"Okay. I understand." ${n.first} nods and leaves. ${cap(he(n))} seems calm, but ${he(n)} is quiet for a few days.`,
+ dan:n=>`${n.first} nods and doesn't say anything. You barely see ${him(n)} for a week.`,
+ dere:n=>`${n.first}'s smile slips for a second. "That's okay! We can still be friends, right?" ${cap(he(n))} is trying really hard to be okay.`,
+ hime:n=>`"Oh. Really?" ${n.first} clearly didn't expect that. ${cap(he(n))} acts like it doesn't matter, but ${he(n)} leaves early.`,
+ kami:n=>`${n.first} blinks. "Huh. That doesn't usually happen." ${cap(he(n))} laughs it off, but it clearly stung.`,
+ bo:n=>`${n.first} laughs awkwardly. "Ha, yeah, no, totally fine!" ${cap(he(n))} is smiling, but ${his(n)} eyes are a little shiny.`};
+const DGOSSL={tsun:n=>`"Have you noticed ${n.first} is only mean to YOU? That's a crush. Trust me."`,kuu:n=>`"${n.first} barely talks to anyone, but ${he(n)} always knows where you are. Just saying."`,dan:n=>`"${n.first} gets so quiet when you're around. I think ${he(n)} likes you."`,dere:n=>`"Okay, ${n.first} is SO obvious. ${cap(he(n))} lights up every time you walk in."`,hime:n=>`"${n.first} acts all fancy, but did you see ${him(n)} checking if you were looking?"`,kami:n=>`"${n.first} only shows off that much when you're around. Have you noticed?"`,bo:n=>`"${n.first} turns into a tomato every time you talk to ${him(n)}. It's kind of adorable."`};
+const DGOSS=(n,k)=>{const f=bestFriend();if(!f||f.id===n.id)return'';const l=DGOSSL[k];return st.p.era==='mod'||!l?(l?`${f.first} leans over: ${l(n)}`:''):`${f.first} whispers: ${l(n).replace(/Trust me\.|Just saying\.|It's kind of adorable\./,'')}`.replace(/\s+"$/,'"')};
 // hints and asking out use the style
 const _hintD=hintTxt;
 hintTxt=function(n){const k=dereOf(n);if(!k||n.riv>=30||admSecret(n)||(oldEra()&&pr(.3)))return _hintD(n);n.dereSeen=1;const g=DGOSS(n,k);return [...DHINT[k](n),...(g?[g]:[])]};
@@ -2848,7 +2851,7 @@ const _bsL=beginSeason;
 beginSeason=function(){_bsL();const n=curDate();if(n&&!(st.p.jailT>0)){n.rom=cl((n.rom||45)-(n.pers==='moody'?3:2))}};
 function lvBreak(n,why){const p=st.p;if(!st.adult||p.date===n.id)p.date=null;if(p.partner===n.id){p.partner=null;p.rs=null}n.rom=0;p.exes=p.exes||[];if(!p.exes.includes(n.id))p.exes.push(n.id);p.sad=st.year;p.afterDone=0;p.lastEx=n.id;log(`Broke up with ${n.n}${why?` (${why})`:''}.`)}
 const FIGHT={jeal:n=>`${n.first} saw you laughing with someone else and is upset about it.`,time:n=>`${n.first} says you never spend time together anymore.`,forgot:n=>`You forgot about your plans with ${n.first}. ${cap(he(n))} waited for an hour.`,rumor:n=>`${n.first} heard a rumor that you said something mean about ${him(n)}. It is not true, but ${he(n)} is hurt.`,parent:n=>`${n.first}'s ${R(['mother','father'])} does not approve of you, and it is causing fights.`};
-const DFIGHT={tsun:'"I-it\'s not like I care what you do!" But they clearly do.',kuu:'"I see." Calm voice. But they will not look at you.',dan:'They go completely silent and will not say what is wrong.',dere:'Their eyes fill with tears. They really thought you were the one.',hime:'"I deserve better treatment than this!"',kami:'"Do you know how many people would LOVE to date me?"',bo:'They bonk you on the arm, harder than usual. "Dummy!"'};
+const DFIGHT={tsun:'"Do whatever you want. I don\'t care." But they clearly do.',kuu:'"Okay." Their voice is calm, but they won\'t look at you.',dan:'They go quiet and won\'t say what\'s wrong.',dere:'Their eyes fill with tears. They really care about you.',hime:'"I deserve better than this."',kami:'"You know a lot of people would love to date me, right?"',bo:'They try to laugh it off, but you can tell they\'re hurt.'};
 const LVE=[
 {id:'lv_fight',w:4,once:0,ages:[13,45],ok:()=>!!curDate(),h:'A fight',
  t:()=>{const n=curDate(),why=R(['jeal','forgot','rumor',(n.rom||50)<50?'time':'jeal',...(oldEra()?['parent']:['parent'])]);st.lvw=why;const k=dereOf(n);return[FIGHT[why](n),k?DFIGHT[k]:say(n,'sorry')||'']},
@@ -3954,7 +3957,7 @@ const VSTAGE={best:['You are basically family at this point, you know that?','My
 // moods (a short description before they speak)
 const VMOOD={happy:['{N} is grinning from ear to ear today.','{N} is in a great mood.'],tired:['{N} yawns and rubs {p} eyes.','{N} looks like {s} did not sleep at all.'],grumpy:['{N} looks grumpy about something.','{N} is scowling at nothing in particular.'],excited:['{N} is practically bouncing.','{N} cannot sit still today.'],sad:['{N} seems a little sad today.','{N} is quieter than usual.']};
 // crush styles (when they like you, or you are dating)
-const VDERE={tsun:['It is not like I was waiting for you or anything! Hmph.','Oh, it is you. I guess I can hang out. If I HAVE to.','D-do not get the wrong idea! I just happened to be here.'],kuu:['Oh. You came. ...Good.','I saved you a seat. It was empty anyway.','You are here. That makes today better. Probably.'],dan:['H-hi... I, um... hi.','*{N} turns bright red and hides behind a book*','I-I was not staring. I was just... looking in your direction.'],dere:['Hiii! I missed you SO much!','You are here! Best day ever!','I thought about you all day. Is that weird? I do not care!'],hime:['Ah, you have arrived. You may sit beside me.','I suppose you may keep me company today.'],kami:['Of course you came to see me. Who would not?','You are lucky I have time for you today.'],bo:['Oh! Hi! I was not, I mean, ow! I walked into the door.','You surprised me! I dropped everything. Again.']};
+const VDERE={tsun:['Oh, it\'s you. I guess I can hang out.','I wasn\'t waiting for you. I just happened to be here.','Took you long enough.'],kuu:['Oh. You came. Good.','I saved you a seat.','Hey. Today got better.'],dan:['Oh! Hi...','*{N} smiles and looks at the floor*','H-hi. I was hoping you would come.'],dere:['Hi! I missed you!','You\'re here! Best part of my day.','I was just thinking about you.'],hime:['There you are. Sit with me.','I suppose you can keep me company today.'],kami:['Of course you came to find me.','Lucky for you, I have time today.'],bo:['Oh! Hi! I wasn\'t, I mean... hi!','You surprised me! I dropped my stuff. Again.']};
 // era flavor
 const VERA={anc:['May the gods smile on you today!','Come, sit by the fire.'],med:['Good morrow!','Well met, friend!'],c19:['Good day to you!','Why, hello there!'],c50:['Hey there, daddy-o! Just kidding.','Swell to see you!'],mod:['Heyyy! Did you get my text?','Omg, hi!'],fut:['Hey! Did you get my holo-ping?','Hi! My AI said you were nearby.']};
 const VERB2={kind:['says warmly','says with a smile'],shy:['says quietly','whispers','mumbles'],bossy:['announces','declares'],funny:['jokes','says with a grin'],brave:['grins','says boldly'],curious:['says','asks, eyes wide'],moody:['mutters','sighs'],honest:['says plainly','says'],ambitious:['says','says, already planning'],rebellious:['smirks','says'],artsy:['says dreamily','says'],sporty:['says, out of breath','grins'],bookish:['says, peeking over a book','says'],cheerful:['beams','squeals'],loyal:['says','says firmly'],showoff:['brags','says, flipping their hair'],calm:['says softly','says'],nosy:['whispers','leans in'],dreamy:['says, far away','sighs happily'],stubborn:['insists','huffs']};
