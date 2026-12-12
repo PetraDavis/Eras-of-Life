@@ -153,6 +153,8 @@ const SP={
   end:'At the very end, you walk out into the snow one last time. People say that on the coldest nights, they can see a tall shape with antlers watching over the town.'}
 };
 const SPK=Object.keys(SP);
+const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[16,18]};
+const revAge=()=>REVAGE[mg().sp]||[13,16];
 const MAGIC_ERAS=['anc','med','mod'];
 const MOD=()=>st.p&&st.p.era==='mod';
 const mg=()=>st.p&&st.p.mg;
@@ -173,7 +175,7 @@ function setSpecies(p,k,how){const s=SP[k],m=p.mg;m.sp=k;m.how=how;p.style=R(s.s
 // ===== hooks into character creation
 const _rollLife=rollLife;
 rollLife=function(f){const p=_rollLife(f);p.style=rollStyle(p.stats.looks);p.mg=null;
- if(MAGIC_ERAS.includes(p.era)&&f.magic!=='off'){p.mg=newMg();if(pr(p.cls==='rich'?.005:.05))setSpecies(p,R(SPK),'born')}
+ if(MAGIC_ERAS.includes(p.era)&&f.magic!=='off'){p.mg=newMg();const often=f.magic==='often';if(pr(p.cls==='rich'?(often?.03:.005):(often?.33:.05)))setSpecies(p,R(SPK),'born')}
  return p};
 const _makeNPC=makeNPC;
 makeNPC=function(kind){const n=_makeNPC(kind);n.style=rollStyle(n.looks);if(mg()&&MAGIC_ERAS.includes(st.p.era)&&pr(.1)){const k=R(SPK);n.sp=k;n.secret=1;n.looks=ri(...SP[k].lv);n.style=R(SP[k].sty)}return n};
@@ -196,7 +198,7 @@ const _meter=meter;
 meter=function(l,v){if(l==='Looks'&&st.p&&st.scr==='play')l=`Looks · ${lookLevel(v)}`;return _meter(l,v)};
 // creator: magic setting for Ancient and Middle Ages
 const _renderCreate=renderCreate;
-renderCreate=function(){_renderCreate();const f=st.form;if(MAGIC_ERAS.includes(f.era)&&$('err'))$('err').insertAdjacentHTML('beforebegin',`<div class="fld"><span class="lab">Settings: magic and hidden beings</span><div class="opts">${opt('magic','on',f.magic||'on','On','You might be born secretly magical, meet the fae or find a hidden world.')}${opt('magic','off',f.magic||'on','Off','A normal life with no magic.')}</div></div>`)};
+renderCreate=function(){_renderCreate();const f=st.form;if(MAGIC_ERAS.includes(f.era)&&$('err'))$('err').insertAdjacentHTML('beforebegin',`<div class="fld"><span class="lab">Settings: magic and hidden beings</span><div class="opts">${opt('magic','on',f.magic||'on','Rare','About 1 in 20 kids are born secretly magical. You can still meet the fae or find a hidden world.')}${opt('magic','often',f.magic||'on','Often','About 1 in 3 kids are born secretly magical (rich kids still rarely).')}${opt('magic','off',f.magic||'on','Off','A normal life with no magic.')}</div></div>`)};
 // birth sign
 const _babyScene=babyScene;
 babyScene=function(){_babyScene();const s=spec();if(st.age===0&&s&&s.birth&&st.sc){st.sc.t.push(s.birth);mg().clues.push(s.birth)}};
@@ -214,7 +216,7 @@ const _do=A.do;
 A.do=function(k){_do(k);if(k==='worship'&&spKnown()&&['vampire','demon'].includes(mg().sp)){bump('health',-3);if(st.sc)st.sc.t.push('Being on holy ground makes your skin prickle and your head ache. You hide it as best you can.')}};
 // forced teen reveal
 const _next=A.next;
-A.next=function(){const m=mg();if(m&&m.sp&&!m.known&&!st.done.m_reveal&&(st.age>=17||(st.age===16&&st.season>=2))){evScene('m_reveal',null);return}_next()};
+A.next=function(){const m=mg();if(m&&m.sp&&!m.known&&!st.done.m_reveal&&(st.age>revAge()[1]||(st.age===revAge()[1]&&st.season>=2))){evScene('m_reveal',null);return}_next()};
 // kids inherit
 const _newKid=A.newKid;
 A.newKid=function(adopt){const r=_newKid(adopt);const p=st.p,k=p.kids[p.kids.length-1],sp=partner();if(!adopt&&k){const a=mg()&&mg().sp,b=sp&&sp.sp;if(a&&b)k.sp=R([a,b]);else if(a&&pr(.75))k.sp=a;else if(b&&pr(.75))k.sp=b;if(k.sp)log(`${k.n} was born with ${SP[k.sp].n} blood.`)}return r};
@@ -352,7 +354,7 @@ const MEV=[
 {id:'m_lateclue',w:6,once:1,ages:[10,12],era:MAGIC_ERAS,ok:()=>{const s=spec();return s&&!mg().known&&s.late},h:'Something strange',
  t:()=>{const s=spec();mg().clues.push(s.late);return[s.late,'You have no idea what is happening to you.']},
  c:()=>[['Hide it','Nobody needs to know',()=>{bump('happy',-1);return['You keep it to yourself. It is lonely, but safe.']}],['Ask your parents','Get some answers',()=>{bump('fam',3);return['Your parents look at each other. "When you are a little older, we will tell you a family story," your father says. "Not yet."']}],['Show your best friend','Trust them',()=>{const f=bestFriend();if(!f)return['You have nobody to show yet, so you keep it to yourself.'];if(f.sp)return spFriendOk(f);if(f.open>=45||f.meter>=60){fbump(f,6);f.kn=1;return[`${f.first}'s eyes go wide. "That is amazing! I will never tell anyone." You feel so much lighter.`]}fbump(f,-4);heat(4);return[`${f.first} looks a bit scared and backs away. "That is weird," ${P(f).s} mumbles.`]}]]},
-{id:'m_reveal',w:6,once:1,ages:[13,17],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known,h:()=>`What you really are`,
+{id:'m_reveal',w:6,once:1,ages:[11,18],era:MAGIC_ERAS,ok:()=>spec()&&!mg().known&&st.age>=revAge()[0],h:()=>`What you really are`,
  t:()=>{const s=spec();return[s.reveal,`Later, your ${R(['mother','father'])} sits you down. "Your great-grandmother was ${s.a} ${s.n}," ${R(['she','he'])} says quietly. "The blood skips some people. We hoped it had skipped you, to keep you safe."`]},
  c:()=>{const s=spec(),m=mg();const done=x=>{m.known=1;m.world=1;m.famKnows=1;m.revealAge=st.age;log(`Found out you are ${s.a} ${s.n}.`);x.push(`A few days later, a messenger from the hidden world finds you. "Welcome," it says. "There is a whole secret world of people like you." You can now visit the hidden world, and use your ${s.n} gifts.`);return x};
   return[['Embrace it','This is who you are',()=>{bump('happy',8);return done(['You laugh, then cry, then laugh again. Everything about you finally makes sense.'])}],['Keep it a total secret','Tell nobody, ever',()=>{bump('happy',-2);heat(-5);return done(['You promise yourself nobody outside your family will ever know.'])}],['Tell your best friend','Trust them with it',()=>{const f=bestFriend();const x=[];if(f&&f.sp){x.push(...spFriendOk(f))}else if(f){const o=f.open+f.meter/3+(s===SP.angel?20:['vampire','demon','wechuge','aracinia'].includes(m.sp)?-15:0);if(o>=55){fbump(f,10);f.kn=1;x.push(`${f.first} listens, then grins. "I always knew there was something cool about you." Your secret is safe with ${P(f).o}.`)}else{fbump(f,-12);heat(10);x.push(`${f.first} goes pale and backs away. By the next week, there are whispers around town.`)}}else x.push('You have nobody to tell yet.');return done(x)}]]}},
@@ -575,3 +577,35 @@ const _renderEndG=renderEnd;
 renderEnd=function(){_renderEndG();const m=mg();if(!m||!m.govRec)return;const dl=document.querySelector('#app .facts');if(dl)dl.insertAdjacentHTML('beforeend',`<div><dt>The government</dt><dd>${esc(m.govRec)}</dd></div>`)};
 const _magicPanelG=magicPanel;
 magicPanel=function(){const h=_magicPanelG();const m=mg();if(!h||!m||!(m.gov>=15))return h;return h.replace('</ul>',()=>`<li><span class="n">Government attention</span><div class="s">${m.gov>=65?'Very high. They are coming':m.gov>=40?'High. You are being watched':'Rumors are spreading'}</div></li></ul>`)};
+// ===== subtle clues before the reveal (real for hidden species, sometimes fake for regular kids)
+const SUBTLE={
+ elf:['You can hear a conversation from across the yard, clear as anything.','The herbs on the windowsill grow twice as well since you started watering them.','Everyone else is sick this winter. You never even sniffle.'],
+ fae:['A stray dog follows you halfway home, tail wagging.','Little kids always want to hold your hand.','You find a coin on the path, then another. Your luck is strangely good lately.','Honey cakes taste better to you than anything else in the world.'],
+ dwarf:['You carry a load that makes grown-ups raise their eyebrows.','You collect pretty stones and could stare into a cave for hours.','You fix a broken toy without even thinking about it.'],
+ vampire:['You are sleepy all day and wide awake at night.','You got sunburned again after barely an hour outside.','Your hands are always cold, even by the fire.','You can see in the dark better than anyone you know.'],
+ merfolk:['You swim like you were born in the water.','You are always thirsty, no matter how much you drink.','You dream about the sea again, deep blue and singing.'],
+ giant:['You grow so fast this season that none of your clothes fit.','You accidentally snap a wooden spoon in half.','Your cup cracks in your hand. You were barely squeezing it.'],
+ dryad:['Flowers seem to bloom wherever you sit for a while.','You only ever feel completely calm in the woods.'],
+ demon:['You always feel warm, even in winter.','A candle flickers wildly when you walk past it.','A visitor seems uneasy around you and keeps glancing your way.'],
+ angel:['People tell you things they never tell anyone else. They just trust you.','You scraped your knee yesterday, and today it is already healed.','People say you have a calm way about you.'],
+ wechuge:['You love the coldest winter days more than anyone.','You had a strange, hungry dream again, of walking through deep snow.','Your moods come and go like storms.'],
+ aracinia:['You climb to the top of the tallest tree like it is nothing.','Someone says your eyes seem big and deep.','A spider walks across your hand. Spiders never bite you.']
+};
+const hiddenSp=()=>{const m=mg();return m&&m.sp&&!m.known?m.sp:null};
+const _beginSeasonC=beginSeason;
+beginSeason=function(){_beginSeasonC();const m=mg();if(!m||!st.sc||st.age<5||st.age>17)return;const h=hiddenSp();
+ if(h&&pr(st.age>=10?.25:.12)){const l=R(SUBTLE[h]);st.sc.t.push(l);if(!m.clues.includes(l)&&m.clues.length<12)m.clues.push(l)}
+ else if(!m.sp&&pr(.04))st.sc.t.push(R(SUBTLE[R(Object.keys(SUBTLE))]))};
+const CEV=[{id:'m_notice',w:3,ages:[5,16],era:MAGIC_ERAS,ok:()=>{const m=mg();return m&&!m.known&&!st.done['mn'+st.year]&&(hiddenSp()||pr(.25))},h:'Someone notices',
+ ctx:()=>({who:R(['grandma','doctor','kid']),real:!!hiddenSp(),sp:hiddenSp()||R(Object.keys(SUBTLE))}),
+ t:c=>{st.done['mn'+st.year]=1;const who={grandma:`Your grandmother holds your face in her hands. "You have old eyes," she says quietly. "Just like my own grandmother did."`,doctor:`At a checkup, the ${st.p.era==='anc'||st.p.era==='med'?'healer':'doctor'} frowns and checks something twice. "Hm. Unusual," ${R(['she','he'])} mutters, but does not explain.`,kid:`At ${st.p.school?'recess':'play'}, a kid points at you. "You're weird. You're not like the rest of us." Everyone laughs, but it sticks with you.`}[c.who];return[who,R(SUBTLE[c.sp])]},
+ c:c=>[['Ignore it','Probably nothing',()=>['You shrug it off. Probably nothing. Probably.']],
+  ['Ask your parents','They might know something',()=>{if(c.real&&pr(.5)){bump('fam',2);return['Your parents share a look. "There are old stories in our family," your mother says carefully. "When you are older." That is all she will say.']}return['"You are just you, and we love you," your father says, a little too quickly. You can not tell if he is hiding something.']}],
+  ['Look it up in old books','Do some research',()=>{bump('smarts',2);if(c.real&&pr(.4+st.p.stats.smarts/300))return[`In a dusty old book, you find stories about the ${SP[c.sp].n}. Some of it sounds a lot like you. You close the book fast, heart pounding.`];return[c.real?'You read for hours, but nothing quite fits. Maybe you are imagining things.':`You find a story about the ${SP[c.sp].n} that seems to fit, but then you notice lots of things that do not fit at all. Maybe it is nothing.`]}],
+  ['Ask the strange old neighbor','She knows things',()=>{if(c.real){if(!mg().clues.includes('neighbor'))mg().clues.push('neighbor');return['The old woman next door smiles a knowing smile. "There is more to you than people see, little one. When the time comes, you will know." She gives you a cookie and shuts the door.']}return['The strange old neighbor squints at you for a long time. "No," she says finally. "You are just a regular child. A good one, though." She gives you a cookie.']}]]}];
+EV.push(...CEV);for(const e of CEV)EVM[e.id]=e;
+// ===== species hobby talents: learn 3 favorite hobbies faster; being too good can make people curious
+const SPHOB={elf:['music','art','animal'],fae:['dance','craft','stage'],dwarf:['build','collect','cook'],vampire:['art','games','words'],merfolk:['music','sport','collect'],giant:['fight','sport','build'],dryad:['garden','outdoor','animal'],demon:['cook','fight','stage'],angel:['music','animal','sew'],wechuge:['outdoor','words','fight'],aracinia:['sew','craft','sci']};
+const _skillH=skill;
+skill=function(k,v){const r=_skillH(k,v);const m=mg();if(m&&m.sp&&v>0&&(SPHOB[m.sp]||[]).includes(k)){const x=Math.max(1,Math.ceil(v*.6));st.p.sk[k]=(st.p.sk[k]||0)+x;
+ if(st.p.sk[k]>=12&&pr(.08)){if(m.known){heat(3);D.push(['People are curious how you got so good',false])}else if(st.sc&&st.sc.t)st.sc.t.push(`People keep saying nobody learns ${(TAL[k]||k).toLowerCase()} that fast. It is almost like you were born for it.`)}}return r};

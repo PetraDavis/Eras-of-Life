@@ -2,10 +2,10 @@
 // promotion races, layoffs, quitting, workplace drama, light office romance, side gigs, work-life balance, retirement visits.
 const BOSST={kind:'kind and fair',strict:'strict and demanding',lazy:'lazy, and leaves everything to everyone else',thief:'the type to take credit for other people\'s work',mentor:'a great teacher who wants you to grow'};
 const wkC=()=>{const j=job();return j&&careers().find(x=>x.k===j.k)};
-const wkOk=()=>{const j=job(),c=wkC();return !!j&&!!c&&!c.royal&&!st.p.jailT};
+const wkOk=()=>{const j=job(),c=wkC();if(j&&!j.boss)try{wkFix()}catch(e){}return !!j&&!!c&&!c.royal&&!st.p.jailT&&!!j.boss};
 const wkEra=()=>typeof isFut==='function'&&isFut()?(typeof FD==='function'&&FD()?'futd':'fut'):st.p.era;
 const BOSSW=()=>({anc:'master',med:'master',c19:'boss',c50:'boss',mod:'boss',fut:'manager',futd:'supervisor'}[wkEra()]);
-function wkFix(){const p=st.p,j=job();if(!j||j.cw)return;j.cw=[];const nn=ri(2,3);for(let i=0;i<nn;i++){const n=makeNPC('neighbor');n.kind='work';n.cw=1;n.age=st.age+ri(-10,15);meetNPC(n,0,true);n.meter=cl(n.meter+ri(-5,5),3,60);j.cw.push(n.id)}
+function wkFix(){const p=st.p,j=job();if(!j||(j.cw&&j.boss))return;if(j.cw&&!j.boss){const g=pr(.5)?'girl':'boy';j.boss={n:R(NAMES[p.nk][g==='girl'?'g':'b']),g,t:R(Object.keys(BOSST))};return}j.cw=[];const nn=ri(2,3);for(let i=0;i<nn;i++){const n=makeNPC('neighbor');n.kind='work';n.cw=1;n.age=st.age+ri(-10,15);meetNPC(n,0,true);n.meter=cl(n.meter+ri(-5,5),3,60);j.cw.push(n.id)}
  const g=pr(.5)?'girl':'boy';j.boss={n:R(NAMES[p.nk][g==='girl'?'g':'b']),g,t:R(Object.keys(BOSST))};j.warn=0}
 const cws=()=>{const j=job();return j&&j.cw?j.cw.map(npc).filter(n=>n&&!n.dead&&!n.far):[]};
 const bossP=()=>{const b=job().boss;return b.g==='girl'?{s:'she',o:'her',p:'her'}:{s:'he',o:'him',p:'his'}};
