@@ -5397,6 +5397,9 @@ const _bsPP=beginSeason;beginSeason=function(){_bsPP();if(st.npcs)for(const n of
  if(EVM.o_grandkids){const o=EVM.o_grandkids.ok;EVM.o_grandkids.ok=()=>(!o||o())&&(st.p.kids||[]).some(k=>!k.dead&&!k.thinkDead)}
  if(EVM.fd_kidscore){const o=EVM.fd_kidscore.ok;EVM.fd_kidscore.ok=()=>(!o||o())&&!((st.p.kids||[])[0]||{}).thinkDead}
 })();
+// ===== NO AGE CAP ON LIFELONG EVENTS (Petra 2026-12-12): long-lived species can live hundreds of years, so any event meant to run "for the rest of your life" (upper age 90+) keeps going at any age.
+for(const e of EV){if(e.ages&&e.ages[1]>=100)e.ages=[e.ages[0],99999]}
+for(const id of ['m_find','m_noage']){const e=EVM[id];if(e&&e.ages)e.ages=[e.ages[0],99999]}
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},
