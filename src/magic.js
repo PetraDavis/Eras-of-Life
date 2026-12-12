@@ -154,7 +154,7 @@ const SP={
 };
 const SPK=Object.keys(SP);
 const TL=k=>typeof tlv==='function'?tlv(k):0;
-const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[16,18]};
+const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[13,15]};
 const revAge=()=>REVAGE[mg().sp]||[13,16];
 const MAGIC_ERAS=['anc','med','mod'];
 const MOD=()=>st.p&&st.p.era==='mod';
@@ -522,7 +522,7 @@ const futB=()=>typeof isFut==='function'&&isFut()&&FB();
 const futD=()=>typeof isFut==='function'&&isFut()&&!FB();
 function govWho(){if(futB())return'the Special Beings Office';if(futD())return'government enforcers';return{anc:'the king\'s soldiers and temple priests',med:'the lord\'s guards and church inquisitors',c19:'detectives from a secret government office',c50:'men in dark suits from a secret agency',mod:'a secret government agency'}[st.p.era]||'the authorities'}
 function govPlace(){if(futB())return'a bright, clean Special Beings Office center';if(futD())return'a locked government facility';return{anc:'a cell beneath the palace',med:'a cold tower room in the church',c19:'a locked room in an unmarked government building',c50:'a secret base out in the desert',mod:'a hidden lab with no windows'}[st.p.era]||'a secret place'}
-function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia'].includes(m.sp)?1.5:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
+function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia','starborn'].includes(m.sp)?1.5:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
 const _heatG=heat;
 heat=function(v){_heatG(v);if(v>=8&&(spKnown()||hasGift()))gov(Math.round(v*.5))};
 const _magicYearG=magicYear;

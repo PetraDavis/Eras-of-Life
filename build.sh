@@ -10,7 +10,12 @@ F="$F royal.js beauty.js health.js rivals.js admire.js fdate.js kids.js travel.j
 [ -f hobbies2.js ] && F="$F hobbies2.js"
 [ -f women.js ] && F="$F women.js"
 for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout; do [ -f $x.js ] && F="$F $x.js"; done
+[ -f longlife.js ] && F="$F longlife.js"
+[ -f hunters.js ] && F="$F hunters.js"
 [ -f future.js ] && F="$F future.js"
+[ -f starborn.js ] && F="$F starborn.js"
+[ -f faefavor.js ] && F="$F faefavor.js"
+[ -f harvest.js ] && F="$F harvest.js"
 F="$F render.js"
 { echo '{'; cat $F; echo '}'; } > /tmp/g2.js && node --check /tmp/g2.js || exit 1
 { cat head.html; echo '<script>{'; cat $F; echo '}</script></body></html>'; } > ../index.html

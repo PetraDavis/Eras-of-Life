@@ -77,3 +77,21 @@ const _bsHGN=beginSeason;beginSeason=function(){_bsHGN();const p=st.p;if(!p||st.
  if(why==='money'){n.fake='money'}if(why==='status'){n.fake='climb'}
  const c={n:n.id,why};if(why==='hobby'){const k=R(hobs);n.hob=k;c.hob=TAL[k].toLowerCase()}if(why==='same'&&typeof PERSK!=='undefined')n.pers=PERSK.includes(p.pers)?p.pers:n.pers;
  const old=st.sc.t;evScene('hg_new',c);st.sc.t.unshift(...old)};
+// ===== grown kids: not all of them move away
+const KSTAY={anc:[.45,.4],med:[.4,.4],c19:[.3,.4],c50:[.15,.45],mod:[.25,.35],fut:[.2,.35]};
+function kStay(k,e,t){const fe=typeof isFut==='function'&&isFut()?'fut':e;const [h,nr]=KSTAY[fe]||[.25,.35];const r=Math.random();
+ if(r<h){k.home=1;log(`${k.n} grew up and stayed at home.`);t.push(R([`${k.n} is grown up now, but stays at home${e==='anc'||e==='med'?' to help with the family work':''} while working as a ${k.job}. The house is still lively.`,`${k.n} decides to keep living at home for now and works as a ${k.job}. You secretly love it.`]))}
+ else if(r<h+nr){k.near=1;log(`${k.n} grew up and moved nearby.`);t.push(`${k.n} grows up and moves into a place just down the road, working as a ${k.job}. ${k.g==='girl'?'She':'He'} still drops by all the time.`)}
+ else{log(`${k.n} grew up and moved away.`);t.push(`${k.n} grows up and moves away to become a ${k.job}. The house feels quiet.`)}}
+// yearly: kids at home help out and may move out later; nearby kids visit
+const _nyKS=newYear;newYear=function(){_nyKS.apply(this,arguments);const p=st.p;if(!p||st.dead)return;
+ for(const k of p.kids||[]){if(k.dead||!k.out)continue;const a=st.age-k.b;
+  if(k.home){k.bond=cl((k.bond||60)+1);if(st.age>=60&&pr(.4)){bump('health',1);if(pr(.3)){st.msg=st.msg||[];st.msg.push(`${k.n} helps take care of you around the house.`)}}
+   if((k.wed&&pr(.35))||(a>=26&&pr(.12))){k.home=0;k.near=pr(.6)?1:0;log(`${k.n} moved out${k.near?' to a place nearby':''}.`)}}
+  else if(k.near){if(pr(.5)){k.bond=cl((k.bond||60)+1);bump('happy',1)}if(pr(.03)){k.near=0;log(`${k.n} moved further away.`)}}
+  else if(st.age>=60&&a>=30&&pr(.04)){k.near=1;log(`${k.n} moved back to be closer to you.`)}}};
+// ===== childhood family moves: most kids grow up in one hometown (decided once per life)
+const FMCH={anc:.1,med:.12,c19:.28,c50:.3,mod:.32};
+function famMoves(){const p=st.p;if(p.famMv==null){let c=FMCH[p.era]??.3;if(typeof isFut==='function'&&isFut())c=.3;if(p.cls==='poor')c+=.08;if(p.cls==='rich')c-=.06;p.famMv=pr(c)?1:0}return p.famMv===1}
+for(const id of ['fm_move']){const e=EVM[id];if(!e)continue;const ok0=e.ok;e.ok=function(){return famMoves()&&(!ok0||ok0.apply(this,arguments))}}
+{const e=EVM.mv_flee;if(e){const ok0=e.ok;e.ok=function(){const p=st.p;if(p.flee==null)p.flee=pr(.25)?1:0;return p.flee===1&&(!ok0||ok0.apply(this,arguments))}}}

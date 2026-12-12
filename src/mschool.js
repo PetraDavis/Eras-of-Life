@@ -1,6 +1,6 @@
 // ===== MAGIC SCHOOL: a secret school alongside normal life. p.ms. Loads right after magic.js.
-const MSN={anc:'the Grove of Whispers',med:'the Undercroft School',mod:'the Ninth Street Annex'};
-const MSWHERE={anc:'a hidden grove deep in the woods, where the trees lean in to listen and lessons happen around a fire that never burns out',med:'a cellar under the old abbey, through a door behind the wine barrels, that opens into vaulted halls full of candlelight',mod:'an abandoned building on Ninth Street that looks boarded up from outside but is ten floors bigger inside'};
+const MSN={anc:'the Grove of Whispers',med:'the Undercroft School',c19:'the Lamplighters\' Academy',c50:'the Starlite Annex',mod:'the Ninth Street Annex'};
+const MSWHERE={c19:'a door behind a bookcase in a dusty old library, opening onto gaslit halls where the portraits whisper and the clocks all run backward',c50:'the back door of a closed-down drive-in movie theater, which opens onto long halls lit by floating neon signs and a jukebox that plays songs nobody has written yet',anc:'a hidden grove deep in the woods, where the trees lean in to listen and lessons happen around a fire that never burns out',med:'a cellar under the old abbey, through a door behind the wine barrels, that opens into vaulted halls full of candlelight',mod:'an abandoned building on Ninth Street that looks boarded up from outside but is ten floors bigger inside'};
 const msName=()=>MSN[st.p.era]||'the hidden school';
 const TEACH=[
  {k:'powers',n:'Ysolde Vane',sp:'elf',pers:'calm',c:'Controlling your powers',d:'Calm and patient. She never raises her voice.'},
@@ -15,7 +15,7 @@ const TEACH=[
 const tch=k=>TEACH.find(t=>t.k===k);
 const msOn=()=>!!(st.p&&st.p.ms&&!st.p.ms.grad&&!st.p.ms.quit);
 const MSCAREER=[['healer','Heal humans and magical folk alike'],['potion master','Brew and sell potions in the night market'],['guard of the hidden world','Keep the hidden door safe from hunters'],['messenger between worlds','Carry secrets between the two worlds'],['creature keeper','Look after magical creatures'],['council scholar','Keep the hidden world\'s records and history']];
-function msCan(){const p=st.p,m=mg();if(!m||!m.world||p.ms||p.msWait===st.year)return false;return spKnown()||hasGift()||Math.max(...Object.values(p.tal))>=55||p.stats.smarts>=55}
+function msCan(){const p=st.p,m=mg();if(!m||!m.world||p.ms||p.msWait===st.year)return false;if(m.sp&&!m.known)return false;return spKnown()||hasGift()||Math.max(...Object.values(p.tal))>=55||p.stats.smarts>=55}
 function msGr(v){const s=st.p.ms;s.gr=cl(s.gr+v);D.push([`Magic grades ${v>0?'+':''}${v}`,v>0])}
 function msSus(v){const s=st.p.ms;s.sus=cl((s.sus||0)+v);if(v)D.push([`Family suspicion ${v>0?'+':''}${v}`,v<0])}
 const msL=v=>v>=85?'Top of the class':v>=70?'Doing well':v>=50?'Getting by':v>=35?'Struggling':'Failing';
