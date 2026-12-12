@@ -1452,7 +1452,7 @@ function oldAgeYear(t){const p=st.p,e=p.era;
  // parents
  for(const par of [p.mom,p.dad])if(!par.dead){const a=par.a+st.age;if(a>LIFE[e]-8&&pr((a-(LIFE[e]-8))/25)){par.dead=1;log(`${par.n} passed away at ${a}.`);bump('happy',-8);t.push(`Sad news: ${par.n} has passed away at the age of ${a}. The family gathers to remember them.`)}}
  // kids grow
- for(const k of p.kids||[]){const a=st.age-k.b;if(a===6)t.push(`${k.n} starts ${e==='anc'||e==='med'?'helping around the house':'school'} this year.`);if(a===13)t.push(`${k.n} is a teenager now. Doors are slammed sometimes.`);if(a===18&&!k.out){k.out=1;k.job=R(jobsFor(e,cty(),R(CLS.slice(Math.max(0,CLS.indexOf(p.cls)-1),CLS.indexOf(p.cls)+2))));log(`${k.n} grew up and moved out.`);t.push(`${k.n} grows up and moves out to become a ${k.job}. The house feels quiet.`)}if(a>=24&&!k.wed&&pr(.2)){k.wed=1;t.push(`${k.n} gets married! You cry at the wedding.`);bump('happy',5)}if(k.wed&&a>=25&&(k.gk||0)<3&&pr(.15)){k.gk=(k.gk||0)+1;p.grand=(p.grand||0)+1;t.push(`${k.n} has a baby. You are a grandparent${p.grand>1?' again':''}!`);log(`Became a grandparent${p.grand>1?' again':''}.`);bump('happy',8)}}
+ for(const k of p.kids||[]){const a=st.age-k.b;if(a===6)t.push(`${k.n} starts ${e==='anc'||e==='med'?'helping around the house':'school'} this year.`);if(a===13)t.push(`${k.n} is a teenager now. Doors are slammed sometimes.`);if(a===18&&!k.out){k.out=1;k.job=R(jobsFor(e,cty(),R(CLS.slice(Math.max(0,CLS.indexOf(p.cls)-1),CLS.indexOf(p.cls)+2))));kStay(k,e,t)}if(a>=24&&!k.wed&&pr(.2)){k.wed=1;t.push(`${k.n} gets married! You cry at the wedding.`);bump('happy',5)}if(k.wed&&a>=25&&(k.gk||0)<3&&pr(.15)){k.gk=(k.gk||0)+1;p.grand=(p.grand||0)+1;t.push(`${k.n} has a baby. You are a grandparent${p.grand>1?' again':''}!`);log(`Became a grandparent${p.grand>1?' again':''}.`);bump('happy',8)}}
  // partner
  const sp=partner();if(sp&&together()){sp.rom=cl((sp.rom||50)-ri(2,6));if(sp.age==null)sp.age=st.age;}
  // aging body
@@ -1675,7 +1675,7 @@ const SP={
 };
 const SPK=Object.keys(SP);
 const TL=k=>typeof tlv==='function'?tlv(k):0;
-const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[16,18]};
+const REVAGE={fae:[11,13],dryad:[11,13],merfolk:[12,14],dwarf:[13,15],giant:[13,15],demon:[13,16],elf:[14,17],angel:[14,17],vampire:[15,17],wechuge:[15,17],aracinia:[13,15]};
 const revAge=()=>REVAGE[mg().sp]||[13,16];
 const MAGIC_ERAS=['anc','med','mod'];
 const MOD=()=>st.p&&st.p.era==='mod';
@@ -2043,7 +2043,7 @@ const futB=()=>typeof isFut==='function'&&isFut()&&FB();
 const futD=()=>typeof isFut==='function'&&isFut()&&!FB();
 function govWho(){if(futB())return'the Special Beings Office';if(futD())return'government enforcers';return{anc:'the king\'s soldiers and temple priests',med:'the lord\'s guards and church inquisitors',c19:'detectives from a secret government office',c50:'men in dark suits from a secret agency',mod:'a secret government agency'}[st.p.era]||'the authorities'}
 function govPlace(){if(futB())return'a bright, clean Special Beings Office center';if(futD())return'a locked government facility';return{anc:'a cell beneath the palace',med:'a cold tower room in the church',c19:'a locked room in an unmarked government building',c50:'a secret base out in the desert',mod:'a hidden lab with no windows'}[st.p.era]||'a secret place'}
-function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia'].includes(m.sp)?1.5:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
+function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia','starborn'].includes(m.sp)?1.5:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
 const _heatG=heat;
 heat=function(v){_heatG(v);if(v>=8&&(spKnown()||hasGift()))gov(Math.round(v*.5))};
 const _magicYearG=magicYear;
@@ -2132,8 +2132,8 @@ const _skillH=skill;
 skill=function(k,v){const r=_skillH(k,v);const m=mg();if(m&&m.sp&&v>0&&(SPHOB[m.sp]||[]).includes(k)){const x=Math.max(1,Math.ceil(v*.6));st.p.sk[k]=(st.p.sk[k]||0)+x;
  if(st.p.sk[k]>=12&&pr(.08)){if(m.known){heat(3);D.push(['People are curious how you got so good',false])}else if(st.sc&&st.sc.t)st.sc.t.push(`People keep saying nobody learns ${(TAL[k]||k).toLowerCase()} that fast. It is almost like you were born for it.`)}}return r};
 // ===== MAGIC SCHOOL: a secret school alongside normal life. p.ms. Loads right after magic.js.
-const MSN={anc:'the Grove of Whispers',med:'the Undercroft School',mod:'the Ninth Street Annex'};
-const MSWHERE={anc:'a hidden grove deep in the woods, where the trees lean in to listen and lessons happen around a fire that never burns out',med:'a cellar under the old abbey, through a door behind the wine barrels, that opens into vaulted halls full of candlelight',mod:'an abandoned building on Ninth Street that looks boarded up from outside but is ten floors bigger inside'};
+const MSN={anc:'the Grove of Whispers',med:'the Undercroft School',c19:'the Lamplighters\' Academy',c50:'the Starlite Annex',mod:'the Ninth Street Annex'};
+const MSWHERE={c19:'a door behind a bookcase in a dusty old library, opening onto gaslit halls where the portraits whisper and the clocks all run backward',c50:'the back door of a closed-down drive-in movie theater, which opens onto long halls lit by floating neon signs and a jukebox that plays songs nobody has written yet',anc:'a hidden grove deep in the woods, where the trees lean in to listen and lessons happen around a fire that never burns out',med:'a cellar under the old abbey, through a door behind the wine barrels, that opens into vaulted halls full of candlelight',mod:'an abandoned building on Ninth Street that looks boarded up from outside but is ten floors bigger inside'};
 const msName=()=>MSN[st.p.era]||'the hidden school';
 const TEACH=[
  {k:'powers',n:'Ysolde Vane',sp:'elf',pers:'calm',c:'Controlling your powers',d:'Calm and patient. She never raises her voice.'},
@@ -2148,7 +2148,7 @@ const TEACH=[
 const tch=k=>TEACH.find(t=>t.k===k);
 const msOn=()=>!!(st.p&&st.p.ms&&!st.p.ms.grad&&!st.p.ms.quit);
 const MSCAREER=[['healer','Heal humans and magical folk alike'],['potion master','Brew and sell potions in the night market'],['guard of the hidden world','Keep the hidden door safe from hunters'],['messenger between worlds','Carry secrets between the two worlds'],['creature keeper','Look after magical creatures'],['council scholar','Keep the hidden world\'s records and history']];
-function msCan(){const p=st.p,m=mg();if(!m||!m.world||p.ms||p.msWait===st.year)return false;return spKnown()||hasGift()||Math.max(...Object.values(p.tal))>=55||p.stats.smarts>=55}
+function msCan(){const p=st.p,m=mg();if(!m||!m.world||p.ms||p.msWait===st.year)return false;if(m.sp&&!m.known)return false;return spKnown()||hasGift()||Math.max(...Object.values(p.tal))>=55||p.stats.smarts>=55}
 function msGr(v){const s=st.p.ms;s.gr=cl(s.gr+v);D.push([`Magic grades ${v>0?'+':''}${v}`,v>0])}
 function msSus(v){const s=st.p.ms;s.sus=cl((s.sus||0)+v);if(v)D.push([`Family suspicion ${v>0?'+':''}${v}`,v<0])}
 const msL=v=>v>=85?'Top of the class':v>=70?'Doing well':v>=50?'Getting by':v>=35?'Struggling':'Failing';
@@ -4331,6 +4331,242 @@ const _bsHGN=beginSeason;beginSeason=function(){_bsHGN();const p=st.p;if(!p||st.
  if(why==='money'){n.fake='money'}if(why==='status'){n.fake='climb'}
  const c={n:n.id,why};if(why==='hobby'){const k=R(hobs);n.hob=k;c.hob=TAL[k].toLowerCase()}if(why==='same'&&typeof PERSK!=='undefined')n.pers=PERSK.includes(p.pers)?p.pers:n.pers;
  const old=st.sc.t;evScene('hg_new',c);st.sc.t.unshift(...old)};
+// ===== grown kids: not all of them move away
+const KSTAY={anc:[.45,.4],med:[.4,.4],c19:[.3,.4],c50:[.15,.45],mod:[.25,.35],fut:[.2,.35]};
+function kStay(k,e,t){const fe=typeof isFut==='function'&&isFut()?'fut':e;const [h,nr]=KSTAY[fe]||[.25,.35];const r=Math.random();
+ if(r<h){k.home=1;log(`${k.n} grew up and stayed at home.`);t.push(R([`${k.n} is grown up now, but stays at home${e==='anc'||e==='med'?' to help with the family work':''} while working as a ${k.job}. The house is still lively.`,`${k.n} decides to keep living at home for now and works as a ${k.job}. You secretly love it.`]))}
+ else if(r<h+nr){k.near=1;log(`${k.n} grew up and moved nearby.`);t.push(`${k.n} grows up and moves into a place just down the road, working as a ${k.job}. ${k.g==='girl'?'She':'He'} still drops by all the time.`)}
+ else{log(`${k.n} grew up and moved away.`);t.push(`${k.n} grows up and moves away to become a ${k.job}. The house feels quiet.`)}}
+// yearly: kids at home help out and may move out later; nearby kids visit
+const _nyKS=newYear;newYear=function(){_nyKS.apply(this,arguments);const p=st.p;if(!p||st.dead)return;
+ for(const k of p.kids||[]){if(k.dead||!k.out)continue;const a=st.age-k.b;
+  if(k.home){k.bond=cl((k.bond||60)+1);if(st.age>=60&&pr(.4)){bump('health',1);if(pr(.3)){st.msg=st.msg||[];st.msg.push(`${k.n} helps take care of you around the house.`)}}
+   if((k.wed&&pr(.35))||(a>=26&&pr(.12))){k.home=0;k.near=pr(.6)?1:0;log(`${k.n} moved out${k.near?' to a place nearby':''}.`)}}
+  else if(k.near){if(pr(.5)){k.bond=cl((k.bond||60)+1);bump('happy',1)}if(pr(.03)){k.near=0;log(`${k.n} moved further away.`)}}
+  else if(st.age>=60&&a>=30&&pr(.04)){k.near=1;log(`${k.n} moved back to be closer to you.`)}}};
+// ===== childhood family moves: most kids grow up in one hometown (decided once per life)
+const FMCH={anc:.1,med:.12,c19:.28,c50:.3,mod:.32};
+function famMoves(){const p=st.p;if(p.famMv==null){let c=FMCH[p.era]??.3;if(typeof isFut==='function'&&isFut())c=.3;if(p.cls==='poor')c+=.08;if(p.cls==='rich')c-=.06;p.famMv=pr(c)?1:0}return p.famMv===1}
+for(const id of ['fm_move']){const e=EVM[id];if(!e)continue;const ok0=e.ok;e.ok=function(){return famMoves()&&(!ok0||ok0.apply(this,arguments))}}
+{const e=EVM.mv_flee;if(e){const ok0=e.ok;e.ok=function(){const p=st.p;if(p.flee==null)p.flee=pr(.25)?1:0;return p.flee===1&&(!ok0||ok0.apply(this,arguments))}}}
+// ===== LONG LIVES: outliving a human partner, faking your death, starting a new life (Petra approved 2026-12-12). Loads after hangout.js.
+const llLong=()=>!!(mg()&&lifeBonus()>=30);
+const llHuman=n=>!!(n&&!n.sp);
+const llPA=n=>typeof fdAge==='function'?fdAge(n):(n.age||st.age);
+const llYrs=()=>{const m=mg();return st.age-(m&&m.idStart||25)};
+const LLLR=n=>{if(n.llr==null)n.llr=ri(-6,10);return n.llr};
+const LLHEIR=['wedding ring','favorite scarf','old pocket watch','handwritten recipe book','worn leather journal','carved wooden box'];
+
+// human partners now age and pass on their own timeline when you are long-lived
+if(EVM.o_partnerdies){const _okL=EVM.o_partnerdies.ok;EVM.o_partnerdies.ok=()=>_okL()&&!(llLong()&&llHuman(partner()))}
+
+const LLEV=[
+{id:'ll_stare',w:4,ages:[18,1000],era:MAGIC_ERAS,ok:()=>{const n=partner();return ageless()&&llHuman(n)&&st.p.rs&&llPA(n)>=45&&!st.done['llst'+Math.floor(st.year/6)]},h:'"Is that your mother?"',
+ t:()=>{st.done['llst'+Math.floor(st.year/6)]=1;const n=partner(),old=llPA(n)>=65;return[`At the market, a stranger smiles at ${n.first} and asks, "Is this your ${old?'grandchild':st.p.g==='girl'?'daughter':'son'}?"`,`${n.first} has gray hair and smile lines now. You still look ${st.p.g==='girl'?'like a young woman':'like a young man'}. On the walk home, ${P(n).s} is very quiet.`]},
+ c:()=>{const n=partner();const o=[['Laugh it off together','Make it a joke',()=>{n.rom=cl((n.rom||50)+2);return[`You squeeze ${n.first}'s hand. "They need glasses," you say. ${cap(P(n).s)} laughs, a little.`]}],
+  ['Reassure them','Tell them how you feel',()=>{n.rom=cl((n.rom||50)+5);bump('happy',-1);return[`"Do you ever wish you were with someone younger?" ${n.first} asks. You hold ${P(n).o} close. "I wish for more years with you. That is all I ever wish for."`]}]];
+  if(!n.kn)o.push(['Tell them the truth','Your biggest secret',()=>{const s=n.open+(n.rom||40)/2;if(s>=60){n.kn=1;n.rom=cl((n.rom||50)+8);return[`You tell ${n.first} everything. ${cap(P(n).s)} is silent for a long time, then whispers, "So that is why. I thought it was me."`]}n.rom=cl((n.rom||50)-10);heat(6);return[`${n.first} does not believe you at first, then gets scared. It takes a long time for things to feel normal again.`]}]);
+  return o}},
+{id:'ll_letgo',w:4,once:1,ages:[18,1000],era:MAGIC_ERAS,ok:()=>{const n=partner();return llLong()&&llHuman(n)&&together()&&llPA(n)>=60&&llPA(n)-st.age>=10},h:'Let me go',
+ t:()=>{const n=partner();return[`One quiet evening, ${n.first} takes your hand. "I am getting old, and you are not. I do not want you to spend your best years watching me fade. Maybe you should let me go, and find someone who can keep up with you."`]},
+ c:()=>{const n=partner();return[['Stay together to the end','You would not trade a day',()=>{n.rom=cl((n.rom||50)+10);bump('happy',3);st.p.llStay=1;log(`Promised to stay with ${n.n} to the very end.`);return[`"Every year with you is worth a hundred without you," you tell ${P(n).o}. ${cap(P(n).s)} cries, and so do you.`]}],
+  ['Let them go gently','A kind goodbye',()=>{const p=st.p;p.partner=null;p.rs=null;n.rom=0;n.meter=Math.max(n.meter,60);bump('happy',-8);log(`Gently parted ways with ${n.n}.`);return[`You both agree, with a lot of tears. You stay close friends, and you visit often. It is the hardest kind thing you have ever done.`]}]]}},
+{id:'ll_pdies',get w(){return 12},ages:[18,1000],era:MAGIC_ERAS,ok:()=>{const n=partner();return llLong()&&llHuman(n)&&st.p.rs&&llPA(n)>=LIFE[st.p.era]-4+LLLR(n)},h:'Goodbye, my love',
+ t:()=>{const n=partner();return[`${n.n} has grown very old and frail. ${n.kn?`${cap(P(n).s)} always knew what you are, and never once minded.`:''} One evening, holding your hand, ${P(n).s} smiles at you one last time and passes away peacefully.`,ageless()?'Your hand in theirs looks exactly as it did on the day you met.':'You have outlived them by so many years still to come.']},
+ c:()=>{const n=partner();const go=(x,heir)=>{const p=st.p;n.dead=1;p.rs='widowed';p.partner=null;p.lostLove=n.n;p.llGrave={n:n.n,yr:st.year};p.grief=3;bump('happy',-12);if(heir){p.llHeir=`${n.first}'s ${R(LLHEIR)}`;log(`Kept ${p.llHeir} to remember them.`)}log(`Said goodbye to ${n.n}, who grew old while you did not.`);x.push('The grief will soften over the years. Someday, you may even love again.');return x};
+  return[['Remember your life together','Grieve',()=>go(['You sit with the memories for a long time. Every one of them was worth it.'])],
+   ['Keep something of theirs','A keepsake forever',()=>go([`You keep one small thing of ${P(n).o === 'her'?'hers':P(n).o==='him'?'his':'theirs'} close, always.`],1)],
+   ['Plant a tree by their grave','Something that lasts',()=>go(['You plant a young tree by the grave. You know you will see it grow tall and old, the way they could not.'])]]}},
+{id:'ll_grave',w:3,ages:[18,1000],era:MAGIC_ERAS,ok:()=>st.p.llGrave&&st.year-st.p.llGrave.yr>=1&&!st.done['llg'+st.year],h:'A quiet visit',
+ t:()=>{st.done['llg'+st.year]=1;const g=st.p.llGrave;return[`It has been ${st.year-g.yr} year${st.year-g.yr>1?'s':''} since you lost ${g.n}. The anniversary is today.${st.p.llHeir?` You hold ${st.p.llHeir} in your hands.`:''}`]},
+ c:()=>[['Visit the grave','Bring flowers',()=>{bump('happy',3);st.p.grief=Math.max(0,(st.p.grief||0)-1);return[`You bring flowers and tell ${st.p.llGrave.n.split(' ')[0]} everything that happened this year. It helps.`]}],
+  ['Spend the day remembering','At home, quietly',()=>{bump('happy',1);return['You look through old letters and keepsakes, smiling and crying.']}],
+  ['Let the day pass','It is time to move on',()=>{st.p.llGrave.yr=st.year+100;bump('happy',-1);return['You let the day pass without marking it. You will never forget, but you are ready to keep living.']}]]},
+// suspicion builds when you have not aged in one identity for ~20 years
+{id:'ll_whisper',w:5,ages:[40,1000],era:MAGIC_ERAS,ok:()=>ageless()&&st.adult&&llYrs()>=20&&!st.done['llw'+Math.floor(st.year/3)],h:'People are talking',
+ t:()=>{st.done['llw'+Math.floor(st.year/3)]=1;const y=llYrs();return[R([`A neighbor squints at you. "You know, my mother said you looked exactly like this when SHE was a girl."`,`Kids in town have started a rumor that you made a deal with something dark to stay young.`,`At ${MOD()?'the bank':'the market'}, someone asks how old you really are. You have looked about 25 for ${y} years.`]),'People are getting suspicious. Maybe it is time to disappear.']},
+ c:()=>[['Blame good genes','"Lucky family!"',()=>{heat(5);return['They laugh, but the whispers do not stop.']}],['Start planning to disappear','Fake your death',()=>{A.llFake();return null}],['Stay out of sight for a while','Keep a low profile',()=>{heat(-3);bump('happy',-3);return['You stop going to town events and keep to yourself. It is lonely.']}]]},
+// after a new life: old friends and family
+{id:'ll_recog',w:3,ages:[18,1000],era:MAGIC_ERAS,ctx:()=>{const L=st.npcs.filter(n=>n.thinkDead&&!n.dead&&n.met&&!n.llSeen);return st.p.ids&&llYrs()>=2&&L.length?{f:R(L).id}:null},h:'A face from the past',
+ t:c=>{const n=npc(c.f);n.llSeen=1;return[`${MOD()?'On a trip':'At a busy market far from home'}, an older ${n.g==='girl'?'woman':'man'} stops dead and stares at you. It is ${n.n}, your old friend, much older now. "That is impossible," ${P(n).s} whispers. "You died..."`]},
+ c:c=>{const n=npc(c.f);return[['"You must be thinking of someone else"','Lie',()=>{if(pr(.4+TL('lie')/150)){tlUp&&tlUp('lie',1);return[`You smile politely and say you get that a lot. ${n.first} apologizes and walks away, shaking ${P(n).p||'their'} head.`]}heat(6);return[`${n.first} does not believe you for a second. ${cap(P(n).s)} walks away, but keeps looking back.`]}],
+  ['Tell them the truth','Trust an old friend',()=>{n.thinkDead=0;if(n.meter>=40||n.open>=55){n.kn=1;fbump(n,10);bump('happy',8);log(`Told ${n.n} you were still alive.`);return[`You pull ${n.first} somewhere quiet and tell ${P(n).o} everything. ${cap(P(n).s)} hugs you so hard it hurts. "I cried at your funeral, you know!"`]}heat(10);gov(5);fbump(n,-10);return[`${n.first} goes pale, then angry. "Who ARE you?" You leave fast. People will hear about this.`]}],
+  ['Walk away quickly','Disappear into the crowd',()=>{heat(3);return['You turn and slip into the crowd. Your heart is pounding for hours.']}]]}},
+{id:'ll_kin',w:3,ages:[18,1000],era:MAGIC_ERAS,ctx:()=>{const L=(st.p.kids||[]).filter(k=>k.thinkDead&&!k.dead&&!k.llMet);return st.p.ids&&llYrs()>=2&&L.length?{k:st.p.kids.indexOf(R(L))}:null},h:'Family who think you are gone',
+ t:c=>{const k=st.p.kids[c.k];return[`You travel back to see ${k.n} from a distance. Your ${k.g==='girl'?'daughter':'son'} is ${st.age-k.b} now${st.p.grand?', with children of their own running around':''}. ${cap(k.g==='girl'?'she':'he')} has no idea you are alive.`]},
+ c:c=>{const k=st.p.kids[c.k];return[['Watch from afar','Just to see them happy',()=>{k.llMet=1;bump('happy',2);return['You watch them laugh in the yard. It breaks your heart and mends it at the same time.']}],
+  ['Talk to them as a stranger','A friendly visitor',()=>{k.llMet=1;bump('happy',5);return[`You pretend to ask for directions and end up chatting for an hour. ${k.n} says you remind ${k.g==='girl'?'her':'him'} of someone. "My ${st.p.g==='girl'?'mother':'father'} used to laugh just like that."`]}],
+  ['Tell them the truth','Risky, but they are family',()=>{k.llMet=1;k.thinkDead=0;heat(5);if(pr(.65)){k.bond=cl((k.bond||50)+10);bump('happy',10);log(`Told ${k.n} you were still alive.`);return[`${k.n} stares, then bursts into tears and hugs you. "I knew it. Somehow I always knew." From now on, you visit in secret.`]}k.bond=cl((k.bond||50)-20);bump('happy',-6);return[`${k.n} is furious. "You let us think you were DEAD?" It will take a long time to heal this.`]}]]}}
+];
+EV.push(...LLEV);for(const e of LLEV)EVM[e.id]=e;
+
+// grief fades over a few years
+const _newYearLL=newYear;
+newYear=function(){_newYearLL();try{const p=st.p;if(p&&p.grief>0){p.grief--;bump('happy',-3)}if(ageless()&&st.adult&&llYrs()>=25&&pr(.3))heat(2)}catch(e){console.error(e)}};
+
+// action: fake your death
+const _magicActsLL=magicActs;
+magicActs=function(){const o=_magicActsLL();if(ageless()&&st.adult&&st.age>=35&&llYrs()>=10&&!st.p.prison)o.push({t:'Fake your death',s:llYrs()>=20?'People are getting suspicious':'Start a whole new life',a:'llFake'});return o};
+
+const LLMETH={anc:[['sea','Lost at sea','A trading ship that never comes back',.12],['fire','A fire in the night','Your house burns down',.02],['fever','A sudden fever','Easy to believe in these times',.08]],
+ med:[['sea','Lost at sea','A voyage across the water',.12],['fire','A fire in the night','Your house burns down',.02],['fever','A sudden fever','Easy to believe in these times',.08],['war','Fallen in a far-off war','Your name on a list of the lost',.06]],
+ mod:[['car','A car accident','Records are hard to fool',-.05],['plane','A small plane crash','Over the ocean, nothing found',.06],['sea','Lost at sea','A sailing trip gone wrong',.1]],
+ fut:[['shuttle','A shuttle accident','Lost between worlds',.08],['sea','Lost at sea','A storm on the ocean',.06]]};
+const LLDESC={sea:'Everyone believes you were lost at sea. A storm, a broken mast, and no trace left behind.',fire:'Everyone believes you died in the fire. In the ashes, nobody can be sure of anything.',fever:'Everyone believes a sudden fever took you. A hidden-world healer helps make it look real.',war:'Your name is read out among the fallen. Nobody questions it.',car:'Everyone believes you died in a car crash on a lonely road at night.',plane:'Everyone believes your small plane went down over the ocean.',shuttle:'Everyone believes your shuttle was lost on the way to the colonies.'};
+Object.assign(A,{
+ llFake(){const p=st.p;const fut=typeof isFut==='function'&&isFut();const L=LLMETH[fut?'fut':p.era]||LLMETH.mod;st.llf={};
+  scene('Faking your death',['To start over, the person you are now has to "die." Nobody can ever know, except the people you choose. How will it happen?'],[...L.map(x=>({t:x[1],s:x[2],a:'llM',d:x[0]})),{t:'Never mind',s:'Not yet',a:'menu'}])},
+ llM(k){const p=st.p,f=st.llf;const fut=typeof isFut==='function'&&isFut();const x=(LLMETH[fut?'fut':p.era]||LLMETH.mod).find(y=>y[0]===k);f.m=k;f.b=x?x[3]:0;
+  const o=[{t:'Nobody',s:'The safest way',a:'llW',d:'none'}];const n=partner();if(n&&!n.dead&&p.rs)o.push({t:`${n.first}, your ${together()?SPOUSE(n):'partner'}`,s:'They could come with you',a:'llW',d:'partner'});
+  const b=bestFriend();if(b&&(!n||b.id!==n.id))o.push({t:`${b.first}, your best friend`,s:'Someone to keep in touch with',a:'llW',d:'friend'});
+  if((p.kids||[]).some(k=>!k.dead&&st.age-k.b>=18))o.push({t:'Your grown children',s:'So they do not grieve',a:'llW',d:'kids'});
+  scene('Who will know?',['Before you go, you have to decide who, if anyone, learns the truth. Every person who knows is a little more risk.'],o)},
+ llW(k){st.llf.w=k;scene('What you leave behind',['Your old life is about to end. What will you leave for the people you love?'],[{t:'Leave your money to your family',s:'You start over with very little',a:'llL',d:'money'},{t:'Leave a letter',s:'Words they will keep forever',a:'llL',d:'letter'},{t:'Leave nothing',s:'Take what you can carry',a:'llL',d:'none'}])},
+ llL(k){const p=st.p,m=mg(),f=st.llf;f.l=k;const t=[];
+  let ch=.5+f.b+TL('stealth')/250+TL('lie')/250+(f.w==='none'?.1:f.w==='kids'?-.08:-.04);
+  if(m.world){ch+=.15;t.push('Friends from the hidden world help with everything: forged papers, a fake grave, and a safe road out.')}
+  t.push(LLDESC[f.m]||LLDESC.sea);
+  if(pr(Math.min(.95,ch))){f.ok=1;gov(-10);t.push('The plan works perfectly. There is a funeral, and you watch it from far away, hidden in the crowd.')}
+  else{f.ok=0;gov(20);heat(12);t.push('But the plan gets messy. They never find a body, and somebody saw a person who looked a lot like you on the road the next day. The authorities open a file.')}
+  if(k==='money'){t.push('Your family gets almost everything you had.');bump('fam',4)}else if(k==='letter'){t.push(f.w==='none'?'You leave a letter, to be found later, saying how much you loved them all, without telling them the truth.':'You leave a long letter for the ones who know, and a short, loving one for everyone else.')}
+  const pool=NAMES[p.nk][p.g==='girl'?'g':'b'].filter(x=>x!==p.name);const nm=[];for(let i=0;i<10&&nm.length<3;i++){const x=R(pool);if(!nm.includes(x))nm.push(x)}
+  scene('A new name',t.concat(['Now you need a new name for your new life.']),[...nm.map(x=>({t:x,s:'Start fresh',a:'llN',d:x})),{t:`Keep "${p.name}"`,s:'Just a new family name',a:'llN',d:p.name}])},
+ llN(x){const p=st.p,f=st.llf;f.n=x;const ts=(cty().t||[]).filter(y=>y!==p.town);const L=[];for(let i=0;i<10&&L.length<3&&ts.length;i++){const y=R(ts);if(!L.includes(y))L.push(y)}if(!L.length)L.push(p.town);
+  scene('A new home',['Where will your new life begin? It has to be somewhere nobody knows your face.'],L.map(y=>({t:y,s:'Start over here',a:'llT',d:y})))},
+ llT(town){const p=st.p,m=mg(),f=st.llf,t=[],old=fullName(p.name,p.last,p.nk),from=p.town;st.energy=Math.max(0,st.energy-1);
+  p.oldNames=p.oldNames||[];p.oldNames.push(old);p.ids=(p.ids||0)+1;p.name=f.n;if(p.last)p.last=surname(p.nk,p.g,p.era)||p.last;p.town=town;m.moved=1;m.idStart=st.age;m.heat=Math.max(0,(m.heat||0)-25);
+  const n=partner();
+  for(const x of st.npcs){if(!x.met||x.dead)continue;if(f.w==='partner'&&n&&x.id===n.id)continue;const knows=(f.w==='friend'&&bestFriend()&&x.id===bestFriend().id);if(!x.far){x.far=1;x.farFrom=from}x.meter=cl(x.meter-(knows?5:20));if(knows){x.kn=1;x.pen=1}else x.thinkDead=1}
+  if(n&&p.rs&&f.w!=='partner'){n.widow=1;n.rom=0;p.partner=null;p.rs=null;t.push(`${n.first} mourns you, believing you are gone. That is the hardest part of all.`)}
+  else if(n&&f.w==='partner')t.push(`${n.first} comes with you, carrying your secret. The two of you start again, side by side.`);
+  for(const k of p.kids||[])if(!k.dead&&f.w!=='kids')k.thinkDead=1;
+  if(f.l==='money')p.coins=Math.floor(p.coins/4);else p.coins=Math.floor(p.coins*.7);
+  p.repu={nice:15,pop:5,trouble:0};if(p.career){log('Left your job when you disappeared.');p.career=null}
+  log(`"Died" as ${old}${f.ok?'':' (the plan went messy)'}, and became ${fullName(p.name,p.last,p.nk)} in ${town}.`);
+  if(f.ok&&m)m.fakeRec=(m.fakeRec||0)+1;
+  t.unshift(`You arrive in ${town} as ${fullName(p.name,p.last,p.nk)}. New name, new home, new everything. Nobody here has ever seen your face.`);
+  t.push('You still have all your skills and talents. Your old reputation, your old job and most of your old friends are gone. It is lonely, and it is also a fresh start.');st.llf=null;
+  afterAct('A new life',t)}
+});
+
+// life summary
+const _renderEndLL=renderEnd;
+renderEnd=function(){_renderEndLL();const p=st.p;const dl=document.querySelector('#app .facts');if(!dl)return;
+ if(p.oldNames&&p.oldNames.length)dl.insertAdjacentHTML('beforeend',`<div><dt>Other lives</dt><dd>${esc(`Faked your death ${p.oldNames.length} time${p.oldNames.length>1?'s':''}. Once known as ${p.oldNames.join(', then ')}`)}</dd></div>`);
+ if(p.llHeir)dl.insertAdjacentHTML('beforeend',`<div><dt>Kept forever</dt><dd>${esc(p.llHeir)}</dd></div>`)};
+// ===== SHARPER HUNTERS (Petra approved 2026-12-12). Loads after longlife.js.
+// p.hn = current hunter {n name, role, t:'rook'|'vet'|'kind', who:'gov'|'church'|'lord'|'elders'|'family', id (npc id if a kid your age), spot, y (year arrived), low}
+// The existing hunter bar (m.heat) is the hunter's suspicion while a hunter is in your life. Government bar = m.gov, now shown as a bar.
+const hn=()=>st.p&&st.p.hn;
+const hSp=()=>{const m=mg();return m&&m.sp?m.sp:null};
+const hTarget=()=>{const m=mg();return !!(m&&(spKnown()||hasGift()||(m.sp&&m.clues&&m.clues.length)))};
+const TELLH={aracinia:4,wechuge:3,vampire:3,giant:3,felisari:2,elf:2,fae:2,merfolk:2,demon:2,dryad:1,angel:1,dwarf:1};
+const TELLSEE={aracinia:'your unusually large irises',felisari:'the way your eyes catch the light in the dark',vampire:'how cold your hands are',merfolk:'your hair, which always seems a little damp',elf:'the tips of your ears',fae:'the shimmer in your eyes',wechuge:'how you never feel the cold',giant:'how strong you are for your size',dwarf:'how you never tire',dryad:'the green in your hair',demon:'how warm the air gets around you',angel:'the faint glow on your skin at dusk'};
+const hTypeN={rook:'a rookie hunter',vet:'a veteran hunter',kind:'a kind hunter'};
+const hWhoN=()=>({gov:MOD()?'a secret government office':'the authorities',church:'the Church',lord:'the local lord',elders:'the elders',family:'a hunter family'});
+const govBarN=()=>{const fut=typeof isFut==='function'&&isFut();if(fut)return 'Agency';const e=st.p.era;return e==='med'?(st.p.cls==='rich'?'Lord\'s eye':'Church\'s eye'):e==='anc'?'Elders\' eye':'Government'};
+const govStage=v=>st.gc?'Caught':v>=65?'The knock':v>=40?'Being watched':v>=20?'Rumors':'Quiet';
+function hRole(){const e=st.p.era,fut=typeof isFut==='function'&&isFut();if(st.adult)if(e==='c19')return R(['new doctor','gentleman from a secret society','new vicar','new factory foreman']);if(e==='c50')return R(['new insurance salesman','new neighbor in a gray suit','new coworker','new family doctor']);return R(e==='anc'?['traveling healer','new advisor to the elders','trader who stayed in town']:e==='med'?['new priest','traveling healer','knight in the lord\'s service','new merchant on your street']:fut?['new coworker','clinic doctor','building security officer']:['new coworker','new doctor','new neighbor']);
+ if(e==='c19')return R(['new schoolmaster','new vicar','new governess']);if(e==='c50')return R(['new teacher','new scout leader','new coach']);
+ return R(e==='anc'?['new elder who teaches the children','traveling healer']:e==='med'?['new priest','new teacher at the abbey school']:['new teacher','new coach','new school nurse'])}
+function hWho(){const e=st.p.era;if(e==='mod')return R(['gov','gov','family']);if(e==='med')return R(['church','church','lord','family']);return R(['elders','family','family'])}
+function hNew(young){const p=st.p,g=pr(.5)?'girl':'boy';const t=pr(.12)?'kind':pr(.5)?'rook':'vet';const h={t,who:hWho(),y:st.year,spot:0};
+ if(young){const n=makeNPC('school');n.age=st.age+ri(-1,1);n.hunterKid=1;n.hf=1;meetNPC(n,18,true);n.meter=cl(n.meter+10,3,60);h.id=n.id;h.n=n.n;h.role='new kid in town';h.who='family';if(pr(.4)&&st.age>=11)n.hcrush=1}
+ else{h.n=fullName(R(NAMES[p.nk][g==='girl'?'g':'b']),surname(p.nk,g,p.era),p.nk);h.g=g;h.role=hRole()}
+ p.hn=h;log(young?`A new kid, ${h.n}, moved to town.`:`A ${h.role}, ${h.n}, came to town.`);return h}
+const hKid=()=>{const h=hn();return h&&h.id!=null?npc(h.id):null};
+const hEnd=why=>{const p=st.p,h=hn();if(!h)return;const k=hKid();if(k&&!k.hally){k.far=1}p.hnPast=(p.hnPast||0)+1;log(why);p.hn=null};
+const hCap=()=>{const m=mg();if(m&&!spKnown()&&!hasGift()&&m.heat>60)m.heat=60};
+const hHeat=v=>{const h=hn();if(h&&v>0)v=Math.round(v*(h.t==='rook'?.6:h.t==='vet'?1.4:1));heat(v);hCap()};
+
+// the old "a hunter comes to town" scene is replaced by real hunters
+if(EVM.m_hunter)EVM.m_hunter.ok=()=>false;
+
+// each season: tells slip, perception may spot them, friends warn you
+const _bsHN=beginSeason;
+beginSeason=function(){_bsHN();const p=st.p,h=hn(),m=mg();if(!p||!h||!m||!st.sc||!st.sc.t||p.jailT>0)return;
+ const sp=hSp();let v=sp?(TELLH[sp]||1):1;if(!spKnown())v=Math.ceil(v/2);if(ageless()&&st.adult)v+=2;if(p.hdis===st.year)v=Math.floor(v*.4);v=Math.max(0,v-Math.floor(TL('magic')/35));if(v)hHeat(v);
+ if(!h.spot){if(pr(.08+TL('perc')/150+(m.world?.08:0))){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);const who=hKid()?hKid().first:`the ${h.role}`;st.sc.t.push(`You notice something. ${cap(who)} keeps staring at ${sp&&TELLSEE[sp]?TELLSEE[sp]:'you'}, and writes something down when ${hKid()?P(hKid()).s:'they'} think${hKid()&&P(hKid()).s!=='they'?'s':''} you are not looking. ${spKnown()||hasGift()?'A hunter. You are almost sure of it.':'Why would anyone do that?'}`)}
+  else{const f=known().find(n=>n.meter>=60&&!n.hf&&n.id!==h.id);if(f&&pr(.07)){h.spot=1;st.sc.t.push(`${f.first} pulls you aside. "${hKid()?`Your new friend ${hKid().first}`:`The ${h.role}`} asked me a lot of weird questions about you. About your family, and if you ever get sick. Is something going on?"`)}}}
+ if(m.heat<10){h.low=(h.low||0)+1;if(h.low>=(st.yearly?2:6)){st.sc.t.push(hKid()?`${hKid().first}'s family packs up and moves away as suddenly as they came.`:`The ${h.role} leaves town. Whatever they were looking for, they did not find it here.`);hEnd(`${h.n} the hunter gave up and left.`)}}else h.low=0};
+
+// a hunter arrives (adult, or a hunter-in-training your age)
+const HNEV=[
+{id:'h_arrive',get w(){const m=mg();return m&&m.heat>=30?6:1},ages:[10,1000],era:MAGIC_ERAS,ok:()=>!hn()&&hTarget()&&(spKnown()||hasGift())&&!st.gc&&!st.done['ha'+st.year],h:'A new face in town',
+ t:()=>{st.done['ha'+st.year]=1;const h=hNew(0);const T=[`A ${h.role}, ${h.n}, arrives in town. ${cap(h.g==='girl'?'she':'he')} is friendly and polite, and asks a lot of questions.${st.p.era==='c50'?' Mostly about "anything unusual" in the neighborhood, flying saucers, and whether anyone seems un-American.':st.p.era==='c19'?' Rumor says there is a secret society of monster hunters in the big cities.':''}`];if(TL('perc')>=25||mg().world){h.spot=1;T.push(mg().world&&pr(.5)?'That night, a message comes from the hidden world: "Be careful. A hunter has come to your town."':`Something about ${h.n} sets off alarm bells. The way ${h.g==='girl'?'she':'he'} looks at people a little too long...`)}return T},
+ c:()=>[['Keep your distance','Stay out of their way',()=>{heat(-2);return['You avoid the newcomer as much as you can.']}],['Be friendly','Nothing to hide here',()=>{if(pr(.4+TL('charm')/200+TL('lie')/250)){heat(-4);return['You are so normal and friendly that the newcomer barely seems to notice you.']}hHeat(4);return['You chat for a while. They seem very interested in you. A little too interested.']}]]},
+{id:'h_young',w:2,ages:[9,17],era:MAGIC_ERAS,ok:()=>!hn()&&hTarget()&&!st.done['hy'+Math.floor(st.year/3)],h:'A new kid',
+ t:()=>{st.done['hy'+Math.floor(st.year/3)]=1;const h=hNew(1),n=hKid();return[`A new family moves to town, and their kid, ${n.n}, picks you as a friend right away. ${cap(P(n).s)} is ${PERS[n.pers]}, invites you over, and asks you a hundred curious questions.`]},
+ c:()=>{const n=hKid();return[['Become friends','Why not?',()=>{fbump(n,6);return[`You and ${n.first} start hanging out. ${cap(P(n).s)} is fun, but always so curious about you.`]}],['Be careful','Something feels off',()=>{hn().spot=pr(.3+TL('perc')/150)?1:0;fbump(n,-3);return[hn().spot?`${n.first} seems nice, but you notice ${P(n).s} never talks about ${P(n).p||'their'} own family. Only yours.`:'You keep a little distance, just in case.']}]]}},
+// quiet tests
+{id:'h_test',w:6,ages:[9,1000],era:MAGIC_ERAS,ok:()=>hn()&&!st.done['ht'+st.year+'_'+st.season],h:()=>'Something strange',
+ ctx:()=>({k:R(['hand','light','water','family','mirror','food'])}),
+ t:c=>{st.done['ht'+st.year+'_'+st.season]=1;const h=hn(),k=hKid(),who=k?k.first:`The ${h.role}`,e=st.p.era;
+  return[{hand:`${who} shakes your hand and holds on a moment too long${e==='mod'?'':', an iron ring cold against your skin'}.`,light:`${who} suddenly shines a ${e==='mod'?'flashlight':'lantern'} right in your face. "Sorry! Was checking something."`,water:`${who} "accidentally" splashes a whole cup of water on you.`,family:`${who} asks about your family. "Where are your grandparents from? Anyone in your family a bit... unusual?"`,mirror:`${who} holds up a little mirror to show you something, and watches your face, not the mirror.`,food:`${who} offers you a snack with ${e==='mod'?'a strong herb sauce':'garlic and salt'}, and watches you closely as you eat.`}[c.k]]},
+ c:c=>{const o=[['Play it cool','Act completely normal',()=>{if(pr(.35+TL('stealth')/200+TL('lie')/250)){heat(-3);if(typeof tlUp==='function')tlUp('stealth',1);return['You do not even blink. Nothing to see here.']}hHeat(10);return['You flinch, just a little. They notice. You can tell.']}],
+  ['Make an excuse and leave','Get away',()=>{hHeat(4);return['You mumble something and leave quickly. Not suspicious at all. Probably.']}]];
+  if(spKnown()||hasGift())o.push(['Use magic to hide it','Risky but smooth',()=>{if(pr(.3+TL('magic')/150)){heat(-6);if(typeof tlUp==='function')tlUp('magic',1);return['A tiny bit of magic, and your tell vanishes for a moment. Perfect.']}hHeat(12);return['The magic flickers at the wrong moment. Their eyes go wide.']}]);
+  if(hn().spot)o.push(['Feed them a false clue','Send them the wrong way',()=>{if(pr(.3+TL('lie')/150+st.p.stats.smarts/300)){heat(-12);return['You "accidentally" let slip a story that points to someone in the next town over. They write it down eagerly.']}hHeat(8);return['They do not fall for it. Now they are even more interested.']}]);return o}},
+// you spot a fake friend: what to do
+{id:'h_ffknow',w:8,once:0,ages:[9,1000],era:MAGIC_ERAS,ok:()=>{const k=hKid();return k&&hn().spot&&!k.hcrush&&!k.ffd},h:'Your friend is a hunter',
+ t:()=>{const k=hKid();k.ffd=1;return[`You find ${k.first}'s hidden notebook. Inside are pages of notes about you: what you eat, when you go out, ${hSp()&&TELLSEE[hSp()]?TELLSEE[hSp()]:'every strange thing you do'}. ${cap(P(k).s)} was never really your friend. ${cap(P(k).s)} is a hunter-in-training.`]},
+ c:()=>{const k=hKid();return[['Confront them','Have it out',()=>{fbump(k,-20);if(pr(.4)){hEnd(`Confronted ${k.n}, a young hunter, who left town.`);return[`"I know what you are doing," you say. ${k.first} goes pale, and a week later ${P(k).p||'their'} family moves away.`]}hHeat(10);return[`${k.first} smirks. "So you DO have something to hide." That did not go well.`]}],
+  ['Feed them false clues','Play along',()=>{if(pr(.45+TL('lie')/150)){heat(-15);return[`You keep acting like a friend, but everything you "let slip" is fake. ${k.first}'s notes are full of nonsense now.`]}hHeat(8);return['You overdo it, and they get suspicious.']}],
+  ['Cut them off','Stop seeing them',()=>{fbump(k,-30);heat(-4);return[`You stop answering when ${k.first} calls for you. Without you around, there is nothing for ${P(k).o} to write down.`]}],
+  ['Try to win them over','Be a real friend',()=>{if(pr(.2+k.meter/200+(k.open||50)/300)){k.hally=1;k.kn=1;fbump(k,12);heat(-20);hEnd(`${k.n}, a young hunter, became a real friend.`);log(`${k.n} quit spying on you.`);return[`You tell ${k.first} you know, and that you still want to be friends. ${cap(P(k).s)} bursts into tears. "My family makes me do it. I do not even want to." From now on, ${P(k).s} is truly on your side.`]}hHeat(12);return[`${k.first} goes cold. "You are a monster. My family told me so." ${cap(P(k).s)} runs home.`]}]]}},
+// hunter-in-training with a crush on you: torn
+{id:'h_torn',w:8,once:0,ages:[12,25],era:MAGIC_ERAS,ok:()=>{const k=hKid();return k&&k.hcrush&&!k.torn&&k.meter>=45&&st.year-hn().y>=1},h:'Torn',
+ t:()=>{const k=hKid();k.torn=1;k.rom=Math.max(k.rom||0,50);return[`${k.first} has been quiet all day. Finally ${P(k).s} blurts it out. "My family hunts people like you. I was supposed to watch you and report back. But I... I really like you. I do not know what to do."`]},
+ c:()=>{const k=hKid();const pick=(bonus)=>{const r=Math.random()+bonus+k.meter/300;
+   if(r>=.9){k.hally=1;k.kn=1;k.hleft=1;fbump(k,15);heat(-25);st.p.hEnemy=surnameOf(k);hEnd(`${k.n} left hunting for you.`);log(`${k.n}'s hunter family turned against you.`);return[`${k.first} takes your hand. "I am done. I am not a hunter anymore." ${cap(P(k).s)} tells ${P(k).p||'their'} family. They do not take it well, and from now on, that family is your enemy. But ${k.first} is on your side, for good.`]}
+   if(r>=.45){k.hally=1;k.kn=1;fbump(k,10);heat(-20);hEnd(`${k.n} secretly protected you from a hunter family.`);return[`${k.first} promises to protect you. From now on, ${P(k).s} sends ${P(k).p||'their'} family fake reports: "Nothing strange about that one." It is your secret together.`]}
+   k.rom=0;fbump(k,-25);bump('happy',-10);hHeat(30);log(`${k.n} turned you in to a hunter family.`);return[`${k.first} cries, but in the end, ${P(k).s} tells ${P(k).p||'their'} family everything. It breaks your heart. The hunters know about you now.`]};
+  return[['Tell them you like them too','Hope they choose you',()=>{bump('happy',3);return pick(.2)}],['Tell them to choose for themselves','You will not beg',()=>pick(0)],['Walk away','Too dangerous',()=>{fbump(k,-10);heat(-3);return pick(-.25)}]]}},
+// when the hunter is sure
+{id:'h_climax',get w(){return 30},ages:[9,1000],era:MAGIC_ERAS,ok:()=>hn()&&(spKnown()||hasGift())&&mg().heat>=80&&!st.gc,h:'The hunter is sure',
+ t:()=>{const h=hn(),k=hKid(),who=k?`${k.first}'s parents`:h.n;h.done=1;
+  if(h.t==='kind')return[`${cap(who)} finds you alone. "I know what you are," ${k?'they say':`${h.g==='girl'?'she':'he'} says`} quietly. "I have hunted for years, and I am tired of it. You seem like a good person. Leave town, or lie very low. The next hunter will not be like me."`];
+  if(h.who==='gov')return[`${cap(who)} ${k?'are':'is'} not just a hunter. ${k?'They work':`${h.g==='girl'?'She works':'He works'}`} for ${hWhoN().gov}. Your file is complete now, and it goes straight to the people in charge.`];
+  if(h.who==='church'||h.who==='lord'||h.who==='elders')return[`${cap(who)} stand${k?'':'s'} up in front of the whole town and point${k?'':'s'} at you. "This one is not natural!" You are brought before ${hWhoN()[h.who]} for a trial.`];
+  return[`${cap(who)} ${k?'have':'has'} called in the rest of ${k?'their':'the'} hunter family. They are watching your home day and night, and want you gone.`]},
+ c:()=>{const h=hn(),m=mg(),o=[];const flee=(x)=>{const p=st.p;const nt=R(cty().t.filter(y=>y!==p.town))||p.town;p.town=nt;m.moved=1;m.heat=10;m.escapes++;for(const n of known())n.meter=cl(n.meter-12);hEnd(`Left ${x} behind and moved to ${nt}.`);bump('happy',-6);return[`You leave in the night and start over in ${nt}.`]};
+  if(h.t==='kind'){o.push(['Thank them and leave town','Take the warning',()=>flee('a kind hunter')]);o.push(['Thank them and lie very low','Stay, carefully',()=>{m.heat=35;hEnd('A kind hunter let you go.');return['The hunter nods and leaves town the next week. You will never forget that kindness.']}]);return o}
+  if(h.who==='gov'){o.push(['Face what comes','Brace yourself',()=>{m.heat=30;hEnd('A government hunter turned you in.');m.gov=Math.max(m.gov||0,70);evScene('g_knock',null);return null}]);o.push(['Run before they come','Leave everything',()=>{gov(25);return flee('a government hunter')}]);return o}
+  if(h.who==='church'||h.who==='lord'||h.who==='elders'){
+   o.push(['Defend yourself','Speak clearly and calmly',()=>{if(pr(.3+st.p.stats.smarts/300+TL('charm')/200+TL('lie')/300)){m.heat=25;hEnd('Won a trial against a hunter.');rbump('nice',2);return['You answer every question so calmly that the crowd starts to doubt the accuser. The case is dropped.']}gov(15);bump('happy',-10);return ['You lose. You are banished from town and told never to return.'].concat(flee('a trial'))}]);
+   const f=known().find(n=>n.meter>=60&&!n.hf);if(f)o.push([`Ask ${f.first} to speak for you`,'A loyal friend',()=>{fbump(f,5);m.heat=30;hEnd('A friend spoke up for you at a trial.');return[`${f.first} stands up in front of everyone and swears you are a good person who has never hurt anyone. Others join in. The case is thrown out.`]}]);
+   o.push(['Escape before the trial','Slip away at night',()=>{if(pr(.4+TL('stealth')/150)){gov(10);return flee('a trial')}bump('health',-5);gov(20);return ['They nearly catch you, and word spreads far.'].concat(flee('a trial'))}]);return o}
+  o.push(['Stand your ground','Hidden-world friends help',()=>{if(m.world&&pr(.6)){m.heat=25;hEnd('Hidden-world friends drove off a hunter family.');return['Your friends from the hidden world show up in the night. By morning the hunter family has packed up and gone.']}if(pr(.5)){gov(30);m.heat=40;hEnd('A hunter family sold a tip about you.');return['The family gives up and leaves, but they sell everything they know about you to the authorities first.']}return ['They make your life so hard that you have to leave.'].concat(flee('a hunter family'))}]);
+  o.push(['Leave town','Not worth the fight',()=>flee('a hunter family')]);return o}}
+];
+EV.push(...HNEV);for(const e of HNEV)EVM[e.id]=e;
+function surnameOf(n){const s=(n.n||'').split(' ');return s.length>1?s[s.length-1]:n.n}
+
+// forced climax when the hunter is sure
+const _nextHN=A.next;
+A.next=function(){const h=hn(),m=mg();if(h&&!h.done&&m&&(spKnown()||hasGift())&&m.heat>=80&&!st.gc&&!st.dead){evScene('h_climax',null);return}_nextHN()};
+
+// actions: disguise, deal with the hunter
+const DISG={anc:'Wear a hood and keep your head down',med:'Wear a wide hat or a veil',mod:'Wear tinted glasses or colored contacts',fut:'Use an eye filter and a face-blur scarf'};
+const _magicActsHN=magicActs;
+magicActs=function(){const o=_magicActsHN();const p=st.p;if((spKnown()||hasGift())&&(hn()||(mg().heat||0)>=20)&&p.hdis!==st.year){const fut=typeof isFut==='function'&&isFut();o.push({t:'Wear a disguise',s:`${DISG[fut?'fut':p.era]||DISG.mod}. 1 coin, lasts the year`,a:'hDis'})}
+ if(hn()&&hn().spot)o.push({t:'Deal with the hunter',s:hKid()?hKid().first:hn().n,a:'hDeal'});return o};
+Object.assign(A,{
+ hDis(){const p=st.p,fut=typeof isFut==='function'&&isFut();st.energy--;if(p.coins>=1)bump('coins',-1);p.hdis=st.year;heat(-3);afterAct('A disguise',[{anc:'You pull a hood low and keep to the shadows.',med:'You wear a wide-brimmed hat and keep your eyes down.',mod:'You get tinted glasses and colored contacts. Your tell is much harder to see now.',fut:'You switch on an eye filter that makes your eyes look perfectly ordinary on every camera.'}[fut?'fut':p.era]||'You hide your tell as best you can.','For the rest of the year, your tell is much harder to notice.'])},
+ hDeal(){if(!hn()){afterAct('The hunter',['The hunter is already gone.']);return}const h=hn(),k=hKid(),who=k?k.first:`the ${h.role}`;scene('The hunter',[`${cap(who)} is a hunter. You are sure of it now. What will you do?`],[{t:'Avoid them completely',s:'Out of sight, out of mind',a:'hDo',d:'avoid'},{t:'Feed them false clues',s:'Lying helps',a:'hDo',d:'false'},{t:'Confront them',s:'Risky',a:'hDo',d:'conf'},...(mg().world?[{t:'Ask the hidden world for help',s:'They know how to handle hunters',a:'hDo',d:'world'}]:[]),{t:'Back',s:'Pick something else',a:'menu'}])},
+ hDo(k){if(!hn()){afterAct('The hunter',['The hunter is already gone.']);return}const h=hn(),m=mg(),t=[];st.energy--;
+  if(k==='avoid'){heat(-6);bump('happy',-2);t.push('You change your routes and skip places they go. It is tiring, but it helps.')}
+  if(k==='false'){if(pr(.35+TL('lie')/150)){heat(-14);t.push('You set up a convincing trail of false clues. The hunter spends weeks chasing nothing.')}else{hHeat(8);t.push('The hunter sees right through your trick.')}}
+  if(k==='conf'){if(h.t==='kind'||pr(.15+TL('charm')/250)){heat(-20);hEnd(`Talked a hunter into leaving.`);t.push('You talk, really talk. In the end, the hunter sighs. "Maybe I have been wrong about your kind." They leave town soon after.')}else{hHeat(15);t.push('"So you admit it," the hunter says with a cold smile. That made things worse.')}}
+  if(k==='world'){heat(-18);if(pr(.4)){hEnd('Hidden-world friends sent a hunter away.');t.push('Your friends from the hidden world lead the hunter on a wild chase across the country. They never come back.')}else t.push('Your hidden-world friends keep watch and help you stay out of sight.')}
+  afterAct('The hunter',t)}
+});
+
+// panel: government bar named by era + hunter you know about
+const _magicPanelHN=magicPanel;
+magicPanel=function(){let h=_magicPanelHN();const m=mg();if(!h||!m)return h;h=h.replace(/<li><span class="n">Government attention<\/span>.*?<\/li>/,'');
+ const hh=hn();if(hh&&hh.spot){const k=hKid();h=h.replace('</ul>',()=>`<li><span class="n">Hunter</span><div class="s">${esc(k?`${k.n}, a hunter-in-training`:`${hh.n}, the ${hh.role}`)}</div></li></ul>`)}
+ if(spKnown()||hasGift()){const g=m.gov||0;h=h.replace('</section>',()=>`<div class="fm" style="margin-top:8px">${esc(govBarN())}: ${esc(govStage(g))}<div class="bar"><i style="width:${g}%;background:var(--bad)"></i></div>${g}</div></section>`)}return h};
 // ===== THE FUTURE ERA (around 2150): Bright or Dark (or Random, found out while growing up)
 // A future life is stored as era 'mod' with p.fut='b'|'d', so every modern system works. Era tables return
 // future versions through getters only for future lives. Older saves (no p.fut) are never touched.
@@ -4682,6 +4918,208 @@ if(EVM.m_caught){const e=EVM.m_caught,ok=e.ok;e.ok=()=>!isFut()&&ok()}
 if(EVM.m_hunter){const e=EVM.m_hunter,t=e.t;e.t=c=>{if(!isFut())return t(c);return[FB()?'Two scientists from a secret lab arrive in town. They are polite, but they are asking questions about strange things people have seen, and they really want to "study" someone.':'Government hunters in black armor arrive with sniffer drones. They are searching for magic, and anyone who helps them gets huge score points.']}}
 // the hidden world in the future
 if(typeof MAGIC_ERAS!=='undefined'&&EVM.m_photo){const e=EVM.m_photo,ok=e.ok;e.ok=()=>(!isFut()||FB())&&(!ok||ok())}
+// ===== STARBORN (Petra approved 2026-12-12). Loads after hunters.js. The only species that can also appear in the 1800s and 1950s.
+SP.starborn={n:'Starborn',a:'a',lv:[84,96],sty:['striking'],life:400,ageless:1,
+ birth:'The midwife says a star fell across the sky the night you were born, so bright it lit up the whole room. Your eyes are an unusual blue, and there is a streak of white in your black baby hair.',
+ kid:['You could stare at the night sky for hours. You know every star by heart before you can read.','Some nights you wake up standing at the window, looking up, with no idea how you got there.','You make lucky guesses all the time. You knew it would rain, and you knew who was at the door before they knocked.','Animals go very still and quiet around you, like they are listening for something.'],
+ late:'Your eyes have turned a striking blue, and white streaks shine through your black hair. One night when you are upset, your skin gives off the faintest silver glow, just for a second.',
+ tell:'striking light blue or very dark blue eyes, and black hair with white undertones',tshort:'blue eyes and white-streaked hair',
+ weak:'Cloudy nights and the new moon leave you weak and sad, and your glow can slip out when your feelings run high.',
+ reveal:'On the night of a great meteor shower, you climb onto the roof to watch. As the stars streak across the sky, you start to rise. Your feet leave the roof. Your skin turns midnight blue and fills with tiny stars, your hair turns midnight blue with purple undertones, and a halo of stardust circles your head. You float, glowing, high above the sleeping town. A soft voice like wind chimes speaks in your mind: "Welcome home, little star. You are Starborn."',
+ glimpse:'your midnight-blue skin full of stars, a halo of stardust, and your feet floating above the ground',
+ boost:p=>{p.stats.smarts=cl(p.stats.smarts+10);p.tal.words=cl(p.tal.words+10,1,99)},
+ pw:[['Fly under the stars','Night flight',()=>{bump('happy',8);return[R(['You rise into the night sky and fly until the town is just a scatter of tiny lights below you.','You fly so high the air turns cold and the stars feel close enough to touch.'])]},.1],
+  ['Dream the future','Glimpses in your sleep',()=>{bump('smarts',2);if(typeof tlUp==='function')tlUp('perc',2);return['You fall asleep under the open sky and dream. '+R(['You see a friend about to make a big mistake, and you warn them just in time.','You dream of a storm three days before it comes, and help your family get ready.','You dream of a stranger with a kind face. A week later, you meet them.'])]},.01],
+  ['Turn insubstantial','Slip through walls for a while',()=>{heat(-3);if(typeof tlUp==='function')tlUp('stealth',2);return['You let yourself go thin as starlight. For a few minutes you walk straight through walls and doors, unseen and untouchable.']},.03],
+  ['Glow softly','Light up the dark',()=>{bump('happy',4);return['You let your soft silver glow fill a dark room. It is calm and beautiful, like moonlight.']},.06],
+  ['Make stardust','Tiring. Once a season',()=>{const m=st.p.mg,k='sd'+st.year+'_'+st.season;if(st.done[k])return['You try, but only a few sparkles come out. You need to rest before you can make more.'];st.done[k]=1;m.dust=(m.dust||0)+1;bump('health',-2);return[`You cup your hands and glittering stardust pours out between your fingers. It leaves you tired and a little dizzy. You save it in a little jar. You have ${m.dust} jar${m.dust>1?'s':''} now.`]},.02]],
+ end:'At the very end of your long, long life, you float up into the night sky one last time and become a point of light. On clear nights, people say there is one star that seems to shine just a little brighter.'};
+SPK.push('starborn');
+REVAGE.starborn=[12,14];
+SUBTLE.starborn=['You stay up way too late staring at the stars again.','You wake up standing at the window, with no idea how you got there.','You guess the answer before anyone says it. Again.','The dog goes quiet and still whenever you walk in.'];
+SPHOB.starborn=['outdoor','words','sci'];
+SPTL.starborn=['stealth','perc','smart'];
+TELLH.starborn=3;TELLSEE.starborn='your striking blue eyes and the white streaks in your black hair';
+const sbE=()=>!!(mg()&&mg().sp==='starborn'&&mg().known);
+const SBERAS=[...MAGIC_ERAS,'c19','c50'];
+const SB19=()=>st.p&&(st.p.era==='c19'||st.p.era==='c50');
+
+// 1800s and 1950s now have all species and the hidden world too (Petra 2026-12-12)
+if(!MAGIC_ERAS.includes('c19'))MAGIC_ERAS.push('c19','c50');
+for(const id of ['m_kidclue','m_lateclue','m_reveal','m_notice','m_caught','m_noage','m_tellpartner','g_rumor','g_watch','g_knock','h_arrive','h_young','h_test','h_ffknow','h_torn','h_climax','ll_stare','ll_letgo','ll_pdies','ll_grave','ll_whisper','ll_recog','ll_kin'])if(EVM[id])EVM[id].era=SBERAS;
+// hunters + fake deaths for the 1800s and 1950s
+const _hWhoSB=hWho;hWho=function(){const e=st.p.era;if(e==='c19')return R(['gov','church','family']);if(e==='c50')return R(['gov','gov','family']);return _hWhoSB()};
+DISG.c19='Wear a wide hat and tinted spectacles';DISG.c50='Wear sunglasses and a hat pulled low';
+LLMETH.c19=[['sea','Lost at sea','A steamship that never arrives',.12],['fire','A fire in the night','Your house burns down',.02],['fever','A sudden fever','Easy to believe in these times',.06]];
+LLMETH.c50=[['car','A car accident','A crash on a lonely road',.02],['plane','A small plane crash','Over the ocean, nothing found',.06],['sea','Lost at sea','A boating trip gone wrong',.1]];
+
+// how each era reacts when people find out
+function sbReact(){const p=st.p,e=p.era,fut=typeof isFut==='function'&&isFut();
+ if(fut){if(typeof FB==='function'&&FB()){bump('happy',4);if(typeof p.fame==='number')p.fame+=5;return 'People are fascinated, and space colonies call Starborn lucky. A ship captain asks if you would like to train as a navigator.'}gov(10);return 'The Agency wants to control you, or use you as a symbol. But in the lower streets, rebels whisper that a Starborn is a sign of hope.'}
+ if(e==='anc'){rbump('pop',3);gov(5);return 'Word spreads that a child of the sky gods lives among you. People leave little gifts at your door, the temple priests want you for the temple, and a rival tribe might want to steal you away.'}
+ if(e==='med'){if(pr(.5)){rbump('nice',2);gov(4);return 'Some whisper that you are an angel, or a saint. The nobles start inviting you to court as a lucky charm.'}heat(8);gov(8);return 'Some call you an angel, but others whisper "witch" and "demon\'s trick." The church wants to judge you.'}
+ if(e==='c19'){heat(4);gov(5);return 'Astronomers write letters asking to study you, a traveling show offers good money to put you on display, and revival preachers argue about you from their pulpits.'}
+ if(e==='c50'){gov(12);return 'People are sure you came from another planet. Newspapers print "STAR '+(p.g==='girl'?'GIRL':'BOY')+'" headlines, and men in dark suits start parking across the street.'}
+ gov(6);if(typeof p.fame==='number')p.fame+=3;return 'Within hours, it is all over the internet. Some say you are an alien, some say it is a hoax, and space agencies want to study you.'}
+for(const id of ['m_caught','fu_mgseen']){const e=EVM[id];if(!e)continue;const _c=e.c;e.c=function(c){return _c(c).map(o=>[o[0],o[1],function(){const r=o[2].apply(this,arguments);if(Array.isArray(r)&&sbE()&&/truth/i.test(o[0]))r.push(sbReact());return r}])}}
+
+// weaknesses: cloudy nights and the new moon; glow slips
+const _newYearSB=newYear;
+newYear=function(){_newYearSB();try{if(sbE()&&st.age>=12){bump('happy',-3);bump('health',-1)}}catch(e){console.error(e)}};
+const SBEV=[{id:'m_glow',w:3,ages:[10,1000],era:SBERAS,ok:()=>mg()&&mg().sp==='starborn'&&!st.done['mgl'+st.year],h:'Glowing',
+ t:()=>{st.done['mgl'+st.year]=1;const k=mg().known;return[R(['Something wonderful happens, and you laugh so hard that','You get so upset in an argument that','At a sad goodbye, your feelings rise up so fast that'])+' your skin starts to glow softly silver.',k?'You need to hide it, fast.':'What is happening to you?']},
+ c:()=>[['Hide it','Cover your arms and look away',()=>{if(pr(.4+TL('stealth')/200)){return['You pull your sleeves down and take slow breaths until the glow fades. Nobody noticed.']}heat(5);return['You try to hide it, but someone saw a strange shimmer. They give you an odd look.']}],
+  ['Blame the light','"It is just the sunset"',()=>{if(pr(.35+TL('lie')/150))return['"Must be the light," you laugh. They shrug. Close one.'];heat(6);return['Nobody quite believes you.']}],
+  ['Calm down slowly','Breathe',()=>{if(typeof tlUp==='function')tlUp('magic',1);return['You close your eyes and breathe until the glow sinks back inside you.']}]]},
+{id:'m_cloud',w:2,ages:[12,1000],era:SBERAS,ok:()=>sbE()&&!st.done['mcl'+st.year],h:'A starless night',
+ t:()=>{st.done['mcl'+st.year]=1;return['A whole week of thick clouds and a new moon. Without the stars, you feel weak, tired and sad, like a candle running low.']},
+ c:()=>[['Rest and wait it out','Be gentle with yourself',()=>{bump('health',2);bump('happy',-2);return['You rest. When the clouds finally break, you feel the starlight fill you back up.']}],
+  ['Push through it','Keep going',()=>{bump('health',-3);return['You keep going, but you are exhausted by the end of the week.']}],
+  ['Fly above the clouds','Find the stars',()=>{if(!sbE())return[];heat(4);bump('happy',6);return['You fly up through the clouds into the clear night above. The stars are waiting for you. Someone below may have seen a light rise into the sky.']}]]}];
+EV.push(...SBEV);for(const e of SBEV)EVM[e.id]=e;
+
+// kids: only rarely passed down
+const _newKidSB=A.newKid;
+A.newKid=function(adopt){const r=_newKidSB(adopt);const k=(st.p.kids||[])[st.p.kids.length-1];if(k&&k.sp==='starborn'&&!adopt&&pr(.85))delete k.sp;return r};
+
+// magic school: the stargazer
+TEACH.push({k:'stars',n:'Ilsa Morrow',sp:'starborn',pers:'calm',c:'Reading the stars',d:'A quiet stargazer who teaches from a rooftop observatory, and only speaks when it matters.'});
+let sbPre=null;
+const _msClassSB=A.msClass;
+if(_msClassSB)A.msClass=function(k){if(k==='stars'){const s=st.p.ms,mb=s.mentor===k?2:0;msGr(2+mb);bump('smarts',2);if(typeof tlUp==='function'){tlUp('perc',1);tlUp('smart',1)}
+  sbPre=sbE()?[R(['On the rooftop, Ilsa teaches you to read the future in the stars, but only small, gentle glimpses.','Ilsa shows you how to float just high enough to see over the town, then come down so softly nobody notices.'])]:[R(['Ilsa points her telescope at a far-off star. "Every one of them has a story," she says quietly. "Learn to listen."','You learn to find your way anywhere by the stars. You will never be lost again.'])]}
+ _msClassSB(k)};
+const _afterActSB=afterAct;
+afterAct=function(h,t){if(sbPre){const x=sbPre;sbPre=null;t=x.concat(t||[])}return _afterActSB(h,t)};
+
+// ===== STARDUST uses (Petra 2026-12-12): sell, heal, gift, hidden-world trade. Not wishes or crafting.
+const _magicActsSD=magicActs;
+magicActs=function(){const o=_magicActsSD();const m=mg();if(sbE()&&(m.dust||0)>0)o.push({t:'Use your stardust',s:`${m.dust} jar${m.dust>1?'s':''}`,a:'sdMenu'});return o};
+const sdTake=()=>{const m=mg();m.dust=Math.max(0,(m.dust||0)-1)};
+Object.assign(A,{
+ sdMenu(){const m=mg(),p=st.p,c=[{t:'Sell a jar',s:'Secret money. Selling a lot gets noticed',a:'sdDo',d:'sell'},{t:'Heal yourself',s:'A pinch on a wound',a:'sdDo',d:'healme'}];
+  const f=known().filter(n=>n.meter>=40).slice(0,3);for(const n of f)c.push({t:`Heal ${n.first}`,s:'When they are sick or hurt',a:'sdDo',d:'heal:'+n.id});
+  if(p.pet&&!p.pet.dead)c.push({t:`Heal ${p.pet.n}`,s:`Your ${p.pet.k}`,a:'sdDo',d:'pet'});
+  const g=[];const pt=partner&&partner();if(pt)g.push(pt);for(const n of known().filter(n=>n.meter>=30))if(!g.includes(n)&&g.length<4)g.push(n);for(const n of g)c.push({t:`Give ${n.first} a vial`,s:'A gift they will never forget',a:'sdDo',d:'gift:'+n.id});
+  if(m.world){c.push({t:'Trade it in the hidden world',s:'Magical folk pay well',a:'sdDo',d:'trade'});if(m.favor===1&&m.dust>=2)c.push({t:'Pay off your fae favor',s:'2 jars. The fae love stardust',a:'sdDo',d:'favor'})}
+  c.push({t:'Back',s:'Pick something else',a:'menu'});scene('Your stardust',[`You have ${m.dust} jar${m.dust>1?'s':''} of glittering stardust. It is rare, beautiful, and a little bit magic.`],c)},
+ sdDo(d){const m=mg(),p=st.p,t=[];st.energy--;
+  if(d==='sell'){sdTake();const pay={anc:3,med:3,c19:4,c50:4,mod:5}[p.era]||4;bump('coins',pay);m.dustSold=(m.dustSold||0)+1;if(m.dustY!==st.year){m.dustY=st.year;m.dustN=0}m.dustN++;
+   t.push(`You sell a jar to a ${p.era==='mod'?'very quiet online buyer':p.era==='c50'?'jeweler who asks no questions':'collector of rare things'} for ${pay} coins.`);if(m.dustN>=2){gov(8);heat(4);t.push('That is a lot of strange glittering dust turning up. People are starting to ask where it comes from.')}else gov(2)}
+  else if(d==='healme'){sdTake();bump('health',8);t.push('You rub a pinch of stardust on a cut and an aching bruise. By morning, both are gone.')}
+  else if(d==='pet'){sdTake();p.pet.bond=cl((p.pet.bond||50)+6);bump('happy',3);t.push(`${p.pet.n} has been poorly. You sprinkle a little stardust in ${p.pet.n}'s water, and the next day your ${p.pet.k} is bouncing around like new.`)}
+  else if(d.startsWith('heal:')){const n=npc(d.slice(5));sdTake();fbump(n,6);t.push(`${n.first} has been sick for days. You slip a pinch of stardust into ${P(n).p} tea. By morning ${P(n).s} feels wonderful. "I do not know what happened, but I feel amazing!"`);if(!n.kn&&!n.sp&&pr(.25)){heat(3);t.push(`${n.first} gives you a curious look. "Did you put something in my tea?"`)}}
+  else if(d.startsWith('gift:')){const n=npc(d.slice(5));sdTake();fbump(n,12);if(partner&&partner()===n)n.rom=cl((n.rom||50)+10);bump('happy',3);t.push(`You give ${n.first} a tiny glass vial of glittering stardust. ${cap(P(n).s)} holds it up to the light, amazed. "It is the most beautiful thing anyone has ever given me."`);
+   if(!n.kn&&!n.sp&&pr(.35)){if((n.open||50)>=65&&n.meter>=60){n.kn=1;t.push(`Later, ${n.first} asks quietly, "This is not from any shop, is it? It is from you." You nod. ${cap(P(n).s)} smiles. "Your secret is safe."`)}else{heat(4);t.push(`But ${n.first} keeps asking where you got it. You have to change the subject twice.`)}}}
+  else if(d==='trade'){sdTake();bump('coins',6);t.push(R(['A fae merchant at the night market pays you twice what any human would.','A dwarf trades you a fine little gemstone for a jar, then sells the gem back for coins. Everyone wins.']))}
+  else if(d==='favor'){sdTake();sdTake();m.favor=2;m.favorZ=null;log('Paid off a fae favor with stardust.');bump('happy',5);t.push('You hold out two jars of stardust. The fae\'s eyes go wide and greedy. "Stardust! Well. I suppose we are even." Your debt is paid.')}
+  afterAct('Your stardust',t)}
+});
+// the government wants the stardust
+const _govTestSB=govTest;
+govTest=function(){return mg()&&mg().sp==='starborn'?'They make you produce stardust again and again, weighing every speck, and ask how much more you can make. Then they test how long you can stay insubstantial, with the lights turned off to see you glow':_govTestSB()};
+// ===== FAE FAVORS get called in (Petra 2026-12-12). m.favor 1 = owed, 2 = done. m.favorY = year it comes due, m.favorZ = 'small'|'medium'|'big'. m.fcurse = curse until you make it right.
+if(EVM.m_favor)EVM.m_favor.ok=()=>false;
+const _fdPriceFF=A.fdPrice;
+A.fdPrice=function(k){const fd=st.fd?{...st.fd}:{};const m=mg();const n=m?m.deals.length+1+(fd.big||0):1;const r=_fdPriceFF.apply(this,arguments);
+ if(k==='favor'&&m){m.favorY=st.year+ri(1,5);m.favorZ=(SP[fd.g]||fd.g==='human')?'big':(n>=3||(m.gifts&&m.gifts[fd.g]>=2))?'medium':'small'}return r};
+const FAVZ={small:['letter','seed','sing','memory'],medium:['child','steal','lie'],big:['name','court','betray']};
+const FAVT={letter:'"Carry this sealed letter to the old well at the crossroads. Do not open it. Do not read it. Do not let it get wet."',
+ seed:'"Plant this seed under your window on the night of the full moon, and water it with a single tear."',
+ sing:'"There is a party in the glade tonight. You will sing for us until the moon goes down."',
+ memory:'"One happy memory. Just one. I get to choose which."',
+ child:'"A little fae needs a safe place to hide for a whole season. Keep it in your home and tell no one."',
+ steal:'"A human stole a silver comb from our queen. It sits on a shelf in the big house on the hill. Bring it back."',
+ lie:'"An elf will ask you whether you saw me at the river last week. You will say no."',
+ name:'"When you have your first child, I will give them their true name. Not you. Me."',
+ court:'"You will serve at the fae court for one year. Pouring wine, carrying trains, bowing very low."',
+ betray:`"Tell me a secret that a friend trusted you with. A real one."`};
+const favDue=()=>{const m=mg();if(!m||m.favor!==1)return false;if(m.favorY==null){m.favorY=st.year+ri(0,2);m.favorZ=m.favorZ||'small'}return st.year>=m.favorY};
+const smaller=z=>z==='big'?'medium':z==='medium'?'small':null;
+const FFEV=[{id:'m_favor2',w:0,ages:[5,1000],h:'The fae wants its favor',
+ ctx:()=>{const m=mg(),z=m.favorZ||'small';let v=R(FAVZ[z]);if(v==='betray'&&!known().some(n=>n.meter>=40))v='court';if(v==='lie'&&(m.nolie===1||(spec()&&spec().nolie&&m.known)))v='steal';return{z,v}},
+ t:c=>{const m=mg();m.favorY=st.year+1;return[`One night, a cold breeze blows out every candle, and the fae you made a deal with is sitting at the foot of your bed. "Time for my favor," it says.`,FAVT[c.v]]},
+ c:c=>{const m=mg();const o=[['Do the favor','A deal is a deal',()=>favDo(c)]];
+  if(!c.barg)o.push(['Bargain for something smaller','Charm and Smarts help',()=>{c.barg=1;if(pr(.25+TL('charm')/200+st.p.stats.smarts/300)){const z=smaller(c.z);if(!z){m.favor=2;log('Talked the fae out of a favor.');return['You talk and talk. The fae laughs and laughs. "Oh, you are fun. Fine. Sing me one song, right now, and we are even." You do. The debt is paid.']}c.z=z;c.v=R(FAVZ[z]);if(c.v==='betray')c.v='court';if(c.v==='lie'&&m.nolie===1)c.v='steal';evScene('m_favor2',c);if(st.sc)st.sc.t=['The fae taps its chin. "Hmm. Fine. Something smaller, then."',FAVT[c.v]];return null}
+   evScene('m_favor2',c);if(st.sc)st.sc.t=['The fae\'s smile goes thin. "No haggling. A deal is a deal."',FAVT[c.v]];return null}]);
+  if(!c.loop)o.push(['Find a loophole','Smarts helps',()=>{c.loop=1;const w=st.p.ms&&st.p.ms.faeWise?.15:0;if(pr(.15+st.p.stats.smarts/250+w)){m.favor=2;log('Found a loophole in a fae deal.');bump('happy',5);return['"You said I would say yes when you asked," you point out. "Yes. There. I said it. You never said I had to DO it." The fae stares, then laughs until it cries. "Clever thing! Very well. We are even."']}evScene('m_favor2',c);if(st.sc)st.sc.t=['You try to find a loophole in the wording, but the fae is ahead of you. "Nice try," it purrs.',FAVT[c.v]];return null}]);
+  o.push(['Refuse','Break the deal',()=>{m.favor=2;const k=R(['luck','looks','dreams']);m.fcurse={k};log('Refused a fae favor and was cursed.');D.push(['Fae curse!',false]);
+   if(k==='looks'){m.fcurse.lk=Math.min(10,st.p.stats.looks-5);bump('looks',-m.fcurse.lk)}
+   return[`The air turns cold. "Then you will have ${{luck:'bad luck',looks:'a plainer face',dreams:'nightmares'}[k]}," the fae hisses, "until you make it right." ${{luck:'Coins slip through your fingers, and everything goes a little bit wrong.',looks:'When you look in the mirror, your face seems duller, somehow.',dreams:'That night, the nightmares begin.'}[k]}`]}]);return o}}];
+EV.push(...FFEV);for(const e of FFEV)EVM[e.id]=e;
+function favDo(c){const m=mg(),p=st.p,t=[];m.favor=2;m.faeResp=(m.faeResp||0)+1;log(`Paid a fae favor (${c.v}).`);
+ if(c.v==='letter'){bump('health',-1);t.push('You carry the letter through the dark. At the well, a pale hand reaches up out of the water and takes it. You do not look back.')}
+ if(c.v==='seed'){bump('happy',2);t.push('By morning, a silver flower has grown under your window. It hums softly at night.')}
+ if(c.v==='sing'){bump('health',-2);bump('happy',4);t.push('You sing all night in a glade full of dancing fae. Your voice is hoarse for a week, but it was strangely wonderful.')}
+ if(c.v==='memory'){bump('happy',-3);t.push(`The fae plucks out a memory: ${R(['your first snowfall','a summer picnic with your family','the first time you laughed with your best friend'])}. You know it was happy, but you can not remember it at all.`)}
+ if(c.v==='child'){bump('happy',3);bump('fam',-2);t.push('A tiny fae with dragonfly wings lives under your bed for a season, stealing sugar and singing at night. You grow very fond of it.')}
+ if(c.v==='steal'){if(pr(.4+TL('stealth')/150)){if(typeof tlUp==='function')tlUp('stealth',2);t.push('You slip into the big house at night and slip out again with the silver comb. Nobody ever knows.')}else{heat(8);t.push('You get the comb, but a servant sees someone running from the house. There is talk in town.')}}
+ if(c.v==='lie'){t.push('The elf asks. You say no. The elf looks at you for a long moment, then nods and leaves. You feel strange about it for days.');if(m.nolie===1)t.push(curse('lying'))}
+ if(c.v==='name'){m.fbName=1;t.push('You agree. Someday, a fae will whisper a true name to your firstborn. You hope it is a kind one.')}
+ if(c.v==='court'){bump('fam',-5);for(const n of known())n.meter=cl(n.meter-4);bump('smarts',3);t.push('You serve a whole year at the glittering fae court. When you come home, only one night has passed, but you feel a year older inside, and you know things nobody else does.')}
+ if(c.v==='betray'){const f=R(known().filter(n=>n.meter>=40));if(f){fbump(f,-20);f.betrayed=1;t.push(`You tell the fae a secret ${f.first} trusted you with. Somehow, ${f.first} finds out. Things are never quite the same between you.`)}}
+ t.push('"Good," says the fae. "We are even." The fae folk will speak of you with a little more respect now.');return t}
+// forced when due
+const _nextFF=A.next;
+A.next=function(){if(!st.dead&&!st.gc&&favDue()&&!st.done['ff'+st.year]){st.done['ff'+st.year]=1;evScene('m_favor2',EVM.m_favor2.ctx());return}_nextFF()};
+// curse effects + making it right
+const _newYearFF=newYear;
+newYear=function(){_newYearFF();try{const m=mg();if(m&&m.fcurse){if(m.fcurse.k==='luck'&&st.p.coins>0)st.p.coins--;if(m.fcurse.k==='dreams'){bump('happy',-4);bump('health',-1)}}}catch(e){console.error(e)}};
+const _magicActsFF=magicActs;
+magicActs=function(){const o=_magicActsFF();const m=mg();if(m&&m.fcurse)o.push({t:'Make it right with the fae',s:'End the curse',a:'ffRight'});return o};
+A.ffRight=function(){const m=mg(),t=[];st.energy--;if(!m.fcurse){afterAct('The fae',['There is nothing to make right.']);return}
+ if(sbE&&sbE()&&(m.dust||0)>=1){m.dust--;t.push('You leave a jar of stardust at the edge of the glade. The fae accepts it greedily.')}else{bump('health',-2);t.push('You go to the glade at midnight and do the favor you refused, plus a little extra, just to be safe.')}
+ if(m.fcurse.k==='looks'&&m.fcurse.lk)bump('looks',m.fcurse.lk);m.fcurse=null;log('Made it right with the fae.');t.push('"Fine," sighs the fae. "The curse is lifted." You feel it melt away like frost in the sun.');afterAct('The fae',t)};
+// panel
+const _magicPanelFF=magicPanel;
+magicPanel=function(){let h=_magicPanelFF();const m=mg();if(!h||!m||!m.fcurse)return h;return h.replace('</ul>',()=>`<li><span class="n">Fae curse</span><div class="s">${esc({luck:'Bad luck',looks:'A plainer face',dreams:'Nightmares'}[m.fcurse.k])}, until you make it right</div></li></ul>`)};
+// ===== HARVESTING stardust (Starborn) and silk (Aracinia), non-gory (Petra 2026-12-12). Loads after faefavor.js.
+const hvSp=()=>{const m=mg();return m&&m.known&&['starborn','aracinia'].includes(m.sp)?m.sp:null};
+const hvW=()=>hvSp()==='starborn'?'stardust':'silk';
+const hvWho=()=>{const p=st.p,fut=typeof isFut==='function'&&isFut();if(fut)return 'a space corporation';return{anc:'the king, who wants it for blessings and treasure',med:p.cls==='rich'?'the lord\'s treasurer':'the bishop, who wants it for holy relics',c19:'a scientist from the Royal Society',c50:'a government laboratory',mod:'a space agency contractor'}[p.era]||'a rich collector'};
+const hvUse=()=>{const fut=typeof isFut==='function'&&isFut(),e=st.p.era;if(hvSp()==='aracinia')return fut||e==='mod'?'to make armor and cables stronger than steel':e==='c19'||e==='c50'?'to study what makes it so strong':'to weave royal cloaks that never tear';return fut||e==='mod'?'as starship fuel and for research':e==='c19'||e==='c50'?'to study under their microscopes':'for blessings, cures and treasure'};
+
+// when you are caught: a harvest step after the tests
+const _gcHV=A.gc;
+A.gc=function(k){const g=st.gc,sp=hvSp();
+ if(g&&sp&&(k==='t1'||k==='t2')&&!g.hv){g.hv=1;g.tk=k;const w=hvW();
+  scene('They want your '+w,[`Then they bring a ${w==='stardust'?'glass jar':'wooden spool'} and set it on the table. "We know you can make ${w}," they say. "We want it ${hvUse()}. Make some. Every season."`],[
+   {t:`Make it`,s:'Better treatment, but they will want to keep you',a:'hvC',d:'make'},
+   {t:'Make a little and pretend you are weak',s:'Lying helps',a:'hvC',d:'weak'},
+   {t:`Secretly make ${w==='stardust'?'fake, dull dust':'thin, useless silk'}`,s:'Risky',a:'hvC',d:'fake'},
+   {t:'Refuse',s:'They will not like it',a:'hvC',d:'ref'}]);return}
+ const r=_gcHV.apply(this,arguments);
+ if(k==='rel'&&sp&&st.sc&&st.sc.t&&g&&g.hv)st.sc.t.splice(st.sc.t.length-1,0,`Every season while you were held, they came for more ${hvW()}. It left you tired all the time.`);
+ return r};
+A.hvC=function(d){const g=st.gc,w=hvW(),t=[];if(!g){afterAct('Free',['You are free now.']);return}
+ if(d==='make'){g.strong=1;g.lots=1;bump('health',-4);bump('happy',3);t.push(`You make ${w} until your hands shake. They are delighted. Suddenly you get letters from home, an hour of sunlight each day, and even a visit. But you hear them talking: "We should keep this one as long as we can."`)}
+ if(d==='weak'){bump('health',-2);if(pr(.35+TL('lie')/150+(st.p.stats.smarts/400))){g.hb=1;t.push(`You make only a tiny bit and act exhausted. "That is all I have," you gasp. They frown and write "weak producer" in their notes.`)}else{g.strong=1;t.push('They do not believe you. "Again," they say. "Harder."')}}
+ if(d==='fake'){if(pr(.4+TL('lie')/200+TL('magic')/250)){g.hb=1;t.push(`You make ${w==='stardust'?'dust that looks right but has no magic in it at all':'silk that looks fine but snaps like thread'}. Their tests come back useless. "Maybe this one is running dry," someone mutters.`)}else{g.strong=1;bump('health',-3);bump('happy',-4);t.push('They test it right away and catch the trick. After that, they watch you every single minute.')}}
+ if(d==='ref'){bump('happy',2);bump('health',-1);t.push(`You fold your arms and refuse. They take away your blanket and your window. Then they start on the threats.`)}
+ _gcHV(g.tk);if(st.sc&&st.sc.t)st.sc.t.unshift(...t)};
+
+// working for the government after a deal: they want a share every year
+const _magicYearHV=magicYear;
+magicYear=function(){_magicYearHV();const m=mg();if(m&&m.govJob&&hvSp()&&st.age>=13){if(hvSp()==='starborn'&&(m.dust||0)>0){m.dust--;st.msg=(st.msg||[]).concat(['The government collected a jar of your stardust again this year.'])}else{bump('health',-2);bump('happy',-2);st.msg=(st.msg||[]).concat([`The government made you hand over ${hvW()} again this year. It wore you out.`])}}};
+
+// outside capture: buyers, collectors, hunter families, fake friends
+const HVEV=[
+{id:'hv_buyer',w:3,ages:[12,1000],era:SBERAS,ok:()=>hvSp()&&!st.gc&&!st.done['hvb'+Math.floor(st.year/2)]&&((mg().dustSold||0)>0||(mg().heat||0)>=15||(mg().gov||0)>=20||pr(.3)),h:()=>`Someone wants your ${hvW()}`,
+ ctx:()=>({v:R(['buyer','collector','hunters'])}),
+ t:c=>{st.done['hvb'+Math.floor(st.year/2)]=1;const w=hvW();return[{buyer:`A stranger in an expensive coat finds you. "I hear you can get ${w}," they say smoothly. "I work for ${hvWho()}. Name your price. Or, you know, we could make things difficult."`,collector:`A greedy collector has heard rumors about you. They show up with a bag of coins. "${cap(w)}. As much as you can make. Every month. I can be very generous, or very annoying."`,hunters:`A hunter family corners you. They do not want to catch you, exactly. "Make us ${w}," the eldest says, "and we will forget we ever saw you."`}[c.v]]},
+ c:c=>{const m=mg(),w=hvW(),o=[['Say no firmly','Charm helps',()=>{if(pr(.35+TL('charm')/150)){return['You make it very clear the answer is no, and somehow they believe you mean it. They leave.']}heat(8);gov(5);return['They leave, but you can tell they will not forget about you.']}],
+  ['Sell them a little','Good money, but risky',()=>{bump('coins',c.v==='collector'?8:6);if(hvSp()==='starborn'&&(m.dust||0)>0)m.dust--;else bump('health',-3);gov(6);heat(4);return[`You hand over some ${w} and take the money. It is a lot of coins. But now they know you will sell.`]}],
+  ['Trick them with a fake','Lying helps',()=>{if(pr(.35+TL('lie')/150)){bump('coins',3);return[`You sell them something that only looks like ${w}. By the time they find out, you are long gone.`]}heat(10);gov(6);return['They test it right in front of you and see it is fake. They are furious.']}]];
+  if(m.world)o.push(['Ask hidden-world friends for help','They know how to hide things',()=>{heat(-8);gov(-6);return[`Your friends from the hidden world make the ${c.v==='hunters'?'hunter family':'buyer'} lose your trail completely, and teach you to make ${w} where nobody can see.`]}]);
+  return o}},
+{id:'hv_ff',w:2,once:1,ages:[12,1000],era:SBERAS,ok:()=>hvSp()&&!st.gc&&known().some(n=>!n.kn&&!n.sp&&n.meter>=30&&n.meter<65),h:'A new friend asks for something',
+ ctx:()=>({f:R(known().filter(n=>!n.kn&&!n.sp&&n.meter>=30&&n.meter<65)).id}),
+ t:c=>{const n=npc(c.f),w=hvW();return[`${n.first} has been extra friendly lately. Today ${P(n).s} leans in close. "So... I heard a rumor that you have some ${w}. Could I have just a little? For a friend of mine. ${cap(P(n).s)}'d pay well."`,TL('perc')>=25?`Something about the way ${P(n).s} keeps glancing at the door makes you think ${P(n).s} only became your friend to get it.`:''].filter(Boolean)},
+ c:c=>{const n=npc(c.f),w=hvW();return[['Give them a little','Trust them',()=>{if(pr(.5)){fbump(n,-20);heat(8);gov(5);return[`You give ${n.first} a little. A week later ${P(n).s} stops talking to you, and you hear a buyer in the next town has some ${w}. ${cap(P(n).s)} was never really your friend.`]}fbump(n,8);return[`${n.first} is thrilled, and keeps it as a secret treasure. Maybe ${P(n).s} really was just curious.`]}],
+  ['Ask why they really want it','Watch their face',()=>{if(pr(.35+TL('perc')/150)){fbump(n,-25);return[`${n.first} stumbles over the answer. A buyer promised ${P(n).o} a lot of money for ${w}. You both know the friendship is over.`]}return[`${n.first} laughs it off. You are not sure what to think.`]}],
+  ['Say you have no idea what they mean','Play dumb',()=>{if(pr(.4+TL('lie')/150))return[`"${cap(w)}? That is a fairy tale," you laugh. ${n.first} looks disappointed and drops it.`];heat(5);return[`${n.first} does not believe you, and starts asking other people about you.`]}]]}}
+];
+EV.push(...HVEV);for(const e of HVEV)EVM[e.id]=e;
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},
@@ -4769,7 +5207,7 @@ function renderReveal(){
 function meter(l,v){return `<div class="m">${l}<b>${v}</b><div class="bar"><i style="width:${v}%"></i></div></div>`}
 function sidePanels(){
  const p=st.p,born=p.sibs.filter(s=>st.age>=-s.d);
- const pa=x=>x.dead?', passed away':x.a!=null?`, age ${x.a+st.age}`:'';const fam=[[p.mom.n,`Mother, ${p.mom.job}, ${p.mom.p}${pa(p.mom)}${p.divorced?', lives apart':''}`],[p.dad.n,`Father, ${p.dad.job}, ${p.dad.p}${pa(p.dad)}${p.divorced?', lives apart':''}`],...born.map(s=>[s.n,`${s.d>0?'Older':'Younger'} ${s.g==='girl'?'sister':'brother'}, age ${st.age+s.d}${s.out?', moved out':''}`]),...(p.pet?[[p.pet.n,`Family ${p.pet.k}`]]:[]),...(p.partner&&npc(p.partner)&&p.rs?[[npc(p.partner).n,{dating:'Dating',engaged:'Engaged',married:`Your ${SPOUSE(npc(p.partner))}`,partners:'Your partner'}[p.rs]+(secretCouple()?' (secret)':'')+`, love ${npc(p.partner).rom||0}`]]:[]),...(p.kids||[]).map(k=>[k.n,`${k.g==='girl'?'Daughter':'Son'}, age ${st.age-k.b}${k.out?', grown up':''}`]),...(p.grand?[['Grandchildren',String(p.grand)]]:[])];
+ const pa=x=>x.dead?', passed away':x.a!=null?`, age ${x.a+st.age}`:'';const fam=[[p.mom.n,`Mother, ${p.mom.job}, ${p.mom.p}${pa(p.mom)}${p.divorced?', lives apart':''}`],[p.dad.n,`Father, ${p.dad.job}, ${p.dad.p}${pa(p.dad)}${p.divorced?', lives apart':''}`],...born.map(s=>[s.n,`${s.d>0?'Older':'Younger'} ${s.g==='girl'?'sister':'brother'}, age ${st.age+s.d}${s.out?', moved out':''}`]),...(p.pet?[[p.pet.n,`Family ${p.pet.k}`]]:[]),...(p.partner&&npc(p.partner)&&p.rs?[[npc(p.partner).n,{dating:'Dating',engaged:'Engaged',married:`Your ${SPOUSE(npc(p.partner))}`,partners:'Your partner'}[p.rs]+(secretCouple()?' (secret)':'')+`, love ${npc(p.partner).rom||0}`]]:[]),...(p.kids||[]).map(k=>[k.n,`${k.g==='girl'?'Daughter':'Son'}, age ${st.age-k.b}${k.dead?', passed away':k.out?(k.home?', grown up, lives at home':k.near?', grown up, lives nearby':', grown up, moved away'):''}`]),...(p.grand?[['Grandchildren',String(p.grand)]]:[])];
  const fr=known().filter(n=>n.meter>=40),acq=known().filter(n=>n.meter>=20&&n.meter<40),more=known().length-fr.length-acq.length;
  const tl=Object.keys(p.found).map(k=>{const t=p.tal[k];return[TAL[k],t>=80?'Rare gift':t>=60?'Real knack':t>=40?'Okay at it':'Just for fun',p.sk[k]]});
  return `<aside class="side">
