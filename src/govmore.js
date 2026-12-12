@@ -73,3 +73,10 @@ const dangerPick=()=>{const p=st.p,m=p&&p.mg;if(!m||p.jailT>0||st.gc||!(spKnown(
  for(const [id,f] of DGR){const e=EVM[id];if(!e)continue;try{if(e.era&&!e.era.includes(p.era))continue;if(e.ages&&(st.age<e.ages[0]||st.age>e.ages[1]))continue;if(e.once&&st.done[id])continue;if(e.ok&&!e.ok())continue;
   if(!pr(Math.min(.9,f(m)*yb)))continue;const c=e.ctx?e.ctx():null;if(e.ctx&&!c)continue;return [id,c]}catch(err){}}return null};
 const _endSDG=A.endS;A.endS=function(){const d=dangerPick();if(d){st.lastEv=d[0];evScene(d[0],d[1]);return}return _endSDG.apply(this,arguments)};
+
+// ===== "IGNORE IT" on sighting moments (Petra 2026-12-12): no effort and no failed cover-up, but a small rise, and the rumor may grow.
+const IGN={m_caught:'h',fu_mgseen:'h',sp_tellseen:'h',m_photo:'h',m_noage:'g',h_test:'h',gv_small:'g',hn_small:'h'};
+for(const id in IGN){const e=EVM[id];if(!e||!e.c)continue;const _c=e.c;e.c=function(c){const o=_c.apply(this,arguments)||[];if(o.some(x=>/^(ignore|let it|leave it|carry on|it is (just|probably))/i.test(x[0])))return o;
+ return o.concat([['Ignore it','Do nothing and hope it blows over',()=>{if(IGN[id]==='g')gov(2);else heat(3);const n=c&&c.n!=null?npc(c.n):null;
+  if(pr(.3)){const L=known().filter(x=>!x.kn&&!x.sp&&x!==n);const w=L.length?R(L):null;if(w){w.sus=1;return[`You let it go. But the story gets passed around, and now ${w.first} is looking at you a little differently too.`]}}
+  if(n&&!n.kn&&!n.sp)n.sus=1;return['You let it go and act like nothing happened. Maybe it will blow over. Maybe not.']}]])}}
