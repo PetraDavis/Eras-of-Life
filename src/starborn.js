@@ -2,8 +2,8 @@
 SP.starborn={n:'Starborn',a:'a',lv:[84,96],sty:['striking'],life:400,ageless:1,
  birth:'The midwife says a star fell across the sky the night you were born, so bright it lit up the whole room. Your eyes are an unusual blue, and there is a streak of white in your black baby hair.',
  kid:['You could stare at the night sky for hours. You know every star by heart before you can read.','Some nights you wake up standing at the window, looking up, with no idea how you got there.','You make lucky guesses all the time. You knew it would rain, and you knew who was at the door before they knocked.','Animals go very still and quiet around you, like they are listening for something.'],
- late:'Your eyes have turned a striking blue, and white streaks shine through your black hair. One night when you are upset, your skin gives off the faintest silver glow, just for a second.',
- tell:'striking light blue or very dark blue eyes, and black hair with white undertones',tshort:'blue eyes and white-streaked hair',
+ late:'Your eyes have turned a striking blue, and your black hair has turned almost blue, with a soft white shine on it. One night when you are upset, your skin gives off the faintest silver glow, just for a second.',
+ tell:'striking light blue or very dark blue eyes, and black, almost-blue hair with a white shine',tshort:'blue eyes and white-shining hair',
  weak:'Cloudy nights and the new moon leave you weak and sad, and your glow can slip out when your feelings run high.',
  reveal:'On the night of a great meteor shower, you climb onto the roof to watch. As the stars streak across the sky, you start to rise. Your feet leave the roof. Your skin turns midnight blue and fills with tiny stars, your hair turns midnight blue with purple undertones, and a halo of stardust circles your head. You float, glowing, high above the sleeping town. A soft voice like wind chimes speaks in your mind: "Welcome home, little star. You are Starborn."',
  glimpse:'your midnight-blue skin full of stars, a halo of stardust, and your feet floating above the ground',
@@ -19,7 +19,7 @@ REVAGE.starborn=[12,14];
 SUBTLE.starborn=['You stay up way too late staring at the stars again.','You wake up standing at the window, with no idea how you got there.','You guess the answer before anyone says it. Again.','The dog goes quiet and still whenever you walk in.'];
 SPHOB.starborn=['outdoor','words','sci'];
 SPTL.starborn=['stealth','perc','smart'];
-TELLH.starborn=3;TELLSEE.starborn='your striking blue eyes and the white streaks in your black hair';
+TELLH.starborn=3;TELLSEE.starborn='your striking blue eyes and the white shine on your almost-blue black hair';
 const sbE=()=>!!(mg()&&mg().sp==='starborn'&&mg().known);
 const SBERAS=[...MAGIC_ERAS,'c19','c50'];
 const SB19=()=>st.p&&(st.p.era==='c19'||st.p.era==='c50');

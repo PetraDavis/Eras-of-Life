@@ -99,3 +99,11 @@ const _bsPP=beginSeason;beginSeason=function(){_bsPP();if(st.npcs)for(const n of
 // ===== NO AGE CAP ON LIFELONG EVENTS (Petra 2026-12-12): long-lived species can live hundreds of years, so any event meant to run "for the rest of your life" (upper age 90+) keeps going at any age.
 for(const e of EV){if(e.ages&&e.ages[1]>=100)e.ages=[e.ages[0],99999]}
 for(const id of ['m_find','m_noage']){const e=EVM[id];if(e&&e.ages)e.ages=[e.ages[0],99999]}
+// ===== SPECIES LOOKS ON THE ROLL SCREEN (Petra 2026-12-12): born species get their tell in eye/hair/skin color from birth, even while hidden. New lives only.
+const SPAPP={elf:{e:['clear silver-gray','bright clear green','pale clear blue']},fae:{e:['shimmering violet','shimmering green','shimmering gold']},
+ dwarf:{e:['brown, stone-flecked','gray, stone-flecked']},vampire:{e:['dark gray','deep brown'],s:['very pale, cool']},merfolk:{e:['sea-green','sea-blue']},
+ giant:{},dryad:{h:x=>/^green-tinted /.test(x)?x:'green-tinted '+x},demon:{e:['dark brown with a red glint','amber']},angel:{e:['soft gold','clear bright blue']},
+ wechuge:{e:['pale icy gray','icy blue']},aracinia:{e:['very large, red-tinted dark','very large, red-tinted brown']},starborn:{e:['striking light blue','very dark blue'],h:()=>'almost-blue black, white-shining'},
+ storm:{e:['storm-gray']},blank:{e:['shiny gray-blue, mirror-like']},felisari:{e:['bright green, catlike','amber, catlike','gold, catlike']}};
+const spApp=p=>{const m=p&&p.mg;if(!m||!m.sp||!p.app)return;const a=SPAPP[m.sp];if(!a)return;if(a.e)p.app.e=R(a.e);if(a.s)p.app.s=R(a.s);if(a.h)p.app.h=a.h(p.app.h)};
+const _rlSA=rollLife;rollLife=function(f){const p=_rlSA(f);try{spApp(p)}catch(e){}return p};
