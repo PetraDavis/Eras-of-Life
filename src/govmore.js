@@ -54,3 +54,22 @@ EV.push(...HMEV);for(const e of HMEV)EVM[e.id]=e;
 for(const f of ['sdDo','skDo'])if(A[f]){const _f=A[f];A[f]=function(d){const r=_f.apply(this,arguments);if(d==='sell'&&pr(.15)){heat(4);if(st.sc&&st.sc.t)st.sc.t.push('Later you learn the buyer has friends who hunt magical folk. They are asking where it came from.')}return r}}
 // moving often leaves a trail for long-lived people
 for(const f of ['moveTown','moveTo'])if(A[f]){const _f=A[f];A[f]=function(){const r=_f.apply(this,arguments);const m=mg();if(m&&spKnown()&&ageless())heat(2);return r}}
+
+// ===== DANGER FOLLOWS THE BARS (Petra 2026-12-12): at the end of each turn, before ordinary events, the hunter and government bars get a real chance
+// to cause something. Higher bar = more likely. At most one danger event per turn.
+const DGR=[
+ ['hs_search',()=>.7],
+ ['h_climax',()=>1],
+ ['g_knock',m=>.4+((m.gov||0)-65)/60],
+ ['h_trap',m=>.25+((m.heat||0)-40)/150],
+ ['g_watch',m=>.3+((m.gov||0)-40)/80],
+ ['h_arrive',m=>(m.heat||0)>=25?.25+((m.heat||0)-25)/100:.04],
+ ['h_test',m=>.25+(m.heat||0)/250],
+ ['g_rumor',m=>.25+((m.gov||0)-20)/80],
+ ['hs_clue',m=>.12+(m.gov||0)/300+(m.heat||0)/300],
+ ['m_caught',m=>.08+(m.heat||0)/250],
+ ['fu_mgseen',m=>.08+(m.heat||0)/250]];
+const dangerPick=()=>{const p=st.p,m=p&&p.mg;if(!m||p.jailT>0||st.gc||!(spKnown()||hasGift()))return null;const yb=st.yearly?1.6:1;
+ for(const [id,f] of DGR){const e=EVM[id];if(!e)continue;try{if(e.era&&!e.era.includes(p.era))continue;if(e.ages&&(st.age<e.ages[0]||st.age>e.ages[1]))continue;if(e.once&&st.done[id])continue;if(e.ok&&!e.ok())continue;
+  if(!pr(Math.min(.9,f(m)*yb)))continue;const c=e.ctx?e.ctx():null;if(e.ctx&&!c)continue;return [id,c]}catch(err){}}return null};
+const _endSDG=A.endS;A.endS=function(){const d=dangerPick();if(d){st.lastEv=d[0];evScene(d[0],d[1]);return}return _endSDG.apply(this,arguments)};

@@ -1023,7 +1023,7 @@ Object.assign(A,{
   scene(cap(nm),[`Everyone is talking about ${nm}. ${{mod:'Posters are up in every hallway.',c50:'Streamers are going up in the gym.',c19:'The fiddlers are already tuning up.',med:'Garlands are hung across the green.',anc:'Torches are being set up around the square.'}[e]} Who will you go with?`],c)},
  dz1(k){const p=st.p,dz=st.dz,t=[];dz.w=k;
   if(k==='skip'){bump('happy',1);t.push('You stay home in comfy clothes. On Monday everyone talks about it, and you feel a tiny bit left out. Mostly you are fine.');scene(cap(dz.nm),t,[{t:'Continue',s:'On to the next season',a:'next',m:1}]);return}
-  if(k==='ask'){const n=npc(p.crush);const ch=.25+n.meter/150+(p.stats.looks-50)/200;if(pr(ch)){p.date=n.id;n.rom=45;dz.w='date';log(`Went to ${dz.nm} with ${n.n}.`);t.push(`You ask ${n.first}. There is a long pause. Then ${P(n).s} smiles. "Yes! I was hoping you would ask."`)}else{dz.w='friends';bump('happy',-4);t.push(`You ask ${n.first}. ${cap(P(n).s)} looks kind of awkward. "Oh... I am going with friends. But thank you for asking." Ouch. You go with your friends instead.`)}}
+  if(k==='ask'){const n=npc(p.crush);const ch=(typeof likesYou==='function'&&likesYou(n))?.92:.25+n.meter/150+(p.stats.looks-50)/200;if(pr(ch)){p.date=n.id;n.rom=45;dz.w='date';log(`Went to ${dz.nm} with ${n.n}.`);t.push(`You ask ${n.first}. There is a long pause. Then ${P(n).s} smiles. "Yes! I was hoping you would ask."`)}else{dz.w='friends';bump('happy',-4);t.push(`You ask ${n.first}. ${cap(P(n).s)} looks kind of awkward. "Oh... I am going with friends. But thank you for asking." Ouch. You go with your friends instead.`)}}
   const c=[];if(p.coins>=4)c.push({t:'Buy a new outfit',s:'4 coins',a:'dz2',d:'buy'});c.push({t:own('clothes')?'Wear your best clothes':'Wear the nicest thing you have',s:own('clothes')?'You look sharp':'It will do',a:'dz2',d:'best'});const s=p.sibs.find(x=>x.g===(p.g)&&st.age>=-x.d);c.push({t:s?`Borrow something from ${s.n}`:'Borrow something from a friend',s:'Fingers crossed it fits',a:'dz2',d:'borrow'});
   t.push('Now, what will you wear?');scene(cap(dz.nm),t,c)},
  dz2(k){const p=st.p,dz=st.dz,t=[];dz.look=p.stats.looks+(k==='buy'?12:k==='best'&&own('clothes')?8:k==='borrow'?ri(-6,8):0);if(k==='buy'){bump('coins',-4);t.push('You find the perfect outfit. When you look in the mirror, you barely recognize yourself.')}else if(k==='borrow')t.push(dz.look>p.stats.looks?'It fits perfectly. Lucky!':'It is a little too big. You roll up the sleeves and hope nobody notices.');else t.push('You dress up in your best and fix your hair three times.');
@@ -1415,7 +1415,7 @@ Object.assign(A,{
  loveMeet(id){const n=npc(id);st.npcs=st.npcs.filter(x=>!x.cand||x.id===id);n.cand=0;const im=meetNPC(n,0,true);const ch=.3+n.meter/120+(lk()-50)*(LOOKW[st.p.era]||1)/200;const t=[`You go over and talk to ${n.first}.`,say(n,'meet'),...im.notes];
   if(pr(ch)){st.p.partner=n.id;st.p.rs='dating';n.rom=40;n.meter=Math.max(n.meter,40);log(`Started dating ${n.n}.`);bump('happy',6);t.push(`You talk for hours. By the end of the night, you have a date planned.`)}else{t.push(`${n.first} is friendly, but there is no spark. Maybe as friends.`)}
   afterAct('Someone new',t)},
- askOut(id){const n=npc(id);st.energy--;const t=[`You finally ask ${n.first} out.`];if(pr(.3+n.meter/150)){st.p.partner=id;st.p.rs='dating';n.rom=50;log(`Started dating ${n.n}.`);bump('happy',8);t.push(`${n.first} smiles. "I was wondering when you would ask."`,say(n,'fun'))}else{n.ex=1;bump('happy',-4);t.push(`${n.first} looks surprised. "You are one of my best friends. I do not want to mess that up." You understand.`)}afterAct('A big question',t)},
+ askOut(id){const n=npc(id);st.energy--;const t=[`You finally ask ${n.first} out.`];if(pr((typeof likesYou==='function'&&likesYou(n))?.92:.3+n.meter/150)){if(st.p.adm&&st.p.adm.id===id)st.p.adm=null;st.p.partner=id;st.p.rs='dating';n.rom=50;log(`Started dating ${n.n}.`);bump('happy',8);t.push(`${n.first} smiles. "I was wondering when you would ask."`,say(n,'fun'))}else{n.ex=1;bump('happy',-4);t.push(`${n.first} looks surprised. "You are one of my best friends. I do not want to mess that up." You understand.`)}afterAct('A big question',t)},
  adate(){const n=partner(),p=st.p;st.energy--;n.rom=cl((n.rom||40)+ri(5,11));fbump(n,3,1);bump('happy',5);const t=[R(together()?[`You and ${n.first} cook dinner together and dance in the kitchen.`,`You take a walk with ${n.first} and talk about the old days.`,`You and ${n.first} laugh about something only you two understand.`]:[`You and ${n.first} go somewhere new and talk for hours.`,`${n.first} surprises you with something thoughtful.`,`You hold hands the whole evening.`]),say(n,'fun')];afterAct(together()?'Together':'Date night',t)},
  propose(){const n=partner(),p=st.p;st.energy--;if(secretCouple()){if(pr(.6+(n.rom-65)/60)){p.rs='partners';log(`Made a secret promise to spend life with ${n.n}.`);bump('happy',10);afterAct('A secret promise',[`In these times, you and ${n.first} cannot marry. So one quiet evening, just the two of you, you promise to spend your lives together.`,`${n.first} says yes, with tears in ${P(n).p} eyes. You find a way to share a home, and to most people you are just close friends living together.`]);return}n.rom=cl(n.rom-8);afterAct('A secret promise',[`${n.first} is scared. "If anyone found out..." You decide to wait.`]);return}
   const t=[`You ${p.era==='mod'||p.era==='c50'?'get down on one knee':'ask for '+n.first+'\'s hand'} and ask the big question.`];
@@ -2925,7 +2925,8 @@ const DERE={tsun:{n:'tsundere',d:'acts annoyed, secretly cares'},kuu:{n:'kuudere
 const DEREMAP={shy:'dan',dreamy:'dan',kind:'dere',cheerful:'dere',loyal:'dere',stubborn:'tsun',moody:'tsun',rebellious:'tsun',calm:'kuu',bookish:'kuu',curious:'kuu',honest:'kuu',showoff:'kami',bossy:'kami',ambitious:'kami',funny:'bo',sporty:'bo'};
 const dereName=k=>k==='hime'?'':DERE[k].n;
 function dereOf(n){if(n.dere)return n.dere==='none'?null:n.dere;let k=DEREMAP[n.pers];if(k==='kami'&&n.cls==='rich'&&pr(.5))k='hime';if(!k||pr(.15))k=R(Object.keys(DERE));if(pr(.2))k='none';n.dere=k;return k==='none'?null:k}
-const dereLabel=n=>{const k=n.dere;if(!k||k==='none'||!n.dereSeen)return'';return k==='hime'?(n.g==='girl'?'himedere':'ojidere'):DERE[k].n};
+const likesYou=n=>{const p=st.p;return !!n&&((p.adm&&p.adm.id===n.id)||p.date===n.id||p.partner===n.id||(n.rom||0)>=40)};
+const dereLabel=n=>{const k=n.dere;if(!k||k==='none'||!n.dereSeen||!likesYou(n))return'';return k==='hime'?(n.g==='girl'?'himedere':'ojidere'):DERE[k].n};
 const he=n=>P(n).s,him=n=>P(n).o,his=n=>P(n).p;
 const DHINT={tsun:n=>[`${n.n} says your ${R(['outfit','haircut','handwriting'])} is "kind of weird", then goes red and changes the subject. Later you notice ${he(n)} saved you a seat anyway.`],
  kuu:n=>[`${n.n} doesn't say much to you. But when you forget your lunch, one shows up on your desk with no note. You are pretty sure it was ${n.first}.`],
@@ -5677,6 +5678,25 @@ EV.push(...HMEV);for(const e of HMEV)EVM[e.id]=e;
 for(const f of ['sdDo','skDo'])if(A[f]){const _f=A[f];A[f]=function(d){const r=_f.apply(this,arguments);if(d==='sell'&&pr(.15)){heat(4);if(st.sc&&st.sc.t)st.sc.t.push('Later you learn the buyer has friends who hunt magical folk. They are asking where it came from.')}return r}}
 // moving often leaves a trail for long-lived people
 for(const f of ['moveTown','moveTo'])if(A[f]){const _f=A[f];A[f]=function(){const r=_f.apply(this,arguments);const m=mg();if(m&&spKnown()&&ageless())heat(2);return r}}
+
+// ===== DANGER FOLLOWS THE BARS (Petra 2026-12-12): at the end of each turn, before ordinary events, the hunter and government bars get a real chance
+// to cause something. Higher bar = more likely. At most one danger event per turn.
+const DGR=[
+ ['hs_search',()=>.7],
+ ['h_climax',()=>1],
+ ['g_knock',m=>.4+((m.gov||0)-65)/60],
+ ['h_trap',m=>.25+((m.heat||0)-40)/150],
+ ['g_watch',m=>.3+((m.gov||0)-40)/80],
+ ['h_arrive',m=>(m.heat||0)>=25?.25+((m.heat||0)-25)/100:.04],
+ ['h_test',m=>.25+(m.heat||0)/250],
+ ['g_rumor',m=>.25+((m.gov||0)-20)/80],
+ ['hs_clue',m=>.12+(m.gov||0)/300+(m.heat||0)/300],
+ ['m_caught',m=>.08+(m.heat||0)/250],
+ ['fu_mgseen',m=>.08+(m.heat||0)/250]];
+const dangerPick=()=>{const p=st.p,m=p&&p.mg;if(!m||p.jailT>0||st.gc||!(spKnown()||hasGift()))return null;const yb=st.yearly?1.6:1;
+ for(const [id,f] of DGR){const e=EVM[id];if(!e)continue;try{if(e.era&&!e.era.includes(p.era))continue;if(e.ages&&(st.age<e.ages[0]||st.age>e.ages[1]))continue;if(e.once&&st.done[id])continue;if(e.ok&&!e.ok())continue;
+  if(!pr(Math.min(.9,f(m)*yb)))continue;const c=e.ctx?e.ctx():null;if(e.ctx&&!c)continue;return [id,c]}catch(err){}}return null};
+const _endSDG=A.endS;A.endS=function(){const d=dangerPick();if(d){st.lastEv=d[0];evScene(d[0],d[1]);return}return _endSDG.apply(this,arguments)};
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},
