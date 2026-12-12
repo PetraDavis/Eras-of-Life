@@ -1,6 +1,10 @@
 // ===== SUSPICION FOLLOW-UPS + "USE YOUR POWERS TO PROTECT" RESCUES (Petra 2026-12-12). Loads after silk.js.
 // n.dig = how deep someone is digging into what you are (1-4). A weak denial or a careless "go ahead" makes them dig more; a convincing denial (Lying helps) makes them drop it.
-const digOk=n=>n&&n.met&&!n.dead&&!n.far&&!n.kn&&!n.sp&&!n.thinkDead;
+const digOk=n=>n&&n.met&&!n.dead&&!n.far&&!n.kn&&!n.sp&&!n.spOpen&&!n.hally&&!n.kin&&!n.thinkDead;
+const tellTruth=n=>{n.kn=1;n.sus=0;n.dig=0;const ch=.45+(n.meter||0)/250+((n.open||50)-50)/250+(['nosy','showoff'].includes(n.pers)?-.1:0);
+ if(pr(ch)){fbump(n,12);bump('happy',4);return[`You take a deep breath and tell ${n.first} everything. ${cap(P(n).s)} is quiet for a long moment. Then: "Thank you for trusting me. Your secret is safe with me." You feel closer than ever.`]}
+ if(pr(.75)){fbump(n,-10);heat(8);gov(4);return[`You tell ${n.first} the truth. ${cap(P(n).s)} goes pale and backs away. "I... I need some time." A few days later, people are whispering about you.`]}
+ n.spy=1;heat(14);return[`You tell ${n.first} the truth. ${cap(P(n).s)} smiles and promises to keep it. Weeks later, you find out ${P(n).s} has been passing everything to a hunter.`]};
 const digSpread=(n,v)=>{if(pr(n.pers==='nosy'?.45:.25)){heat(v);if(pr(.4))gov(Math.ceil(v/2));return` ${n.first} has been talking about you to the wrong people.`}return''};
 const digRec=()=>{const e=st.p.era,fut=typeof isFut==='function'&&isFut();return fut?'old data archives':e==='mod'?'old photos online':e==='c50'?'an old yearbook':e==='c19'?'old newspapers and town records':e==='med'?'the parish records':'the elders\' old stories'};
 const DIGT=[
@@ -12,7 +16,7 @@ const denyOpts=(n,where)=>[
  ['Deny it, convincingly','Lying helps',()=>{if(pr(.3+TL('lie')/120+st.p.stats.smarts/400)){n.sus=0;n.dig=0;n.cleared=1;if(typeof tlUp==='function')tlUp('lie',2);return[`You laugh, roll your eyes, and give such a calm, boring answer that ${n.first} actually blushes. "Okay. Yeah. That was a dumb idea." ${cap(P(n).s)} drops it.`]}n.sus=1;n.dig=(n.dig||0)+1;return[`You try, but something in your voice wobbles. ${n.first} nods, but ${P(n).s} is even more sure now.`+digSpread(n,3)]}],
  ['Push back a little','"That is ridiculous"',()=>{n.sus=1;n.dig=(n.dig||0)+1;return[`"That is ridiculous," you say. ${n.first} shrugs, but you can tell ${P(n).s} is going to look into it more.`+digSpread(n,3)]}],
  ['"Go ahead, tell everyone"','Act like you do not care',()=>{n.sus=1;n.dig=(n.dig||0)+2;return[`"Go ahead," you say. "Tell everyone." ${n.first} narrows ${P(n).p} eyes. "Maybe I will. But first I am going to prove it."`+digSpread(n,5)]}],
- ...(n.meter>=45?[['Tell them the truth','You trust them',()=>{n.kn=1;n.sus=0;n.dig=0;if(pr(.35+n.meter/250+(n.open||50)/400)){fbump(n,10);return[`You tell ${n.first} the truth. After a long silence, ${P(n).s} says, "Thank you for trusting me. I will never tell." You believe ${P(n).o}.`]}fbump(n,-10);heat(10);return[`You tell ${n.first} the truth. ${cap(P(n).s)} goes pale and leaves. Soon, people are whispering.`]}]]:[])];
+ ['Tell them the truth','Their reaction depends on them',()=>tellTruth(n)]];
 const SUSEV=[
 // someone says it out loud
 {id:'sp_guess',w:6,ages:[8,99999],era:SBERAS,ok:()=>typeof spKnown==='function'&&spKnown()&&known().some(n=>digOk(n)&&n.sus&&!n.guessed),
@@ -24,6 +28,7 @@ const SUSEV=[
  ctx:()=>{const n=R(known().filter(n=>digOk(n)&&n.dig>=1));return{n:n.id,sure:n.dig>=4}},h:c=>c.sure?'They are sure':'Someone is digging',
  t:c=>{const n=npc(c.n);if(c.sure)return[`${n.first} finds you alone. ${cap(P(n).s)} has a notebook full of notes about you. "I KNOW. I am sure now. I just do not know what to do about it."`];const i=Math.min(3,(n.digS||0));n.digS=i+1;n.dig++;return[DIGT[i](n)]},
  c:c=>{const n=npc(c.n);if(c.sure)return[
+   ['Tell them the whole truth','Trust them',()=>tellTruth(n)],
    ['Beg them to keep it secret','From the heart',()=>{n.kn=1;n.sus=0;n.dig=0;if(pr(.3+n.meter/200+(n.open||50)/300)){fbump(n,8);return[`${n.first} closes the notebook. "Okay. I will keep it. But you owe me the whole story someday."`]}heat(12);gov(8);return[`${n.first} shakes ${P(n).p} head. "Sorry. People deserve to know." Soon, the wrong people are asking about you.`]}],
    ['Deny it one last time','Lying helps',()=>{if(pr(.2+TL('lie')/110)){n.sus=0;n.dig=0;n.cleared=1;return[`You pick apart every note, calmly, one by one. By the end, ${n.first} looks embarrassed. "Maybe I just wanted it to be true." It is over.`]}n.kn=1;n.sus=0;n.dig=0;heat(12);gov(6);return[`${n.first} does not believe a word. "Fine. I will find someone who will listen." ${cap(P(n).s)} walks off with the notebook.`]}],
    ...(mg().world?[['Ask the hidden world for help','They protect their own',()=>{n.sus=0;n.dig=0;heat(-3);bump('happy',-3);return[`Friends from the hidden world take care of it. The next week, ${n.first} cannot remember why that notebook mattered. You feel a little guilty.`]}]]:[])];

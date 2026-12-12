@@ -3,7 +3,8 @@ const DERE={tsun:{n:'tsundere',d:'acts annoyed, secretly cares'},kuu:{n:'kuudere
 const DEREMAP={shy:'dan',dreamy:'dan',kind:'dere',cheerful:'dere',loyal:'dere',stubborn:'tsun',moody:'tsun',rebellious:'tsun',calm:'kuu',bookish:'kuu',curious:'kuu',honest:'kuu',showoff:'kami',bossy:'kami',ambitious:'kami',funny:'bo',sporty:'bo'};
 const dereName=k=>k==='hime'?'':DERE[k].n;
 function dereOf(n){if(n.dere)return n.dere==='none'?null:n.dere;let k=DEREMAP[n.pers];if(k==='kami'&&n.cls==='rich'&&pr(.5))k='hime';if(!k||pr(.15))k=R(Object.keys(DERE));if(pr(.2))k='none';n.dere=k;return k==='none'?null:k}
-const dereLabel=n=>{const k=n.dere;if(!k||k==='none'||!n.dereSeen)return'';return k==='hime'?(n.g==='girl'?'himedere':'ojidere'):DERE[k].n};
+const likesYou=n=>{const p=st.p;return !!n&&((p.adm&&p.adm.id===n.id)||p.date===n.id||p.partner===n.id||(n.rom||0)>=40)};
+const dereLabel=n=>{const k=n.dere;if(!k||k==='none'||!n.dereSeen||!likesYou(n))return'';return k==='hime'?(n.g==='girl'?'himedere':'ojidere'):DERE[k].n};
 const he=n=>P(n).s,him=n=>P(n).o,his=n=>P(n).p;
 const DHINT={tsun:n=>[`${n.n} says your ${R(['outfit','haircut','handwriting'])} is "kind of weird", then goes red and changes the subject. Later you notice ${he(n)} saved you a seat anyway.`],
  kuu:n=>[`${n.n} doesn't say much to you. But when you forget your lunch, one shows up on your desk with no note. You are pretty sure it was ${n.first}.`],
