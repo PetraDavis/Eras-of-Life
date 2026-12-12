@@ -29,7 +29,7 @@ actList=function(){const o=_actListLT().filter(x=>x.a!=='keepTouch'),p=st.p;if(!
 A.letters=function(){const p=st.p,X=LTX(),c=[],f=ltFar();
  if(f.length>1&&p.kept!==st.year)c.push({t:KEEPW(),s:'A quick note to everyone far away. Keeps them all from fading this year. 1 energy',a:'keepTouch'});
  for(const n of f.slice(0,5))c.push({t:`${X.v} ${n.first}`,s:`${meterLabel(n.meter)}${n.pal?', your pen pal':''}, in ${n.farFrom||'a faraway place'}${n.wrote===st.year?'. You wrote this year':''}. 1 energy`,a:'lwrite',d:{k:'far',id:n.id}});
- if(st.adult&&p.home0&&(!p.mom.dead||!p.dad.dead))c.push({t:`${X.v} your family`,s:`Back in ${p.home0.town}. 1 energy`,a:'lwrite',d:{k:'fam'}});
+ if(st.adult&&p.home0&&((!p.mom.dead&&!p.mom.thinkDead)||(!p.dad.dead&&!p.dad.thinkDead)))c.push({t:`${X.v} your family`,s:`Back in ${p.home0.town}. 1 energy`,a:'lwrite',d:{k:'fam'}});
  const L=curLove(),cr=!L&&p.crush&&npc(p.crush);
  if(st.age>=11&&L&&!L.dead)c.push({t:`Write a love note to ${L.first}`,s:secretCouple()?'Secret. Careful who finds it. 1 energy':'Make them smile. 1 energy',a:'lwrite',d:{k:'love',id:L.id}});
  else if(st.age>=11&&cr&&!cr.dead&&!cr.far)c.push({t:`Write a secret love letter to ${cr.first}`,s:'Tell them how you feel. Scary! 1 energy',a:'lwrite',d:{k:'love',id:cr.id}});

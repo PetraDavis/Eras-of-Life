@@ -62,17 +62,25 @@ const LLMETH={anc:[['sea','Lost at sea','A trading ship that never comes back',.
  mod:[['car','A car accident','Records are hard to fool',-.05],['plane','A small plane crash','Over the ocean, nothing found',.06],['sea','Lost at sea','A sailing trip gone wrong',.1]],
  fut:[['shuttle','A shuttle accident','Lost between worlds',.08],['sea','Lost at sea','A storm on the ocean',.06]]};
 const LLDESC={sea:'Everyone believes you were lost at sea. A storm, a broken mast, and no trace left behind.',fire:'Everyone believes you died in the fire. In the ashes, nobody can be sure of anything.',fever:'Everyone believes a sudden fever took you. A hidden-world healer helps make it look real.',war:'Your name is read out among the fallen. Nobody questions it.',car:'Everyone believes you died in a car crash on a lonely road at night.',plane:'Everyone believes your small plane went down over the ocean.',shuttle:'Everyone believes your shuttle was lost on the way to the colonies.'};
+const llPeople=()=>{const p=st.p,L=[],n=partner();
+ if(n&&!n.dead&&p.rs)L.push({k:'partner',t:`${n.first}, your ${together()?SPOUSE(n):'partner'}`,s:'They could come with you'});
+ for(const k of ['mom','dad']){const x=p[k];if(x&&!x.dead&&!x.thinkDead&&(x.a||25)+st.age<LIFE[p.era]+30)L.push({k,t:`${x.n}, your ${k==='mom'?'mother':'father'}`,s:'Family'})}
+ (p.sibs||[]).forEach((s,i)=>{if(!s.dead&&!s.thinkDead&&(typeof sAge!=='function'||sAge(s)>=10))L.push({k:'sib:'+i,t:`${s.n}, your ${s.g==='girl'?'sister':'brother'}`,s:'Family'})});
+ (p.kids||[]).forEach((k,i)=>{if(!k.dead&&!k.thinkDead&&st.age-k.b>=16)L.push({k:'kid:'+i,t:`${k.n}, your ${k.g==='girl'?'daughter':k.g==='boy'?'son':'child'}`,s:'Family'})});
+ for(const x of known().filter(x=>x.meter>=35&&(!n||x.id!==n.id)).slice(0,8))L.push({k:'n:'+x.id,t:x.n,s:`Friend. Friendship ${Math.round(x.meter)}`});
+ return L};
 Object.assign(A,{
  llFake(){const p=st.p;const fut=typeof isFut==='function'&&isFut();const L=LLMETH[fut?'fut':p.era]||LLMETH.mod;st.llf={};
   scene('Faking your death',['To start over, the person you are now has to "die." Nobody can ever know, except the people you choose. How will it happen?'],[...L.map(x=>({t:x[1],s:x[2],a:'llM',d:x[0]})),{t:'Never mind',s:'Not yet',a:'menu'}])},
  llM(k){const p=st.p,f=st.llf;const fut=typeof isFut==='function'&&isFut();const x=(LLMETH[fut?'fut':p.era]||LLMETH.mod).find(y=>y[0]===k);f.m=k;f.b=x?x[3]:0;
-  const o=[{t:'Nobody',s:'The safest way',a:'llW',d:'none'}];const n=partner();if(n&&!n.dead&&p.rs)o.push({t:`${n.first}, your ${together()?SPOUSE(n):'partner'}`,s:'They could come with you',a:'llW',d:'partner'});
-  const b=bestFriend();if(b&&(!n||b.id!==n.id))o.push({t:`${b.first}, your best friend`,s:'Someone to keep in touch with',a:'llW',d:'friend'});
-  if((p.kids||[]).some(k=>!k.dead&&st.age-k.b>=18))o.push({t:'Your grown children',s:'So they do not grieve',a:'llW',d:'kids'});
-  scene('Who will know?',['Before you go, you have to decide who, if anyone, learns the truth. Every person who knows is a little more risk.'],o)},
+  f.who=[];A.llWho()},
+ llWho(){const p=st.p,f=st.llf,L=llPeople();const o=L.map(x=>({t:(f.who.includes(x.k)?'✓ ':'')+x.t,s:f.who.includes(x.k)?'They will know. Tap to undo':x.s,a:'llTog',d:x.k}));
+  o.push({t:f.who.length?`Done (${f.who.length} will know)`:'Nobody will know',s:f.who.length?'Each person is a little more risk':'The safest way',a:'llW',d:f.who.includes('partner')?'partner':f.who.length?'some':'none'});
+  scene('Who will know?',['Before you go, you have to decide who, if anyone, learns the truth. Pick as many people as you like. Every person who knows is a little more risk.'],o)},
+ llTog(k){const f=st.llf,i=f.who.indexOf(k);if(i>=0)f.who.splice(i,1);else f.who.push(k);A.llWho()},
  llW(k){st.llf.w=k;scene('What you leave behind',['Your old life is about to end. What will you leave for the people you love?'],[{t:'Leave your money to your family',s:'You start over with very little',a:'llL',d:'money'},{t:'Leave a letter',s:'Words they will keep forever',a:'llL',d:'letter'},{t:'Leave nothing',s:'Take what you can carry',a:'llL',d:'none'}])},
  llL(k){const p=st.p,m=mg(),f=st.llf;f.l=k;const t=[];
-  let ch=.5+f.b+TL('stealth')/250+TL('lie')/250+(f.w==='none'?.1:f.w==='kids'?-.08:-.04);
+  let ch=.5+f.b+TL('stealth')/250+TL('lie')/250+(f.who?(f.who.length?-.04*f.who.length:.1):f.w==='none'?.1:f.w==='kids'?-.08:-.04);
   if(m.world){ch+=.15;t.push('Friends from the hidden world help with everything: forged papers, a fake grave, and a safe road out.')}
   t.push(LLDESC[f.m]||LLDESC.sea);
   if(pr(Math.min(.95,ch))){f.ok=1;gov(-10);t.push('The plan works perfectly. There is a funeral, and you watch it from far away, hidden in the crowd.')}
@@ -89,10 +97,12 @@ Object.assign(A,{
   const reuse=f.n===p.name||(p.oldNames||[]).some(x=>x.split(' ').includes(f.n));if(reuse){p.llSame=(p.llSame||0)+1;gov(5*p.llSame);const fut=typeof isFut==='function'&&isFut();t.push(p.llSame>=2?({anc:'A royal scribe notices the same name turning up in old records, again and again.',med:'A church clerk notices the same name in the parish records, again and again, across far too many years.',c19:'A newspaper clerk finds an old clipping with your name in it, from decades ago. People start asking questions.',c50:'Your name matches an old file at a government office. Someone flags it.'}[p.era]||(fut?'An automatic records scan flags your name. It has shown up too many times.':'Someone searches your name online and finds old records going back far too long. The government takes notice.')):'Keeping the same name is a little risky. If you do it too often, someone will notice.')}
   p.oldNames=p.oldNames||[];p.oldNames.push(old);p.ids=(p.ids||0)+1;p.name=f.n;if(p.last)p.last=surname(p.nk,p.g,p.era)||p.last;p.town=town;m.moved=1;m.idStart=st.age;m.heat=Math.max(0,(m.heat||0)-25);
   const n=partner();
-  for(const x of st.npcs){if(!x.met||x.dead)continue;if(f.w==='partner'&&n&&x.id===n.id)continue;const knows=(f.w==='friend'&&bestFriend()&&x.id===bestFriend().id);if(!x.far){x.far=1;x.farFrom=from}x.meter=cl(x.meter-(knows?5:20));if(knows){x.kn=1;x.pen=1}else x.thinkDead=1}
+  for(const x of st.npcs){if(!x.met||x.dead)continue;if(f.w==='partner'&&n&&x.id===n.id)continue;const knows=f.who?f.who.includes('n:'+x.id):(f.w==='friend'&&bestFriend()&&x.id===bestFriend().id);if(!x.far){x.far=1;x.farFrom=from}x.meter=cl(x.meter-(knows?5:20));if(knows){x.kn=1;x.pen=1}else x.thinkDead=1}
   if(n&&p.rs&&f.w!=='partner'){n.widow=1;n.rom=0;p.partner=null;p.rs=null;t.push(`${n.first} mourns you, believing you are gone. That is the hardest part of all.`)}
   else if(n&&f.w==='partner')t.push(`${n.first} comes with you, carrying your secret. The two of you start again, side by side.`);
-  for(const k of p.kids||[])if(!k.dead&&f.w!=='kids')k.thinkDead=1;
+  for(const k of p.kids||[])if(!k.dead&&!(f.who?f.who.includes('kid:'+p.kids.indexOf(k)):f.w==='kids'))k.thinkDead=1;
+  if(f.who){for(const [i,s] of (p.sibs||[]).entries())if(!s.dead&&!f.who.includes('sib:'+i))s.thinkDead=1;for(const k of ['mom','dad'])if(p[k]&&!p[k].dead&&!f.who.includes(k))p[k].thinkDead=1;
+   const told=f.who.filter(x=>x!=='partner').length;if(told)t.push(told===1?'One person who loves you knows the truth, and keeps your secret.':`${told} people who love you know the truth, and keep your secret.`)}
   if(f.l==='money')p.coins=Math.floor(p.coins/4);else p.coins=Math.floor(p.coins*.7);
   if(p.biz&&typeof bizVal==='function'){const v=bizVal(),bn=p.biz.n;bump('coins',v);log(`Sold ${bn} for ${v} coins before your "death".`);p.biz=null;p.llBiz=(p.llBiz||0)+1;
    if(p.llBiz>=2){gov(6*(p.llBiz-1));const fut=typeof isFut==='function'&&isFut();t.push(`You quietly sell ${bn} for ${v} coins just before you "die". `+({anc:'Traders in the market start to whisper. Why do shop owners keep selling up right before they die?',med:'A guild master notices a strange pattern: owners who sell their shops, then die a week later.',c19:'A newspaper man notices that business owners keep selling up just before they pass away. He starts digging.',c50:'A tax office clerk spots it: another business sold right before the owner died. It goes in a file.'}[p.era]||(fut?'A records program flags it: business sold, then the owner died. The same pattern, again.':'Someone online notices a pattern of businesses sold right before their owners died. The government takes notice.')))}
