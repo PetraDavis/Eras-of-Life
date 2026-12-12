@@ -524,9 +524,9 @@ function govWho(){if(futB())return'the Special Beings Office';if(futD())return'g
 function govPlace(){if(futB())return'a bright, clean Special Beings Office center';if(futD())return'a locked government facility';return{anc:'a cell beneath the palace',med:'a cold tower room in the church',c19:'a locked room in an unmarked government building',c50:'a secret base out in the desert',mod:'a hidden lab with no windows'}[st.p.era]||'a secret place'}
 function gov(v){const m=mg();if(!m||!v)return;const f=['wechuge','aracinia','starborn'].includes(m.sp)?1.5:m.sp==='storm'?1.3:['dryad','angel'].includes(m.sp)?.6:1;if(v>0)v=Math.round(v*f);m.gov=cl((m.gov||0)+v);if(Math.abs(v)>=3)D.push([`Government attention ${v>0?'+':''}${v}`,v<0])}
 const _heatG=heat;
-heat=function(v){_heatG(v);if(v>=8&&(spKnown()||hasGift()))gov(Math.round(v*.5))};
+heat=function(v){_heatG(v);if(v>0&&(spKnown()||hasGift()))gov(Math.max(1,Math.round(v*.4)))};
 const _magicYearG=magicYear;
-magicYear=function(){_magicYearG();const m=mg();if(!m)return;if(m.gov>0)m.gov=Math.max(0,m.gov-3);if(m.govJob&&st.age>=16){bump('coins',3);bump('happy',-3);if(st.age>=5)st.msg=(st.msg||[]).concat([`You still work secretly for ${govWho()}, helping them find magical people. The pay is good, but it feels wrong.`])}};
+magicYear=function(){_magicYearG();const m=mg();if(!m)return;if(m.gov>0)m.gov=Math.max(0,m.gov-2);if(m.govJob&&st.age>=16){bump('coins',3);bump('happy',-3);if(st.age>=5)st.msg=(st.msg||[]).concat([`You still work secretly for ${govWho()}, helping them find magical people. The pay is good, but it feels wrong.`])}};
 const govOk=()=>mg()&&(spKnown()||hasGift())&&!st.gc;
 const GOVEV=[
 {id:'g_rumor',w:4,ages:[10,600],era:MAGIC_ERAS,ok:()=>govOk()&&mg().gov>=20&&mg().gov<40&&!st.done['gr'+st.year],h:'Strange rumors',
