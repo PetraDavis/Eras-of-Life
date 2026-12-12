@@ -4579,6 +4579,14 @@ const _magicPanelHN=magicPanel;
 magicPanel=function(){let h=_magicPanelHN();const m=mg();if(!h||!m)return h;h=h.replace(/<li><span class="n">Government attention<\/span>.*?<\/li>/,'');
  const hh=hn();if(hh&&hh.spot){const k=hKid();h=h.replace('</ul>',()=>`<li><span class="n">Hunter</span><div class="s">${esc(k?`${k.n}, a hunter-in-training`:`${hh.n}, the ${hh.role}`)}</div></li></ul>`)}
  if(spKnown()||hasGift()){const g=m.gov||0;h=h.replace('</section>',()=>`<div class="fm" style="margin-top:8px">${esc(govBarN())}: ${esc(govStage(g))}<div class="bar"><i style="width:${g}%;background:var(--bad)"></i></div>${g}</div></section>`)}return h};
+// ===== HUNTERS WHO COME BEFORE YOU KNOW (Petra 2026-12-12): a grown-up hunter can move into your life once your clues start showing, and quietly watch. Suspicion stays capped (hCap) and they cannot make their final move until you know what you are.
+EV.push({id:'h_early',get w(){const m=mg();return m&&m.clues?Math.min(4,m.clues.length):1},ages:[6,25],era:MAGIC_ERAS,ok:()=>{const m=mg();return m&&m.sp&&!spKnown()&&!hasGift()&&!hn()&&!st.gc&&(m.clues||[]).length>=2&&!st.done['he'+Math.floor(st.year/3)]},h:'A new face',
+ t:()=>{st.done['he'+Math.floor(st.year/3)]=1;const h=hNew(0);h.early=1;const s=h.g==='girl'?'she':'he';
+  return[`There is a ${h.role} in town: ${h.n}. ${cap(s)} is warm and friendly with everyone.`,`But you keep catching ${h.n} looking at you. Just you. Once, you see ${s==='she'?'her':'him'} write something in a little notebook right after you walk past.`,'You have no idea why anyone would care about you that much.']},
+ c:()=>[['Say hello','Be polite',()=>{if(pr(.5)){heat(-2);return['You chat for a minute. They are nice enough. Maybe you imagined it.']}hHeat(3);return['They ask you a lot of questions. Where you were born. If you ever feel strange. If you sleep well. It is a weird conversation.']}],
+  ['Keep your head down','Something feels off',()=>{heat(-1);if(pr(.3+TL('perc')/150))hn().spot=1;return[hn().spot?'You stay out of their way. You cannot explain it, but something about them gives you chills.':'You keep to yourself. It is probably nothing.']}]]});
+EVM.h_early=EV[EV.length-1];
+const _bsHE=beginSeason;beginSeason=function(){_bsHE();const h=hn();if(h&&h.early&&!h.clicked&&spKnown()&&st.sc&&st.sc.t){h.clicked=1;h.spot=1;st.sc.t.push(`Suddenly it all makes sense. The ${h.role}, ${h.n}, all those questions and that little notebook... ${h.g==='girl'?'She':'He'} is a hunter, and ${h.g==='girl'?'she':'he'} has been watching you for a long time.`)}};
 // ===== THE FUTURE ERA (around 2150): Bright or Dark (or Random, found out while growing up)
 // A future life is stored as era 'mod' with p.fut='b'|'d', so every modern system works. Era tables return
 // future versions through getters only for future lives. Older saves (no p.fut) are never touched.
