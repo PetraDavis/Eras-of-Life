@@ -1,5 +1,5 @@
 // ===== STORMKIN, sky spirits (Petra 2026-12-12). Working name: change STORMN to rename everywhere. Key 'storm'. Loads after spbehave.js.
-const STORMN='Stormkin';
+const STORMN='Tempestari';
 SP.storm={n:STORMN,a:'one of the',lv:[52,66],sty:['mysterious'],life:150,ageless:1,
  birth:'You are born in the middle of the biggest thunderstorm anyone can remember. The moment you cry for the first time, the thunder stops.',
  kid:['You love thunderstorms. While everyone else hides, you press your face to the window and watch the lightning.','You give everyone little static shocks when you touch them. The other kids call you "Zap."','The weather seems to follow your mood. On your worst days, it always seems to rain.'],

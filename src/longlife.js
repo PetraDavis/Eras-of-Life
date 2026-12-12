@@ -79,10 +79,14 @@ Object.assign(A,{
   else{f.ok=0;gov(20);heat(12);t.push('But the plan gets messy. They never find a body, and somebody saw a person who looked a lot like you on the road the next day. The authorities open a file.')}
   if(k==='money'){t.push('Your family gets almost everything you had.');bump('fam',4)}else if(k==='letter'){t.push(f.w==='none'?'You leave a letter, to be found later, saying how much you loved them all, without telling them the truth.':'You leave a long letter for the ones who know, and a short, loving one for everyone else.')}
   const pool=NAMES[p.nk][p.g==='girl'?'g':'b'].filter(x=>x!==p.name);const nm=[];for(let i=0;i<10&&nm.length<3;i++){const x=R(pool);if(!nm.includes(x))nm.push(x)}
-  scene('A new name',t.concat(['Now you need a new name for your new life.']),[...nm.map(x=>({t:x,s:'Start fresh',a:'llN',d:x})),{t:`Keep "${p.name}"`,s:'Just a new family name',a:'llN',d:p.name}])},
+  scene('A new name',t.concat(['Now you need a new name for your new life.']),[...nm.map(x=>({t:x,s:'Start fresh',a:'llN',d:x})),{t:'Make up your own name',s:'Type any name you like',a:'llCustom'},{t:`Keep "${p.name}"`,s:(p.llSame?'Risky. People may connect the names':'Just a new family name'),a:'llN',d:p.name}])},
+ llCustom(){scene('A new name',['Type the name you want for your new life.'],[{t:'Back',s:'Pick from the list instead',a:'llBackN'}]);setTimeout(llInput,0)},
+ llBackN(){const p=st.p;const pool=NAMES[p.nk][p.g==='girl'?'g':'b'].filter(x=>x!==p.name);const nm=[];for(let i=0;i<10&&nm.length<3;i++){const x=R(pool);if(!nm.includes(x))nm.push(x)}
+  scene('A new name',['Now you need a new name for your new life.'],[...nm.map(x=>({t:x,s:'Start fresh',a:'llN',d:x})),{t:'Make up your own name',s:'Type any name you like',a:'llCustom'},{t:`Keep "${p.name}"`,s:(p.llSame?'Risky. People may connect the names':'Just a new family name'),a:'llN',d:p.name}])},
  llN(x){const p=st.p,f=st.llf;f.n=x;const ts=(cty().t||[]).filter(y=>y!==p.town);const L=[];for(let i=0;i<10&&L.length<3&&ts.length;i++){const y=R(ts);if(!L.includes(y))L.push(y)}if(!L.length)L.push(p.town);
   scene('A new home',['Where will your new life begin? It has to be somewhere nobody knows your face.'],L.map(y=>({t:y,s:'Start over here',a:'llT',d:y})))},
  llT(town){const p=st.p,m=mg(),f=st.llf,t=[],old=fullName(p.name,p.last,p.nk),from=p.town;st.energy=Math.max(0,st.energy-1);
+  const reuse=f.n===p.name||(p.oldNames||[]).some(x=>x.split(' ').includes(f.n));if(reuse){p.llSame=(p.llSame||0)+1;gov(5*p.llSame);const fut=typeof isFut==='function'&&isFut();t.push(p.llSame>=2?({anc:'A royal scribe notices the same name turning up in old records, again and again.',med:'A church clerk notices the same name in the parish records, again and again, across far too many years.',c19:'A newspaper clerk finds an old clipping with your name in it, from decades ago. People start asking questions.',c50:'Your name matches an old file at a government office. Someone flags it.'}[p.era]||(fut?'An automatic records scan flags your name. It has shown up too many times.':'Someone searches your name online and finds old records going back far too long. The government takes notice.')):'Keeping the same name is a little risky. If you do it too often, someone will notice.')}
   p.oldNames=p.oldNames||[];p.oldNames.push(old);p.ids=(p.ids||0)+1;p.name=f.n;if(p.last)p.last=surname(p.nk,p.g,p.era)||p.last;p.town=town;m.moved=1;m.idStart=st.age;m.heat=Math.max(0,(m.heat||0)-25);
   const n=partner();
   for(const x of st.npcs){if(!x.met||x.dead)continue;if(f.w==='partner'&&n&&x.id===n.id)continue;const knows=(f.w==='friend'&&bestFriend()&&x.id===bestFriend().id);if(!x.far){x.far=1;x.farFrom=from}x.meter=cl(x.meter-(knows?5:20));if(knows){x.kn=1;x.pen=1}else x.thinkDead=1}
@@ -90,6 +94,9 @@ Object.assign(A,{
   else if(n&&f.w==='partner')t.push(`${n.first} comes with you, carrying your secret. The two of you start again, side by side.`);
   for(const k of p.kids||[])if(!k.dead&&f.w!=='kids')k.thinkDead=1;
   if(f.l==='money')p.coins=Math.floor(p.coins/4);else p.coins=Math.floor(p.coins*.7);
+  if(p.biz&&typeof bizVal==='function'){const v=bizVal(),bn=p.biz.n;bump('coins',v);log(`Sold ${bn} for ${v} coins before your "death".`);p.biz=null;p.llBiz=(p.llBiz||0)+1;
+   if(p.llBiz>=2){gov(6*(p.llBiz-1));const fut=typeof isFut==='function'&&isFut();t.push(`You quietly sell ${bn} for ${v} coins just before you "die". `+({anc:'Traders in the market start to whisper. Why do shop owners keep selling up right before they die?',med:'A guild master notices a strange pattern: owners who sell their shops, then die a week later.',c19:'A newspaper man notices that business owners keep selling up just before they pass away. He starts digging.',c50:'A tax office clerk spots it: another business sold right before the owner died. It goes in a file.'}[p.era]||(fut?'A records program flags it: business sold, then the owner died. The same pattern, again.':'Someone online notices a pattern of businesses sold right before their owners died. The government takes notice.')))}
+   else t.push(`You quietly sell ${bn} for ${v} coins just before you "die". Nobody thinks twice about it this time.`)}
   p.repu={nice:15,pop:5,trouble:0};if(p.career){log('Left your job when you disappeared.');p.career=null}
   log(`"Died" as ${old}${f.ok?'':' (the plan went messy)'}, and became ${fullName(p.name,p.last,p.nk)} in ${town}.`);
   if(f.ok&&m)m.fakeRec=(m.fakeRec||0)+1;
@@ -103,3 +110,8 @@ const _renderEndLL=renderEnd;
 renderEnd=function(){_renderEndLL();const p=st.p;const dl=document.querySelector('#app .facts');if(!dl)return;
  if(p.oldNames&&p.oldNames.length)dl.insertAdjacentHTML('beforeend',`<div><dt>Other lives</dt><dd>${esc(`Faked your death ${p.oldNames.length} time${p.oldNames.length>1?'s':''}. Once known as ${p.oldNames.join(', then ')}`)}</dd></div>`);
  if(p.llHeir)dl.insertAdjacentHTML('beforeend',`<div><dt>Kept forever</dt><dd>${esc(p.llHeir)}</dd></div>`)};
+
+function llInput(){const box=document.querySelector('#app .story');if(!box||box.querySelector('#llname'))return;const d=document.createElement('div');d.className='fld';d.style.margin='10px 0';
+ d.innerHTML='<input id="llname" maxlength="20" placeholder="New first name" style="padding:8px;font-size:1em;width:60%"> <button class="ch main" id="llok" style="display:inline-block;width:auto">Use this name</button>';box.appendChild(d);
+ const go=()=>{const v=(document.getElementById('llname').value||'').replace(/[<>"&]/g,'').trim();if(!v)return;act('llN',v.charAt(0).toUpperCase()+v.slice(1))};
+ document.getElementById('llok').addEventListener('click',go);document.getElementById('llname').addEventListener('keydown',e=>{if(e.key==='Enter')go()});document.getElementById('llname').focus()}
