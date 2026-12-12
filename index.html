@@ -4406,6 +4406,16 @@ const _bsST=beginSeason;beginSeason=function(){_bsST();const p=st.p;if(!p||!p.st
  if(!(cr.love&&cr.love.o===r.id))return;if(pr(.45)){cr.love=null;if(p.partner&&p.rs&&p.rs!=='dating')return;const old=st.sc.t;evScene('rv_back',{cr:cr.id,r:r.id});st.sc.t.unshift(...old)}else if(pr(.3)){cr.love=null;st.msg=st.msg||[];st.msg.push(`You hear ${cr.first} and ${r.first} broke up. Apparently ${r.first} got bored once there was nobody left to compete with.`)}};
 // the old one-time teen version is replaced by this
 if(EVM.x_crush)EVM.x_crush.ok=()=>false;
+// ===== fix: people could share the same id after someone was removed from the list, so the game mixed them up
+function npcUid(){let m=0;for(const x of st.npcs){const v=parseInt(String(x.id).slice(1));if(v>m)m=v}return'n'+(m+1)}
+const _mkU=makeNPC;makeNPC=function(){const n=_mkU.apply(this,arguments);if(n&&st.npcs.some(x=>x!==n&&x.id===n.id))n.id=npcUid();return n};
+function npcRepair(){const p=st.p;if(!p||!st.npcs)return;const seen=new Set();for(const x of st.npcs){if(seen.has(x.id))x.id=npcUid();seen.add(x.id)}
+ // the same person listed twice (partner + friend): merge into one, so time with either counts for both
+ const main=[p.partner,p.date].filter(Boolean).map(npc).filter(Boolean);
+ for(const m of main)for(const x of st.npcs)if(x!==m&&x.met&&!x.merged&&x.n===m.n){m.meter=Math.max(m.meter||0,x.meter||0);if(x.kn)m.kn=1;if(x.trust)m.trust=1;x.merged=1;x.met=0;x.far=1}
+ if(p.lostLove&&!p.partner)for(const x of st.npcs)if(!x.dead&&x.n===p.lostLove&&x.met){x.dead=1;x.rom=0}}
+const _nyU=newYear;newYear=function(){try{npcRepair()}catch(e){}return _nyU.apply(this,arguments)};
+const _bsU=beginSeason;beginSeason=function(){try{npcRepair()}catch(e){}return _bsU.apply(this,arguments)};
 // ===== LONG LIVES: outliving a human partner, faking your death, starting a new life (Petra approved 2026-12-12). Loads after hangout.js.
 const llLong=()=>!!(mg()&&lifeBonus()>=30);
 const llHuman=n=>!!(n&&!n.sp);
@@ -5697,6 +5707,13 @@ const dangerPick=()=>{const p=st.p,m=p&&p.mg;if(!m||p.jailT>0||st.gc||!(spKnown(
  for(const [id,f] of DGR){const e=EVM[id];if(!e)continue;try{if(e.era&&!e.era.includes(p.era))continue;if(e.ages&&(st.age<e.ages[0]||st.age>e.ages[1]))continue;if(e.once&&st.done[id])continue;if(e.ok&&!e.ok())continue;
   if(!pr(Math.min(.9,f(m)*yb)))continue;const c=e.ctx?e.ctx():null;if(e.ctx&&!c)continue;return [id,c]}catch(err){}}return null};
 const _endSDG=A.endS;A.endS=function(){const d=dangerPick();if(d){st.lastEv=d[0];evScene(d[0],d[1]);return}return _endSDG.apply(this,arguments)};
+
+// ===== "IGNORE IT" on sighting moments (Petra 2026-12-12): no effort and no failed cover-up, but a small rise, and the rumor may grow.
+const IGN={m_caught:'h',fu_mgseen:'h',sp_tellseen:'h',m_photo:'h',m_noage:'g',h_test:'h',gv_small:'g',hn_small:'h'};
+for(const id in IGN){const e=EVM[id];if(!e||!e.c)continue;const _c=e.c;e.c=function(c){const o=_c.apply(this,arguments)||[];if(o.some(x=>/^(ignore|let it|leave it|carry on|it is (just|probably))/i.test(x[0])))return o;
+ return o.concat([['Ignore it','Do nothing and hope it blows over',()=>{if(IGN[id]==='g')gov(2);else heat(3);const n=c&&c.n!=null?npc(c.n):null;
+  if(pr(.3)){const L=known().filter(x=>!x.kn&&!x.sp&&x!==n);const w=L.length?R(L):null;if(w){w.sus=1;return[`You let it go. But the story gets passed around, and now ${w.first} is looking at you a little differently too.`]}}
+  if(n&&!n.kn&&!n.sp)n.sus=1;return['You let it go and act like nothing happened. Maybe it will blow over. Maybe not.']}]])}}
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},

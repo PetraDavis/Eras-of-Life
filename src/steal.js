@@ -54,3 +54,13 @@ const _bsST=beginSeason;beginSeason=function(){_bsST();const p=st.p;if(!p||!p.st
  if(!(cr.love&&cr.love.o===r.id))return;if(pr(.45)){cr.love=null;if(p.partner&&p.rs&&p.rs!=='dating')return;const old=st.sc.t;evScene('rv_back',{cr:cr.id,r:r.id});st.sc.t.unshift(...old)}else if(pr(.3)){cr.love=null;st.msg=st.msg||[];st.msg.push(`You hear ${cr.first} and ${r.first} broke up. Apparently ${r.first} got bored once there was nobody left to compete with.`)}};
 // the old one-time teen version is replaced by this
 if(EVM.x_crush)EVM.x_crush.ok=()=>false;
+// ===== fix: people could share the same id after someone was removed from the list, so the game mixed them up
+function npcUid(){let m=0;for(const x of st.npcs){const v=parseInt(String(x.id).slice(1));if(v>m)m=v}return'n'+(m+1)}
+const _mkU=makeNPC;makeNPC=function(){const n=_mkU.apply(this,arguments);if(n&&st.npcs.some(x=>x!==n&&x.id===n.id))n.id=npcUid();return n};
+function npcRepair(){const p=st.p;if(!p||!st.npcs)return;const seen=new Set();for(const x of st.npcs){if(seen.has(x.id))x.id=npcUid();seen.add(x.id)}
+ // the same person listed twice (partner + friend): merge into one, so time with either counts for both
+ const main=[p.partner,p.date].filter(Boolean).map(npc).filter(Boolean);
+ for(const m of main)for(const x of st.npcs)if(x!==m&&x.met&&!x.merged&&x.n===m.n){m.meter=Math.max(m.meter||0,x.meter||0);if(x.kn)m.kn=1;if(x.trust)m.trust=1;x.merged=1;x.met=0;x.far=1}
+ if(p.lostLove&&!p.partner)for(const x of st.npcs)if(!x.dead&&x.n===p.lostLove&&x.met){x.dead=1;x.rom=0}}
+const _nyU=newYear;newYear=function(){try{npcRepair()}catch(e){}return _nyU.apply(this,arguments)};
+const _bsU=beginSeason;beginSeason=function(){try{npcRepair()}catch(e){}return _bsU.apply(this,arguments)};
