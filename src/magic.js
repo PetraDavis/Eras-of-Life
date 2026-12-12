@@ -575,3 +575,30 @@ const _renderEndG=renderEnd;
 renderEnd=function(){_renderEndG();const m=mg();if(!m||!m.govRec)return;const dl=document.querySelector('#app .facts');if(dl)dl.insertAdjacentHTML('beforeend',`<div><dt>The government</dt><dd>${esc(m.govRec)}</dd></div>`)};
 const _magicPanelG=magicPanel;
 magicPanel=function(){const h=_magicPanelG();const m=mg();if(!h||!m||!(m.gov>=15))return h;return h.replace('</ul>',()=>`<li><span class="n">Government attention</span><div class="s">${m.gov>=65?'Very high. They are coming':m.gov>=40?'High. You are being watched':'Rumors are spreading'}</div></li></ul>`)};
+// ===== subtle clues before the reveal (real for hidden species, sometimes fake for regular kids)
+const SUBTLE={
+ elf:['You can hear a conversation from across the yard, clear as anything.','The herbs on the windowsill grow twice as well since you started watering them.','Everyone else is sick this winter. You never even sniffle.'],
+ fae:['A stray dog follows you halfway home, tail wagging.','Little kids always want to hold your hand.','You find a coin on the path, then another. Your luck is strangely good lately.','Honey cakes taste better to you than anything else in the world.'],
+ dwarf:['You carry a load that makes grown-ups raise their eyebrows.','You collect pretty stones and could stare into a cave for hours.','You fix a broken toy without even thinking about it.'],
+ vampire:['You are sleepy all day and wide awake at night.','You got sunburned again after barely an hour outside.','Your hands are always cold, even by the fire.','You can see in the dark better than anyone you know.'],
+ merfolk:['You swim like you were born in the water.','You are always thirsty, no matter how much you drink.','You dream about the sea again, deep blue and singing.'],
+ giant:['You grow so fast this season that none of your clothes fit.','You accidentally snap a wooden spoon in half.','Your cup cracks in your hand. You were barely squeezing it.'],
+ dryad:['Flowers seem to bloom wherever you sit for a while.','You only ever feel completely calm in the woods.'],
+ demon:['You always feel warm, even in winter.','A candle flickers wildly when you walk past it.','A visitor seems uneasy around you and keeps glancing your way.'],
+ angel:['People tell you things they never tell anyone else. They just trust you.','You scraped your knee yesterday, and today it is already healed.','People say you have a calm way about you.'],
+ wechuge:['You love the coldest winter days more than anyone.','You had a strange, hungry dream again, of walking through deep snow.','Your moods come and go like storms.'],
+ aracinia:['You climb to the top of the tallest tree like it is nothing.','Someone says your eyes seem big and deep.','A spider walks across your hand. Spiders never bite you.']
+};
+const hiddenSp=()=>{const m=mg();return m&&m.sp&&!m.known?m.sp:null};
+const _beginSeasonC=beginSeason;
+beginSeason=function(){_beginSeasonC();const m=mg();if(!m||!st.sc||st.age<5||st.age>17)return;const h=hiddenSp();
+ if(h&&pr(st.age>=10?.25:.12)){const l=R(SUBTLE[h]);st.sc.t.push(l);if(!m.clues.includes(l)&&m.clues.length<12)m.clues.push(l)}
+ else if(!m.sp&&pr(.04))st.sc.t.push(R(SUBTLE[R(Object.keys(SUBTLE))]))};
+const CEV=[{id:'m_notice',w:3,ages:[5,16],era:MAGIC_ERAS,ok:()=>{const m=mg();return m&&!m.known&&!st.done['mn'+st.year]&&(hiddenSp()||pr(.25))},h:'Someone notices',
+ ctx:()=>({who:R(['grandma','doctor','kid']),real:!!hiddenSp(),sp:hiddenSp()||R(Object.keys(SUBTLE))}),
+ t:c=>{st.done['mn'+st.year]=1;const who={grandma:`Your grandmother holds your face in her hands. "You have old eyes," she says quietly. "Just like my own grandmother did."`,doctor:`At a checkup, the ${st.p.era==='anc'||st.p.era==='med'?'healer':'doctor'} frowns and checks something twice. "Hm. Unusual," ${R(['she','he'])} mutters, but does not explain.`,kid:`At ${st.p.school?'recess':'play'}, a kid points at you. "You're weird. You're not like the rest of us." Everyone laughs, but it sticks with you.`}[c.who];return[who,R(SUBTLE[c.sp])]},
+ c:c=>[['Ignore it','Probably nothing',()=>['You shrug it off. Probably nothing. Probably.']],
+  ['Ask your parents','They might know something',()=>{if(c.real&&pr(.5)){bump('fam',2);return['Your parents share a look. "There are old stories in our family," your mother says carefully. "When you are older." That is all she will say.']}return['"You are just you, and we love you," your father says, a little too quickly. You can not tell if he is hiding something.']}],
+  ['Look it up in old books','Do some research',()=>{bump('smarts',2);if(c.real&&pr(.4+st.p.stats.smarts/300))return[`In a dusty old book, you find stories about the ${SP[c.sp].n}. Some of it sounds a lot like you. You close the book fast, heart pounding.`];return[c.real?'You read for hours, but nothing quite fits. Maybe you are imagining things.':`You find a story about the ${SP[c.sp].n} that seems to fit, but then you notice lots of things that do not fit at all. Maybe it is nothing.`]}],
+  ['Ask the strange old neighbor','She knows things',()=>{if(c.real){if(!mg().clues.includes('neighbor'))mg().clues.push('neighbor');return['The old woman next door smiles a knowing smile. "There is more to you than people see, little one. When the time comes, you will know." She gives you a cookie and shuts the door.']}return['The strange old neighbor squints at you for a long time. "No," she says finally. "You are just a regular child. A good one, though." She gives you a cookie.']}]]}];
+EV.push(...CEV);for(const e of CEV)EVM[e.id]=e;

@@ -7,7 +7,7 @@ F="$F royal.js beauty.js health.js rivals.js admire.js fdate.js kids.js travel.j
 [ -f holidays.js ] && F="$F holidays.js"
 [ -f hobbies2.js ] && F="$F hobbies2.js"
 [ -f women.js ] && F="$F women.js"
-for x in friends2 pets family2 diff voice2 notes work2 fdeath; do [ -f $x.js ] && F="$F $x.js"; done
+for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout; do [ -f $x.js ] && F="$F $x.js"; done
 [ -f future.js ] && F="$F future.js"
 F="$F render.js"
 { echo '{'; cat $F; echo '}'; } > /tmp/g2.js && node --check /tmp/g2.js || exit 1
