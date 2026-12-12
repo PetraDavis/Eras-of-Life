@@ -1395,7 +1395,7 @@ const EVA=[
 EV.push(...EVA);for(const e of EVA)EVM[e.id]=e;
 // ===== LOVE, FAMILY, OLD AGE, DEATH
 const partner=()=>st.p.partner&&npc(st.p.partner);
-const kidsOf=()=>(st.p.kids||[]).map(k=>({...k,age:st.age-k.b}));
+const kidsOf=()=>(st.p.kids||[]).filter(k=>!k.thinkDead).map(k=>({...k,age:st.age-k.b}));
 const SPOUSE=n=>n.g==='girl'?'wife':'husband';
 function loveActs(){const p=st.p,o=[],pt2=partner();
  if(!pt2){o.push({t:'Look for love',s:'Meet someone special',a:'loveLook'})}
@@ -2835,7 +2835,7 @@ function farify(keepBest){const p=st.p,bf=bestFriend(),t=[];p.home0=p.home0||{to
   if(n.id===p.crush)p.crush=null;if(p.adm&&p.adm.id===n.id)p.adm=null}
  if(bf){bf.pen=keepBest||st.adult?1:0;t.unshift(keepBest||st.adult?`${bf.first} hugs you goodbye. "Promise you will write?" You promise.`:`You wave goodbye to ${bf.first} from the ${{anc:'cart',med:'cart',c19:'wagon',c50:'back seat of the car',mod:'car window'}[p.era]}. You wonder if you will ever see ${P(bf).o} again.`)}
  if(n0)log(`Left ${n0} friends behind in ${from}.`);p.newPlace=1;return t}
-const farList=()=>st.npcs.filter(n=>n.far&&!n.dead&&!n.lost&&!(n.riv>=30));
+const farList=()=>st.npcs.filter(n=>n.far&&!n.dead&&!n.lost&&!n.thinkDead&&!(n.riv>=30));
 const KEEPW=()=>({anc:'Send messages with travelers',med:'Write letters to old friends',c19:'Write letters to old friends',c50:'Write letters and call old friends',mod:'Call and text old friends'}[st.p.era]);
 // kid moves (family decides)
 A.moveTown=function(keep){const p=st.p,t=farify(keep);p.town=st.nt;log(`Moved to ${p.town}.`);if(keep)bump('fam',2);else bump('happy',3);
@@ -2863,7 +2863,7 @@ function farPanel(){const L=farList();const lost=st.npcs.filter(n=>n.far&&n.lost
 // trips home and chance reunions
 const _tripMenuM=A.tripMenu;
 A.tripMenu=function(){_tripMenuM();const p=st.p,h=p.home0;if(h&&(h.town!==p.town||h.cn!==p.cn)&&st.sc){const c=h.cn===p.cn?4:12;st.sc.c.splice(st.sc.c.length-1,0,{t:`Visit your hometown, ${h.town}`,s:`${c} coins${p.coins<c?', not enough yet':''}`,a:p.coins>=c?'tripHome':'tripMenu'})}};
-A.tripHome=function(){const p=st.p,h=p.home0,c=h.cn===p.cn?4:12;st.energy--;bump('coins',-c);bump('happy',6);const f=st.npcs.filter(n=>n.far&&!n.dead&&n.farFrom===h.town&&!(n.riv>=30));const t=[`You go back to ${h.town}. The streets look smaller than you remember.`];
+A.tripHome=function(){const p=st.p,h=p.home0,c=h.cn===p.cn?4:12;st.energy--;bump('coins',-c);bump('happy',6);const f=st.npcs.filter(n=>n.far&&!n.dead&&!n.thinkDead&&n.farFrom===h.town&&!(n.riv>=30));const t=[`You go back to ${h.town}. The streets look smaller than you remember.`];
  if(f.length){for(const n of f){n.meter=cl(n.meter+12);n.lost=0}const b=f.sort((a,b)=>b.meter-a.meter)[0];t.push(`You find ${b.n}, and it is like no time has passed at all. You talk until it gets dark.`,f.length>1?`You catch up with ${f.length-1} other old friend${f.length>2?'s':''} too.`:'')}else t.push('Nobody you knew is still around. But it is good to see the old places.');
  afterAct('Going home',t)};
 const MVE=[
@@ -4225,7 +4225,7 @@ const WKEV=[
   ['Play dirty','Make them look bad',()=>{if(pr(.5)){j.perf=cl(j.perf+15);fbump(n,-20);if(st.p.repu)rbump('nice',-3);return['It works. But you do not feel great about it.']}j.perf=cl(j.perf-12);fbump(n,-20);return['Everyone finds out what you tried. It is humiliating.']}]]}},
 {id:'wk_layoff',w:1,once:0,ages:[18,70],ok:()=>wkOk()&&!['farm'].includes(job().k),h:'Bad times',t:()=>[{anc:'A bad harvest means there is not enough work for everyone.',med:'Times are hard, and the master cannot pay everyone.',c19:'The factory is losing money. They are letting people go.',c50:'The company is cutting jobs.',mod:'The company announces layoffs.',fut:'The company is replacing jobs with robots.',futd:'The Company is "restructuring". People are disappearing from their desks.'}[wkEra()]],
  c:()=>{const j=job();return[['Hope for the best','Fingers crossed',()=>{if(j.perf>=50||pr(.5)){return['You keep your job. Some of your coworkers are not so lucky.']}const c=wkC();log(`Laid off as a ${title(c,j.lvl)}.`);st.p.career=null;bump('happy',-8);return['You are laid off. It was not your fault, but it still hurts.']}],['Volunteer to leave','With a little money',()=>{const c=wkC();bump('coins',ri(3,8));log(`Took a payout and left the job as a ${title(c,j.lvl)}.`);st.p.career=null;return['You take the payout and leave. Time for something new.']}]]}},
-{id:'wk_retvisit',w:4,once:0,ages:[55,110],ok:()=>!!st.p.retired&&st.npcs.some(n=>n.kind==='work'&&!n.dead&&n.meter>=30),h:'Old coworkers',t:()=>{const n=R(st.npcs.filter(n=>n.kind==='work'&&!n.dead&&n.meter>=30));return[`${n.first} from your old job comes to visit. "It is just not the same without you."`]},
+{id:'wk_retvisit',w:4,once:0,ages:[55,110],ok:()=>!!st.p.retired&&st.npcs.some(n=>n.kind==='work'&&!n.dead&&!n.thinkDead&&n.meter>=30),h:'Old coworkers',t:()=>{const n=R(st.npcs.filter(n=>n.kind==='work'&&!n.dead&&!n.thinkDead&&n.meter>=30));return[`${n.first} from your old job comes to visit. "It is just not the same without you."`]},
  c:()=>[['Catch up','Talk about old times',()=>{bump('happy',5);return['You laugh about the old days for hours.']}],['Go back part-time','Just a little',()=>{bump('coins',ri(3,6));bump('happy',3);return['You help out a few days a week. It feels good to be useful.']}]]}];
 EV.push(...WKEV);for(const e of WKEV)EVM[e.id]=e;
 // ===== FRIENDS CAN PASS AWAY. Mostly old age; rarely illness or accidents (more in older eras). Close friends get a goodbye scene.
@@ -4265,7 +4265,7 @@ function hgAct(n){const b=hgBr(),p=st.p;if(typeof isFut==='function'&&isFut())re
  if(HGWILD.includes(n.pers))l=l.concat(b==='kid'?['explore somewhere you are NOT supposed to go']:b==='teen'?['sneak out after dark']:['try something a little reckless']);
  if(n.hob&&typeof TAL!=='undefined'&&TAL[n.hob]&&pr(.3))return`do ${TAL[n.hob].toLowerCase()} together`;
  return R(l)}
-function hgKids(){return (st.p.kids||[]).filter(k=>!k.dead&&st.age-k.b<10)}
+function hgKids(){return (st.p.kids||[]).filter(k=>!k.dead&&!k.thinkDead&&st.age-k.b<10)}
 const HGASK={kid:n=>R([`${n.first} runs up to you. "Wanna come over Saturday? We could %A!"`,`${n.first} slips you a note: "Come play? We can %A."`]),teen:n=>R([`${n.first} catches you after class. "Hey, want to %A this weekend?"`,`"We should %A," ${n.first} says. "You in?"`]),adult:n=>R([`${n.first} gets in touch. "It has been too long! Want to %A?"`,`"Are you free this week?" ${n.first} asks. "Let's %A."`])};
 const HGEV=[{id:'hg_inv',w:0,kind:'menu',get h(){return'An invitation'},
  t:c=>{const n=npc(c.n),b=hgBr();if(c.v==='want')return[R([`${n.first} suddenly wants to hang out. "Come over! Oh, and bring your homework. And maybe a few coins?"`,`${n.first} invites you over, being extra sweet. You get the feeling ${P(n).s} wants something.`])];
@@ -4339,7 +4339,7 @@ function kStay(k,e,t){const fe=typeof isFut==='function'&&isFut()?'fut':e;const 
  else{log(`${k.n} grew up and moved away.`);t.push(`${k.n} grows up and moves away to become a ${k.job}. The house feels quiet.`)}}
 // yearly: kids at home help out and may move out later; nearby kids visit
 const _nyKS=newYear;newYear=function(){_nyKS.apply(this,arguments);const p=st.p;if(!p||st.dead)return;
- for(const k of p.kids||[]){if(k.dead||!k.out)continue;const a=st.age-k.b;
+ for(const k of p.kids||[]){if(k.dead||k.thinkDead||!k.out)continue;const a=st.age-k.b;
   if(k.home){k.bond=cl((k.bond||60)+1);if(st.age>=60&&pr(.4)){bump('health',1);if(pr(.3)){st.msg=st.msg||[];st.msg.push(`${k.n} helps take care of you around the house.`)}}
    if((k.wed&&pr(.35))||(a>=26&&pr(.12))){k.home=0;k.near=pr(.6)?1:0;log(`${k.n} moved out${k.near?' to a place nearby':''}.`)}}
   else if(k.near){if(pr(.5)){k.bond=cl((k.bond||60)+1);bump('happy',1)}if(pr(.03)){k.near=0;log(`${k.n} moved further away.`)}}
@@ -5389,6 +5389,14 @@ const ppFix=n=>{if(n&&n.sp&&n.ppV&&!n.ppSet){n.ppSet=1;if(SPPERS[n.sp]&&pr(.8))n
 const _makeNPCPP=makeNPC;makeNPC=function(kind){const n=_makeNPCPP(kind);n.ppV=1;ppFix(n);return n};
 const _meetNPCPP=meetNPC;meetNPC=function(n){ppFix(n);return _meetNPCPP.apply(this,arguments)};
 const _bsPP=beginSeason;beginSeason=function(){_bsPP();if(st.npcs)for(const n of st.npcs)ppFix(n)};
+
+// ===== AFTER A FAKED DEATH (Petra 2026-12-12): people who think you are dead never reach out. Any event aimed at one of them is skipped.
+(function(){const tdId=v=>{if(typeof v==='string'||typeof v==='number'){const n=st.npcs.find(x=>x.id===v);return !!(n&&n.thinkDead)}return false};
+ const tdAny=c=>{if(!c||typeof c!=='object'||!st.p||!st.p.ids)return false;for(const k in c){const v=c[k];if(Array.isArray(v)?v.some(tdId):tdId(v))return true}return false};
+ for(const e of EV){if(!e.ctx||/^ll_/.test(e.id))continue;const f=e.ctx;e.ctx=function(){const c=f.apply(this,arguments);return tdAny(c)?null:c}}
+ if(EVM.o_grandkids){const o=EVM.o_grandkids.ok;EVM.o_grandkids.ok=()=>(!o||o())&&(st.p.kids||[]).some(k=>!k.dead&&!k.thinkDead)}
+ if(EVM.fd_kidscore){const o=EVM.fd_kidscore.ok;EVM.fd_kidscore.ok=()=>(!o||o())&&!((st.p.kids||[])[0]||{}).thinkDead}
+})();
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},
