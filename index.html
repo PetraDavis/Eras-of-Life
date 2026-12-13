@@ -6493,6 +6493,13 @@ const hkTeach=()=>{const h=hn();return !!(h&&h.id==null&&h.kidId&&/teacher|schoo
 {const _ny=newYear;newYear=function(){_ny.apply(this,arguments);if(!st.p||st.dead||!hkTeach())return;const h=hn(),k=npc(h.kidId),m=mg();if(k&&!k.dead&&k.hcrush&&((k.hlean||0)>.1||k.hally)&&m&&(m.heat||0)>10&&pr(.4)){m.heat=Math.max(0,m.heat-5);if(pr(.4)){st.msg=st.msg||[];st.msg.push(`You overhear ${k.first} arguing with ${P(k).p} parent outside school. "You are wrong about them. Just leave it." It goes quiet when they see you.`)}}}}
 // a hunter teacher's family turns up a bit more often (still rare)
 if(EVM.h_parkid){const e=EVM.h_parkid,w0=e.w;Object.defineProperty(e,'w',{get:()=>hn()&&/teacher|schoolmaster|governess|teaches the children|abbey school/i.test(hn().role||'')?w0*2:w0,configurable:true})}
+// ===== hidden hunters never show "Hunter danger +X" (Petra 2026-12-13): the danger still rises, quietly, while you have not spotted them
+const hQ=f=>{const was=st.hQuiet;st.hQuiet=1;try{return f()}finally{st.hQuiet=was}};
+{const _h=heat;heat=function(v){const n=D.length;const r=_h.apply(this,arguments);if(st.hQuiet)D.splice(n);return r}}
+{const quiet=()=>{const h=hn();return !h||!h.spot};
+ for(const id of ['h_young','h_famkid','h_practice','h_parkid','h_hang','h_hcq','h_note','h_probe','h_tclass','h_test','h_early','h_arrive']){const e=EVM[id];if(!e||!e.c)continue;const c0=e.c;
+  e.c=function(){const L=c0.apply(this,arguments);return Array.isArray(L)?L.map(o=>Array.isArray(o)&&typeof o[2]==='function'?[o[0],o[1],(...a)=>quiet()?hQ(()=>o[2](...a)):o[2](...a),...o.slice(3)]:o):L}}
+ const _bs=beginSeason;beginSeason=function(){const h=hn();if(h&&!h.spot&&(h.kidId||h.id!=null))return hQ(()=>_bs.apply(this,arguments));return _bs.apply(this,arguments)}}
 // ===== LOOKS LEVELS BRING MORE CRUSHES AND RIVALS (Petra 2026-12-13). 0 Plain, 1 Average, 2 Good-looking, 3 Beautiful, 4 Stunning
 const lkLv=()=>{const v=lk();return v>=84?4:v>=68?3:v>=50?2:v>=30?1:0};
 const LKADM=[.33,1,1.5,2,3],LKJEAL=[0,0,1,3,5];
