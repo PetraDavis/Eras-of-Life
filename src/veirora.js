@@ -1,6 +1,6 @@
 // ===== VEIRORA (17th species, aurora folk) (Petra 2026-12-13). Loads after umbral.js.
 // m.rib = aurora ribbons kept; m.vcl = year the ribbon clothes wear out; m.vstrong = heavy emotion-power use this year.
-SP.veirora={n:'Veirora',a:'a',lv:[78,96],sty:['unusual'],life:250,ageless:1,
+SP.veirora={n:'Veirora',a:'a',lv:[84,96],sty:['unusual'],life:250,ageless:1,
  birth:'You are born on the night of a great solar flare. All over the world, the sky lights up green and pink, even in places that have never seen the northern lights.',
  kid:['You love the cold. You go out to play in the snow with no coat on and never shiver.','The lights flicker every time you have a tantrum. Your parents blame the wiring.','A neighbor says your eyes are hazel. Your aunt says they are green. Your best friend swears they are teal. Somehow, everyone is a little bit right.','"Wait, did your eyes change color?" a friend asks. They were green this morning. Now they look almost teal.','Sometimes you see faint colors dancing in the sky that nobody else can see.'],
  late:'Your eyes shift like hazel eyes, from green to teal and back: greener when you are calm, tealer when your feelings run high. In the cold, your hair shimmers with a faint glow.',
