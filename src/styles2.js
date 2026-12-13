@@ -34,3 +34,5 @@ if(EVM.ad_hint){const e=EVM.ad_hint,d=Object.getOwnPropertyDescriptor(e,'w'),b=d
 {const _mk=makeNPC;makeNPC=function(kind){const n=_mk.apply(this,arguments);try{const a=typeof npcAge==='function'?npcAge(n):n.age;if(n.style==='sultry'&&a<16)n.style='classic';else if(a>=16&&(n.looks||0)>=55&&!n.sp&&pr(.05))n.style='sultry'}catch(e){}return n}}
 {const _ny=newYear;newYear=function(){_ny.apply(this,arguments);const p=st.p;if(p&&p.sty2&&st.age===16&&!(p.mg&&p.mg.sp)&&p.stats.looks>=55&&p.style!=='sultry'&&pr(.1)){p.style='sultry';log('You have grown into a smoldering look.');D.push([`Looks style: ${styN('sultry')}`,true])}}}
 SP.starborn.sty=['ethereal'];SP.veirora.sty=['ethereal'];
+// Petra 2026-12-13: switch existing Veirora lives from Unusual to Ethereal (once)
+{const _en=ensure;ensure=function(){const r=_en.apply(this,arguments);const p=st&&st.p;if(p&&!p.vEth&&p.mg&&p.mg.sp==='veirora'){p.vEth=1;if(p.style==='unusual')p.style='ethereal'}return r}}
