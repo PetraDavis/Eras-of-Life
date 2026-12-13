@@ -65,7 +65,7 @@ const _moveToPP=A.moveTo;A.moveTo=function(d){if(String(d).startsWith('c:')&&ppN
 // jobs: no papers makes hiring hard; forged papers might be checked
 const _hirePP=A.hire;A.hire=function(k,t){const p=st.p,x=pp();if(['c19','c50','mod'].includes(p.era)||ppFut()){
   if(!x.birth&&pr(.6)){afterAct('No papers',(t||[]).concat(['They like you, but then they ask for your papers. You have none. "Sorry, we cannot hire you without them."']));return}
-  if(x.birth&&x.birth.q){const c=ppCatch(.12,'The office checks your papers against the records. There is no real record of you. They still hire you, but a report goes "upstairs".');if(c){pp().birth={q:x.birth.q};(t=t||[]).push(c)}}}
+  if(x.birth&&x.birth.q){const q0=x.birth.q;const c=ppCatch(.12,'The office checks your papers against the records. There is no real record of you. They still hire you, but a report goes "upstairs".');if(c){pp().birth={q:q0};(t=t||[]).push(c)}}}
  return _hirePP.call(this,k,t)};
 
 // faking your death: your real papers die with your old name

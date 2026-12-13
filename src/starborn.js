@@ -45,7 +45,7 @@ for(const id of ['m_caught','fu_mgseen']){const e=EVM[id];if(!e)continue;const _
 
 // weaknesses: cloudy nights and the new moon; glow slips
 const _newYearSB=newYear;
-newYear=function(){_newYearSB();try{if(sbE()&&st.age>=12){bump('happy',-3);bump('health',-1)}}catch(e){console.error(e)}};
+newYear=function(){_newYearSB();try{if(sbE()&&st.age>=12){bump('happy',-3);}}catch(e){console.error(e)}};
 const SBEV=[{id:'m_glow',w:3,ages:[10,1000],era:SBERAS,ok:()=>mg()&&mg().sp==='starborn'&&!st.done['mgl'+st.year],h:'Glowing',
  t:()=>{st.done['mgl'+st.year]=1;const k=mg().known;return[R(['Something wonderful happens, and you laugh so hard that','You get so upset in an argument that','At a sad goodbye, your feelings rise up so fast that'])+' your skin starts to glow softly silver.',k?'You need to hide it, fast.':'What is happening to you?']},
  c:()=>[['Hide it','Cover your arms and look away',()=>{if(pr(.4+TL('stealth')/200)){return['You pull your sleeves down and take slow breaths until the glow fades. Nobody noticed.']}heat(5);return['You try to hide it, but someone saw a strange shimmer. They give you an odd look.']}],
