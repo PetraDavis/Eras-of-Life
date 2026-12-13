@@ -9,7 +9,6 @@ SP.starborn={n:'Starborn',a:'a',lv:[84,96],sty:['striking'],life:500,ageless:1,
  glimpse:'your midnight-blue skin full of stars, a halo of stardust, and your feet floating above the ground',
  boost:p=>{p.stats.smarts=cl(p.stats.smarts+10);p.tal.words=cl(p.tal.words+10,1,99)},
  pw:[['Fly under the stars','Night flight',()=>{bump('happy',8);return[R(['You rise into the night sky and fly until the town is just a scatter of tiny lights below you.','You fly so high the air turns cold and the stars feel close enough to touch.'])]},.1],
-  ['Dream the future','Glimpses in your sleep',()=>{bump('smarts',2);if(typeof tlUp==='function')tlUp('perc',2);return['You fall asleep under the open sky and dream. '+R(['You see a friend about to make a big mistake, and you warn them just in time.','You dream of a storm three days before it comes, and help your family get ready.','You dream of a stranger with a kind face. A week later, you meet them.'])]},.01],
   ['Turn insubstantial','Slip through walls for a while',()=>{heat(-3);if(typeof tlUp==='function')tlUp('stealth',2);return['You let yourself go thin as starlight. For a few minutes you walk straight through walls and doors, unseen and untouchable.']},.03],
   ['Glow softly','Light up the dark',()=>{bump('happy',4);return['You let your soft silver glow fill a dark room. It is calm and beautiful, like moonlight.']},.06],
   ['Make stardust','Tiring. Once a season',()=>{const m=st.p.mg,k='sd'+st.year+'_'+st.season;if(st.done[k])return['You try, but only a few sparkles come out. You need to rest before you can make more.'];st.done[k]=1;m.dust=(m.dust||0)+1;bump('health',-2);return[`You cup your hands and glittering stardust pours out between your fingers. It leaves you tired and a little dizzy. You save it in a little jar. You have ${m.dust} jar${m.dust>1?'s':''} now.`]},.02]],
@@ -67,7 +66,7 @@ TEACH.push({k:'stars',n:'Ilsa Morrow',sp:'starborn',pers:'calm',c:'Reading the s
 let sbPre=null;
 const _msClassSB=A.msClass;
 if(_msClassSB)A.msClass=function(k){if(k==='stars'){const s=st.p.ms,mb=s.mentor===k?2:0;msGr(2+mb);bump('smarts',2);if(typeof tlUp==='function'){tlUp('perc',1);tlUp('smart',1)}
-  sbPre=sbE()?[R(['On the rooftop, Ilsa teaches you to read the future in the stars, but only small, gentle glimpses.','Ilsa shows you how to float just high enough to see over the town, then come down so softly nobody notices.'])]:[R(['Ilsa points her telescope at a far-off star. "Every one of them has a story," she says quietly. "Learn to listen."','You learn to find your way anywhere by the stars. You will never be lost again.'])]}
+  sbPre=sbE()?[R(['On the rooftop, Ilsa teaches you to name every star, and which ones are family.','Ilsa shows you how to float just high enough to see over the town, then come down so softly nobody notices.'])]:[R(['Ilsa points her telescope at a far-off star. "Every one of them has a story," she says quietly. "Learn to listen."','You learn to find your way anywhere by the stars. You will never be lost again.'])]}
  _msClassSB(k)};
 const _afterActSB=afterAct;
 afterAct=function(h,t){if(sbPre){const x=sbPre;sbPre=null;t=x.concat(t||[])}return _afterActSB(h,t)};
