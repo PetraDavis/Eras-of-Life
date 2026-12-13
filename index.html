@@ -6012,7 +6012,7 @@ Object.assign(A,{
  if(m.govPause)s='Paused. They think you are dead';else if(m.govJob===2)s='Active, and harder. They found you';else if(m.govJob)s=`Active, ${m.govY||0} years`;else if(m.govRun)s='Broken. Agents are hunting you';else if(m.govWatch)s='Ended, but they are watching you';
  return s?h.replace('</ul>',()=>`<li><span class="n">Government deal</span><div class="s">${s}</div></li></ul>`):h}}
 // ===== UMBRAL (16th species, dark angels: angels who chose freedom over rules; independent, not evil) (Petra 2026-12-13). Loads after govdeal.js.
-SP.umbral={n:'Umbral',a:'an',lv:[70,83],sty:['scarypretty','mysterious'],life:300,ageless:1,
+SP.umbral={n:'Umbral',a:'an',lv:[70,83],sty:['scarypretty'],life:300,ageless:1,
  birth:'You are born on the night of a lunar eclipse. As the moon turns dark red, every candle in the house flickers at once, and a single black feather drifts down onto your blanket.',
  kid:['You keep dreaming that you are falling through a starless sky. You always wake up just before you land.','Your mother keeps finding soft black feathers near your bed. Nobody has a bird.','Crows and ravens follow you to school. Some days there are a dozen of them on the fence, watching you.','When you get really upset, the lights flicker. Everyone says it is the old wiring.'],
  late:'Your eyes have gone so dark they are nearly black, with a faint silver ring around the edge. And on sunny days, your shadow looks wrong, as if it has wings.',
@@ -6074,7 +6074,7 @@ let umPre=null;
 const _govTestUM=govTest;govTest=function(){return umb()?'They test how far you can step through shadows, and hook you up to machines while they lie to you, to see if you can tell':_govTestUM()};
 // ===== VEIRORA (17th species, aurora folk) (Petra 2026-12-13). Loads after umbral.js.
 // m.rib = aurora ribbons kept; m.vcl = year the ribbon clothes wear out; m.vstrong = heavy emotion-power use this year.
-SP.veirora={n:'Veirora',a:'a',lv:[78,96],sty:['striking','unusual'],life:250,ageless:1,
+SP.veirora={n:'Veirora',a:'a',lv:[78,96],sty:['unusual'],life:250,ageless:1,
  birth:'You are born on the night of a great solar flare. All over the world, the sky lights up green and pink, even in places that have never seen the northern lights.',
  kid:['You love the cold. You go out to play in the snow with no coat on and never shiver.','The lights flicker every time you have a tantrum. Your parents blame the wiring.','A neighbor says your eyes are hazel. Your aunt says they are green. Your best friend swears they are teal. Somehow, everyone is a little bit right.','"Wait, did your eyes change color?" a friend asks. They were green this morning. Now they look almost teal.','Sometimes you see faint colors dancing in the sky that nobody else can see.'],
  late:'Your eyes shift like hazel eyes, from green to teal and back: greener when you are calm, tealer when your feelings run high. In the cold, your hair shimmers with a faint glow.',
