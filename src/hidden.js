@@ -52,4 +52,45 @@ Object.assign(A,{
  const ea=st.age-b;if(ea>=50)bump('health',-ri(1,3)-(ea>=70?2:0));if(ea>=45&&pr(.3))bump('looks',-1)}}
 
 // ===== faking your death resets fame (nobody knows the new you)
-{const _llTF=A.llT;A.llT=function(){const p=st.p,had=(p.fame||0)>=20;const r=_llTF.apply(this,arguments);if(p.fame||p.fk){p.oldFame=Math.max(p.oldFame||0,p.fame||0);p.fame=0;p.fk=null;p.fameL0=null;{const j=p.career,c=j&&careers().find(x=>x.k===j.k);if(c&&c.big){p.career=null;if(st.sc&&st.sc.t)st.sc.t.push('A famous job cannot come with you either. Your new self will have to find new work.')}}if(had&&st.sc&&st.sc.t)st.sc.t.push('All the fame you built goes with your old name. To the world, you are a complete unknown now. Sometimes you hear people talk about "that famous person who died", and you just keep walking.')}return r}}
+{const _llTF=A.llT;A.llT=function(){const p=st.p,had=(p.fame||0)>=20;const r=_llTF.apply(this,arguments);if(p.career)p.career=null;if(p.fame||p.fk){p.oldFame=Math.max(p.oldFame||0,p.fame||0);p.fame=0;p.fk=null;p.fameL0=null;if(had&&st.sc&&st.sc.t)st.sc.t.push('All the fame you built goes with your old name. To the world, you are a complete unknown now. Sometimes you hear people talk about "that famous person who died", and you just keep walking.')}return r}}
+
+// ===== "Getting older" event follows your species' own clock
+if(EVM.o_health){const _ok=EVM.o_health.ok;EVM.o_health.ok=()=>(_ok?_ok():true)&&!(typeof ageless==='function'&&ageless())&&st.age-Math.max(0,lifeBonus())>=55}
+
+// ===== Tell someone your secret, any time (Petra: you could not tell the person you are dating)
+const tlWho=()=>{const p=st.p,o=[],add=(n,r)=>{if(n&&!n.dead&&!n.kn&&!n.sp&&!n.thinkDead&&!n.far&&!o.some(x=>x.n===n))o.push({n,r})};
+ add(p.partner&&npc(p.partner),p.rs==='married'?'Your '+(npc(p.partner).g==='girl'?'wife':'husband'):p.rs==='engaged'?'Your fiancé':'The person you are dating');
+ add(p.date&&npc(p.date),'The person you are dating');
+ for(const n of known())if(n.meter>=40)add(n,'Close friend');return o.slice(0,6)};
+const _alTL=actList;actList=function(){const o=_alTL(),p=st.p;if(!p||p.jailT>0||!mg()||!spKnown()||st.age<10||!tlWho().length)return o;
+ const i=o.findIndex(x=>x.a==='do'&&x.d==='rest');o.splice(i<0?o.length:i,0,{t:'Tell someone the truth',s:'Share your secret with someone you trust',a:'tlMenu'});return o};
+Object.assign(A,{
+ tlMenu(){const L=tlWho();scene('Tell someone the truth',[`Who do you want to tell that you are ${spA(mg().sp)}? Once they know, you cannot take it back.`],L.map(x=>({t:x.n.n,s:x.r,a:'tlDo',d:x.n.id})).concat([{t:'Back',s:'Not yet',a:'menu'}]))},
+ tlDo(id){const n=npc(id),p=st.p,t=[];st.energy=Math.max(0,st.energy-1);const love=id===p.partner||id===p.date;
+  const k=typeof hKid==='function'?hKid():null;
+  if(k&&k===n){n.kn=1;if((love&&(n.rom||0)>=60||n.meter>=70)&&pr(.55)){n.hally=1;if(love)n.rom=cl((n.rom||50)+10);t.push(`You tell ${n.first} everything. ${cap(P(n).s)} goes very still. Then ${P(n).s} whispers, "I already knew. I was sent here to find you." ${cap(P(n).s)} takes your hand. "But I am not going to tell them. Not now. Not ever."`);log(`${n.n}, a hunter in training, chose you over the hunters.`)}
+   else{heat(20);gov(6);if(love)n.rom=cl((n.rom||50)-20);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} does not look surprised at all. "Thank you," ${P(n).s} says quietly. Something about the way ${P(n).s} says it makes your stomach drop. ${cap(P(n).s)} was the hunter's eyes all along.`)}
+   return afterAct('The truth',t)}
+  if(!love)return afterAct('The truth',tellTruth(n));
+  const s=mg().sp,dark=['vampire','demon','wechuge','aracinia'].includes(s);
+  const ch=.35+(n.rom||40)/200+((n.open||50)-50)/200+(p.rs==='married'?.1:0)+(s==='angel'?.1:dark?-.08:0)+(['kind','honest','brave','curious'].includes(n.pers)?.08:['nosy','showoff'].includes(n.pers)?-.08:0)-((ERAS[p.era]||{}).strict||0)*.05;
+  n.kn=1;
+  if(pr(ch)){n.rom=cl((n.rom||40)+12);fbump(n,10);bump('happy',6);log(`Told ${n.n} your secret. They stayed.`);t.push(`You tell ${n.first} the truth: you are ${spA(s)}. ${cap(P(n).s)} is quiet for a long time. Then ${P(n).s} laughs softly. "That explains so much." ${cap(P(n).s)} pulls you close. "It does not change anything. I love you. All of you."`)}
+  else if(pr(.8)){n.rom=cl((n.rom||40)-15);bump('happy',-6);heat(4);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} backs away, scared. "I... I need some time to think." Things are very quiet between you for a while.`);if((n.rom||0)<25&&p.rs!=='married'&&pr(.5)){if(id===p.date)p.date=null;if(id===p.partner){p.partner=null;p.rs=null}n.ex=1;t.push(`A week later, ${P(n).s} ends things. ${cap(P(n).s)} promises not to tell anyone. You hope that is true.`);log(`${n.n} broke up with you after learning your secret.`)}}
+  else{n.rom=cl((n.rom||40)-10);heat(12);gov(4);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} promises to keep it. But ${P(n).s} was too scared to keep it to ${P(n).o}self, and ${P(n).s} told someone. Now people are whispering.`)}
+  afterAct('The truth',t)}});
+
+// ===== Long-lived species: adult life stages stretch with your lifespan (Petra: kids, dating, retiring were stuck at human ages)
+const baB=()=>{const b=typeof lifeBonus==='function'?lifeBonus():0;return b>0?b:0};
+const bodyAge=()=>{const b=baB(),a=st.age;if(!b||a<=25)return a;const L=LIFE[st.p.era]||75;return 25+(a-25)*L/(L+b)};
+const baScale=a=>{const b=baB();if(!b||a<40||a>=100)return a;const L=LIFE[st.p.era]||75;return Math.round(25+(a-25)*(L+b)/L)};
+for(const e of EV){if(!Array.isArray(e.ages))continue;const ag=e.ages;if(!ag.some(x=>x>=40&&x<100))continue;Object.defineProperty(e,'ages',{get(){return st.p?[baScale(ag[0]),baScale(ag[1])]:ag},set(v){ag[0]=v[0];ag[1]=v[1]},configurable:true})}
+const sideAge=n=>{if(!n)return 99;if(n.sp&&SP[n.sp]&&SP[n.sp].life>=30)return 30;return typeof fdAge==='function'?fdAge(n):(n.age||st.age)};
+const canKidBA=()=>{const p=st.p,k=p.kids||[],ba=bodyAge();return st.adult&&st.age>=18&&ba<=55&&k.length<6&&!k.some(x=>st.age-x.b<1)};
+{const _la=loveActs;loveActs=function(){const o=_la(),p=st.p;if(!baB()||o.some(x=>x.a==='family'))return o;
+ if(canKidBA()&&(together()||(!partner()&&st.age>=25)))o.push({t:together()?'Talk about having kids':'Adopt a child on your own',s:(p.kids||[]).length?`You have ${(p.kids||[]).length}`:'Start a family',a:'family'});return o}}
+{const _fam=A.family;A.family=function(){if(!baB())return _fam.apply(this,arguments);const p=st.p,sp=partner(),tg=together(),ba=bodyAge(),bio=tg&&sp&&sp.g!==p.g&&ba<=45&&sideAge(sp)<=48;const o=[];
+  if(bio)o.push({t:'Try for a baby',s:'Grow the family',a:'family2',d:'baby'});
+  if(ba<=55)o.push({t:ADOPTW(),s:'Give a child a home',a:'family2',d:'adopt'});
+  o.push({t:'Not right now',s:'Maybe later',a:'menu'});
+  scene('A family of your own',[tg?`You and ${sp.first} talk late into the night about ${(p.kids||[]).length?'another child':'having kids'}.`:'You have been thinking about it for a long time. You do not need a partner to give a child a loving home.',...(tg&&sp&&sp.g!==p.g&&ba<=45&&!bio?[`${sp.first} is past the age of having babies, but you could still adopt.`]:[]),...(tg&&sp&&sp.g===p.g&&!loveOpen()?['In these times, people may ask questions. You could say the child is a relative you are raising.']:[])],o)}}

@@ -5709,7 +5709,7 @@ const dangerPick=()=>{const p=st.p,m=p&&p.mg;if(!m||p.jailT>0||st.gc||!(spKnown(
 const _endSDG=A.endS;A.endS=function(){const d=dangerPick();if(d){st.lastEv=d[0];evScene(d[0],d[1]);return}return _endSDG.apply(this,arguments)};
 
 // ===== "IGNORE IT" on sighting moments (Petra 2026-12-12): no effort and no failed cover-up, but a small rise, and the rumor may grow.
-const IGN={m_caught:'h',fu_mgseen:'h',sp_tellseen:'h',m_photo:'h',m_noage:'g',h_test:'h',gv_small:'g',hn_small:'h'};
+const IGN={m_caught:'h',fu_mgseen:'h',sp_tellseen:'h',m_photo:'h',m_noage:'g',h_test:'h',gv_small:'g',hn_small:'h',g_rumor:'g',g_watch:'g',hs_clue:'h'};
 for(const id in IGN){const e=EVM[id];if(!e||!e.c)continue;const _c=e.c;e.c=function(c){const o=_c.apply(this,arguments)||[];if(o.some(x=>/^(ignore|let it|leave it|carry on|it is (just|probably))/i.test(x[0])))return o;
  return o.concat([['Ignore it','Do nothing and hope it blows over',()=>{if(IGN[id]==='g')gov(2);else heat(3);const n=c&&c.n!=null?npc(c.n):null;
   if(pr(.3)){const L=known().filter(x=>!x.kn&&!x.sp&&x!==n);const w=L.length?R(L):null;if(w){w.sus=1;return[`You let it go. But the story gets passed around, and now ${w.first} is looking at you a little differently too.`]}}
@@ -5850,7 +5850,71 @@ Object.assign(A,{
  const ea=st.age-b;if(ea>=50)bump('health',-ri(1,3)-(ea>=70?2:0));if(ea>=45&&pr(.3))bump('looks',-1)}}
 
 // ===== faking your death resets fame (nobody knows the new you)
-{const _llTF=A.llT;A.llT=function(){const p=st.p,had=(p.fame||0)>=20;const r=_llTF.apply(this,arguments);if(p.fame||p.fk){p.oldFame=Math.max(p.oldFame||0,p.fame||0);p.fame=0;p.fk=null;p.fameL0=null;{const j=p.career,c=j&&careers().find(x=>x.k===j.k);if(c&&c.big){p.career=null;if(st.sc&&st.sc.t)st.sc.t.push('A famous job cannot come with you either. Your new self will have to find new work.')}}if(had&&st.sc&&st.sc.t)st.sc.t.push('All the fame you built goes with your old name. To the world, you are a complete unknown now. Sometimes you hear people talk about "that famous person who died", and you just keep walking.')}return r}}
+{const _llTF=A.llT;A.llT=function(){const p=st.p,had=(p.fame||0)>=20;const r=_llTF.apply(this,arguments);if(p.career)p.career=null;if(p.fame||p.fk){p.oldFame=Math.max(p.oldFame||0,p.fame||0);p.fame=0;p.fk=null;p.fameL0=null;if(had&&st.sc&&st.sc.t)st.sc.t.push('All the fame you built goes with your old name. To the world, you are a complete unknown now. Sometimes you hear people talk about "that famous person who died", and you just keep walking.')}return r}}
+
+// ===== "Getting older" event follows your species' own clock
+if(EVM.o_health){const _ok=EVM.o_health.ok;EVM.o_health.ok=()=>(_ok?_ok():true)&&!(typeof ageless==='function'&&ageless())&&st.age-Math.max(0,lifeBonus())>=55}
+
+// ===== Tell someone your secret, any time (Petra: you could not tell the person you are dating)
+const tlWho=()=>{const p=st.p,o=[],add=(n,r)=>{if(n&&!n.dead&&!n.kn&&!n.sp&&!n.thinkDead&&!n.far&&!o.some(x=>x.n===n))o.push({n,r})};
+ add(p.partner&&npc(p.partner),p.rs==='married'?'Your '+(npc(p.partner).g==='girl'?'wife':'husband'):p.rs==='engaged'?'Your fiancé':'The person you are dating');
+ add(p.date&&npc(p.date),'The person you are dating');
+ for(const n of known())if(n.meter>=40)add(n,'Close friend');return o.slice(0,6)};
+const _alTL=actList;actList=function(){const o=_alTL(),p=st.p;if(!p||p.jailT>0||!mg()||!spKnown()||st.age<10||!tlWho().length)return o;
+ const i=o.findIndex(x=>x.a==='do'&&x.d==='rest');o.splice(i<0?o.length:i,0,{t:'Tell someone the truth',s:'Share your secret with someone you trust',a:'tlMenu'});return o};
+Object.assign(A,{
+ tlMenu(){const L=tlWho();scene('Tell someone the truth',[`Who do you want to tell that you are ${spA(mg().sp)}? Once they know, you cannot take it back.`],L.map(x=>({t:x.n.n,s:x.r,a:'tlDo',d:x.n.id})).concat([{t:'Back',s:'Not yet',a:'menu'}]))},
+ tlDo(id){const n=npc(id),p=st.p,t=[];st.energy=Math.max(0,st.energy-1);const love=id===p.partner||id===p.date;
+  const k=typeof hKid==='function'?hKid():null;
+  if(k&&k===n){n.kn=1;if((love&&(n.rom||0)>=60||n.meter>=70)&&pr(.55)){n.hally=1;if(love)n.rom=cl((n.rom||50)+10);t.push(`You tell ${n.first} everything. ${cap(P(n).s)} goes very still. Then ${P(n).s} whispers, "I already knew. I was sent here to find you." ${cap(P(n).s)} takes your hand. "But I am not going to tell them. Not now. Not ever."`);log(`${n.n}, a hunter in training, chose you over the hunters.`)}
+   else{heat(20);gov(6);if(love)n.rom=cl((n.rom||50)-20);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} does not look surprised at all. "Thank you," ${P(n).s} says quietly. Something about the way ${P(n).s} says it makes your stomach drop. ${cap(P(n).s)} was the hunter's eyes all along.`)}
+   return afterAct('The truth',t)}
+  if(!love)return afterAct('The truth',tellTruth(n));
+  const s=mg().sp,dark=['vampire','demon','wechuge','aracinia'].includes(s);
+  const ch=.35+(n.rom||40)/200+((n.open||50)-50)/200+(p.rs==='married'?.1:0)+(s==='angel'?.1:dark?-.08:0)+(['kind','honest','brave','curious'].includes(n.pers)?.08:['nosy','showoff'].includes(n.pers)?-.08:0)-((ERAS[p.era]||{}).strict||0)*.05;
+  n.kn=1;
+  if(pr(ch)){n.rom=cl((n.rom||40)+12);fbump(n,10);bump('happy',6);log(`Told ${n.n} your secret. They stayed.`);t.push(`You tell ${n.first} the truth: you are ${spA(s)}. ${cap(P(n).s)} is quiet for a long time. Then ${P(n).s} laughs softly. "That explains so much." ${cap(P(n).s)} pulls you close. "It does not change anything. I love you. All of you."`)}
+  else if(pr(.8)){n.rom=cl((n.rom||40)-15);bump('happy',-6);heat(4);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} backs away, scared. "I... I need some time to think." Things are very quiet between you for a while.`);if((n.rom||0)<25&&p.rs!=='married'&&pr(.5)){if(id===p.date)p.date=null;if(id===p.partner){p.partner=null;p.rs=null}n.ex=1;t.push(`A week later, ${P(n).s} ends things. ${cap(P(n).s)} promises not to tell anyone. You hope that is true.`);log(`${n.n} broke up with you after learning your secret.`)}}
+  else{n.rom=cl((n.rom||40)-10);heat(12);gov(4);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} promises to keep it. But ${P(n).s} was too scared to keep it to ${P(n).o}self, and ${P(n).s} told someone. Now people are whispering.`)}
+  afterAct('The truth',t)}});
+
+// ===== Long-lived species: adult life stages stretch with your lifespan (Petra: kids, dating, retiring were stuck at human ages)
+const baB=()=>{const b=typeof lifeBonus==='function'?lifeBonus():0;return b>0?b:0};
+const bodyAge=()=>{const b=baB(),a=st.age;if(!b||a<=25)return a;const L=LIFE[st.p.era]||75;return 25+(a-25)*L/(L+b)};
+const baScale=a=>{const b=baB();if(!b||a<40||a>=100)return a;const L=LIFE[st.p.era]||75;return Math.round(25+(a-25)*(L+b)/L)};
+for(const e of EV){if(!Array.isArray(e.ages))continue;const ag=e.ages;if(!ag.some(x=>x>=40&&x<100))continue;Object.defineProperty(e,'ages',{get(){return st.p?[baScale(ag[0]),baScale(ag[1])]:ag},set(v){ag[0]=v[0];ag[1]=v[1]},configurable:true})}
+const sideAge=n=>{if(!n)return 99;if(n.sp&&SP[n.sp]&&SP[n.sp].life>=30)return 30;return typeof fdAge==='function'?fdAge(n):(n.age||st.age)};
+const canKidBA=()=>{const p=st.p,k=p.kids||[],ba=bodyAge();return st.adult&&st.age>=18&&ba<=55&&k.length<6&&!k.some(x=>st.age-x.b<1)};
+{const _la=loveActs;loveActs=function(){const o=_la(),p=st.p;if(!baB()||o.some(x=>x.a==='family'))return o;
+ if(canKidBA()&&(together()||(!partner()&&st.age>=25)))o.push({t:together()?'Talk about having kids':'Adopt a child on your own',s:(p.kids||[]).length?`You have ${(p.kids||[]).length}`:'Start a family',a:'family'});return o}}
+{const _fam=A.family;A.family=function(){if(!baB())return _fam.apply(this,arguments);const p=st.p,sp=partner(),tg=together(),ba=bodyAge(),bio=tg&&sp&&sp.g!==p.g&&ba<=45&&sideAge(sp)<=48;const o=[];
+  if(bio)o.push({t:'Try for a baby',s:'Grow the family',a:'family2',d:'baby'});
+  if(ba<=55)o.push({t:ADOPTW(),s:'Give a child a home',a:'family2',d:'adopt'});
+  o.push({t:'Not right now',s:'Maybe later',a:'menu'});
+  scene('A family of your own',[tg?`You and ${sp.first} talk late into the night about ${(p.kids||[]).length?'another child':'having kids'}.`:'You have been thinking about it for a long time. You do not need a partner to give a child a loving home.',...(tg&&sp&&sp.g!==p.g&&ba<=45&&!bio?[`${sp.first} is past the age of having babies, but you could still adopt.`]:[]),...(tg&&sp&&sp.g===p.g&&!loveOpen()?['In these times, people may ask questions. You could say the child is a relative you are raising.']:[])],o)}}
+// ===== Rheumatologist (a special mention for Petra's mom) and joint healers in older eras
+CAR.mod.push({k:'rheum',L:['rheumatology fellow','rheumatologist','head of rheumatology'],e:'med',m:'medicine',pay:88});
+CAR.c50.push({k:'rheum',L:['rheumatology resident','rheumatologist','chief of rheumatology'],e:'med',m:'medicine',pay:70});
+CAR.c19.push({k:'rheum',L:['spa doctor\'s assistant','rheumatism doctor','famous spa physician'],e:'college',m:'medicine',pay:40});
+CAR.med.push({k:'rheum',L:['bone-setter\'s apprentice','bone-setter','famous bone-setter'],e:'none',pay:12});
+CAR.anc.push({k:'rheum',L:['healer\'s helper','joint healer','famous healer of aching bones'],e:'none',pay:11});
+if(typeof FCAR!=='undefined'){FCAR.b.push({k:'rheum',L:['rheumatology fellow','joint-regen specialist','head of the joint-regen clinic'],e:'med',pay:90});FCAR.d.push({k:'rheum',L:['clinic rheumatologist','senior rheumatologist','chief of the tower joint clinic'],e:'med',pay:78,sc:55})}
+const isRheum=()=>{const j=job();return !!j&&j.k==='rheum'&&!st.p.jailT};
+const RHEV=[
+{id:'rh_patient',w:5,once:0,ages:[18,75],ok:isRheum,h:'A patient in pain',
+ t:()=>{const old=['anc','med'].includes(st.p.era);const who=R(['an old farmer','a young teacher','a retired dancer','a grandmother','a factory worker']);return[old?`${cap(who)} comes to you, hands so stiff ${R(['they','she','he'])} can barely hold a cup.`:`${cap(who)} comes in with swollen, aching joints. ${R(['It has been getting worse for months.','Mornings are the hardest.','Some days they cannot open a jar.'])}`]},
+ c:()=>{const old=['anc','med'].includes(st.p.era);return[
+  ['Take your time with them','Listen carefully',()=>{const j=job();j.perf=cl(j.perf+3);bump('happy',4);return[old?'You work warm oils into the joints and show them gentle stretches. A week later they come back smiling.':'You listen to everything, run the right tests, and start a treatment plan. A few months later they can garden again. They bring you tomatoes.']}],
+  ['Keep it quick','Lots of patients today',()=>{bump('coins',1);return['You help them and move on to the next patient. It is a long, busy day.']}]]}},
+{id:'rh_puzzle',w:3,once:0,ages:[22,75],ok:()=>isRheum()&&!['anc','med'].includes(st.p.era),h:'A tricky diagnosis',
+ t:()=>['A patient has strange symptoms: tired all the time, a rash, sore joints that move around. Three other doctors could not figure it out.'],
+ c:()=>[['Dig into it','Run more tests, read everything',()=>{st.energy=Math.max(0,st.energy-1);if(pr(.45+st.p.stats.smarts/220)){const j=job();j.perf=cl(j.perf+8);bump('happy',6);log('Solved a tricky diagnosis as a rheumatologist.');return['You finally spot it: an autoimmune condition hiding in plain sight. With the right treatment, your patient gets their life back. Your colleagues are impressed.']}bump('happy',-2);return['You try everything, but the answer will not come yet. You refer them on, and keep thinking about it at night.']}],
+  ['Ask a colleague','Two heads are better',()=>{const j=job();j.perf=cl(j.perf+3);return['You and a colleague work it out together over coffee. Teamwork saves the day.']}]]},
+{id:'rh_research',w:2,once:0,ages:[28,75],ok:()=>isRheum()&&['mod','c50'].includes(st.p.era)&&job().lvl>=1,h:'A research idea',
+ t:()=>['You notice a pattern in your patients that nobody has written about. It could lead to a better treatment for arthritis.'],
+ c:()=>[['Write it up','Long nights, big payoff?',()=>{bump('health',-2);if(pr(.35+st.p.stats.smarts/250)){const j=job();j.perf=cl(j.perf+12);bump('happy',10);bump('coins',8);if(typeof bump==='function'&&st.p.fame!=null)st.p.fame=(st.p.fame||0)+5;log('Published a research breakthrough in rheumatology.');return['Your paper is published, and doctors around the world start using your idea. Patients everywhere hurt a little less because of you.']}return['The research takes years and goes nowhere for now. But you learned a lot.']}],
+  ['Focus on your patients','They need you now',()=>{bump('happy',2);return['You decide your patients come first. They are lucky to have you.']}]]}];
+EV.push(...RHEV);for(const e of RHEV)EVM[e.id]=e;
 // ===== rendering
 const PAL={
  0:{sky:['#86c9ee','#e6f6ff'],far:'#93c9a4',near:'#5fae58',near2:'#4b9549',leaf:'#4f9a3f',acc:'#f49ac1',field:'#2e6b4f'},
