@@ -255,7 +255,7 @@ if(EVM.x_jealous){const _ok=EVM.x_jealous.ok;EVM.x_jealous.ok=()=>_ok()||((st.p.
 
 // ===== fae gifts, prices and curses
 const GIFT={fire:{n:'Fire lighting',d:'Light fires with a snap'},mend:{n:'Mending',d:'Fix broken things'},calm:{n:'Animal calming',d:'Calm any animal'},find:{n:'Finding',d:'Find lost things'},grow:{n:'Plant growing',d:'Make plants grow'}};
-const PRICE={memory:'A memory',name:'Your real name',year:'Years of your life',favor:'A favor, later',nolie:'Never tell a lie'};
+const PRICE={memory:'A memory',name:'Your real name',year:'Years of your life',favor:'Owe the fae a favor',nolie:'Never tell a lie'};
 const CURSE={birdsong:{t:'Your voice comes out as birdsong whenever you are nervous.'},wilt:{t:'Flowers wilt whenever you walk past.'},luck:{t:'Coins slip through your fingers. Bad luck follows you.',coins:1},sneeze:{t:'You sneeze glitter at the worst possible moments.'},cold:{t:'You are always a little bit cold, even by the fire.'}};
 function curse(why){const m0=mg();if(m0&&!m0.sp&&pr(.1)){setSpecies(st.p,'wechuge','deal');m0.spirit=25;m0.curses++;log(`Was turned into a wechuge for ${why}.`);D.push(['Fae punishment!',false]);return 'The fae\'s eyes go cold. "For breaking a deal, you get something worse than a curse." Frost races over your skin, and a wild, hungry spirit wakes inside you. You are now a wechuge. Only another fae deal could ever undo it.'}const m=mg(),k=R(Object.keys(CURSE));m.curse={k,y:3};m.curses++;log(`Was cursed by the fae for ${why}.`);D.push(['Fae curse!',false]);return `The air goes cold. "A deal is a deal," a voice hisses. You have been cursed: ${CURSE[k].t.toLowerCase()} It will last a few years, unless the fae lift it.`}
 function faeLook(){return R(['a tiny winged person no bigger than your hand, with eyes like dewdrops','a tall, beautiful stranger with leaves woven in their hair and a smile that is a little too wide','a fox that speaks in a soft, silvery voice'])}
@@ -271,6 +271,7 @@ Object.assign(A,{
   c.push({t:`${n*2} years of your life`,s:'You will not live as long',a:'fdPrice',d:'year'});
   if(m.favor!==1)c.push({t:PRICE.favor,s:'You must say yes when they ask',a:'fdPrice',d:'favor'});
   if(m.nolie!==1&&!(spec()&&spec().nolie))c.push({t:PRICE.nolie,s:'Break it and be cursed',a:'fdPrice',d:'nolie'});
+  c.push({t:'Change your mind',s:'Walk away with nothing, and owe nothing',a:'fdNo'});
   scene('Name your price',[`"${GIFT[k]?GIFT[k].n:SP[k]?'Becoming '+spA(k):'Becoming human again'}? Easily done," says the fae. "Now, what will you give me?"`],c)},
  fdPrice(k){const m=mg(),fd=st.fd,n=m.deals.length+1+(fd.big||0),t=[];
   if(k==='memory'){bump('happy',-3*n);bump('smarts',-n);const f=bestFriend();if(f&&n>2)fbump(f,-6);t.push(`The fae plucks a memory out of you like a flower. You will never remember ${R(['your first birthday','the smell of your grandmother\'s kitchen','the day you learned to swim','your favorite song'])} again.`)}

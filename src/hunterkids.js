@@ -25,7 +25,7 @@ EV.push(...HKEV);for(const e of HKEV)EVM[e.id]=e;
 function hkFr(){const h=hn();let n=h&&h.id!=null?npc(h.id):null;if(!n&&h&&h.kidId)n=npc(h.kidId);return n&&!n.dead&&!n.far&&n.meter>=5&&!n.hleft?n:null}
 // training kids are not hunting you yet: they only start if they notice something
 {const _bs=beginSeason;beginSeason=function(){const p=st.p,h=p&&p.hn;if(h&&h.train){p.hn=null;try{_bs()}finally{p.hn=h}
-  if(hTarget()&&pr(.12)){h.train=0;const n=hKid();if(n&&st.sc&&st.sc.t)st.sc.t.push(`Lately ${n.first} has been looking at you differently. Closer. Like ${P(n).s} has noticed something.`)}return}
+  if(!h.dorm&&hTarget()&&pr(.12)){h.train=0;const n=hKid();if(n&&st.sc&&st.sc.t)st.sc.t.push(`Lately ${n.first} has been looking at you differently. Closer. Like ${P(n).s} has noticed something.`)}return}
  _bs();
  // a hunter parent's kid reports to them
  const k=h&&h.kidId?npc(h.kidId):null;if(k&&!k.dead&&!k.hally&&k.meter>=40&&hTarget()&&pr(.4))hHeat(1)}}
@@ -49,7 +49,7 @@ const hkSign=k=>{const o=P(k).o,s=P(k).s,pp=P(k).p,fr=known().filter(n=>n.id!==k
  if(gone)L.push(`Someone started asking nosy questions about you. ${k.first} quietly changed the subject and sent them the wrong way. ${s[0].toUpperCase()+s.slice(1)} never mentions it.`,`${k.first} steers you away from a street you were about to walk down. "Not that way. Trust me." ${s[0].toUpperCase()+s.slice(1)} will not say why.`);
  if(fr&&pr(.35))L.push(`${fr.first} leans over and whispers, "You know ${k.first} likes you, right? It is SO obvious."`);
  return R(L)};
-{const e={id:'h_hcq',w:9,ages:[11,40],era:SBERAS,ok:()=>{const k=hkAny();return !!(k&&k.hcrush&&!k.dead&&k.meter>=35&&st.year-hn().y>=1&&hkConf(k)===0&&k.hsY!==st.year&&(k.hsN||0)<6&&!(st.p.date===k.id||st.p.partner===k.id))},h:'Little things',
+{const e={id:'h_hcq',w:9,ages:[11,40],era:SBERAS,ok:()=>{const k=hkAny();return !!(k&&k.hcrush&&!k.dead&&!k.far&&k.meter>=20&&st.year-hn().y>=1&&hkConf(k)===0&&k.hsY!==st.year&&(k.hsN||0)<6&&!(st.p.date===k.id||st.p.partner===k.id))},h:'Little things',
  t:()=>{const k=hkAny();k.hsY=st.year;k.hsN=(k.hsN||0)+1;if(k.hsN>=3)hkDecide(k);return[hkSign(k)]},
  c:()=>{const k=hkAny(),p=st.p,o=[
   ['Pretend you did not notice','Let it be',()=>[`You let it go. ${k.first} seems relieved.`]],
@@ -194,3 +194,17 @@ const hQ=f=>{const was=st.hQuiet;st.hQuiet=1;try{return f()}finally{st.hQuiet=wa
  const _bs=beginSeason;beginSeason=function(){return hQ(()=>_bs.apply(this,arguments))};const _nyQ=newYear;newYear=function(){return hQ(()=>_nyQ.apply(this,arguments))}}
 // passive danger (just having a hunter around, seasons passing) never shows numbers; only things you do yourself do (Petra 2026-12-13)
 
+// ===== hunter crushes that actually show (Petra 2026-12-13)
+// 1) a hunter kid with a crush stays in town after the family stops hunting you (the hunter goes quiet instead of leaving)
+// 3) kids who arrived before you were 11 get their crush roll once you are both 11+
+{const _bs=beginSeason;beginSeason=function(){const p=st.p,h=p&&p.hn,m=mg();if(p&&p.hkV!==1){p.hkV=1;for(const q of (st.npcs||[]))if(q.hunterKid){q.hseen=1;if(!q.hcrush)q.hcRoll=null}}const k=h&&typeof hkAny==='function'?hkAny():null;
+ if(k&&!k.dead){if(k.hseen==null){k.hseen=1;k.hcRoll=st.age>=11?1:null}
+  if(k.hcRoll==null&&st.age>=11&&npcAge(k)>=11){k.hcRoll=1;if(!k.hcrush&&pr(.4))k.hcrush=1}
+  if(k.hcrush&&k.hcS==null)k.hcS=st.year;
+  if(k.hcrush&&!h.dorm&&m&&(m.heat||0)<10&&(h.low||0)+1>=(st.yearly?2:6)){h.dorm=1;h.train=1;h.low=0;st.msg=st.msg||[];st.msg.push(`${k.first}'s family seems to have lost interest in whatever they were watching for. But ${k.first} is still around, and still saving you a seat.`)}}
+ return _bs.apply(this,arguments)}}
+// a quiet family whose kid got over the crush finally moves on
+{const _ny=newYear;newYear=function(){_ny.apply(this,arguments);const h=st.p&&st.p.hn;if(!h||!h.dorm)return;const k=hkAny();if(!k||k.dead||!k.hcrush){st.msg=st.msg||[];if(k&&!k.dead)st.msg.push(`${k.first}'s family packs up and moves away. ${k.first} waves goodbye from the back of the ${st.p.era==='mod'||st.p.era==='c50'?'car':'cart'}.`);hEnd(`${h.n||'A hunter family'} moved away.`)}}}
+// 2) the first little sign is guaranteed within about a year of the crush starting, even as casual friends
+{const _nx=A.next;A.next=function(){const p=st.p,k=p&&!st.dead&&!st.gc&&hn()?hkAny():null;
+ if(k&&!k.dead&&!k.far&&k.hcrush&&!k.hsN&&k.hcS!=null&&st.year-k.hcS>=1&&hkConf(k)===0&&p.date!==k.id&&p.partner!==k.id&&k.meter>=5&&k.hsY!==st.year){evScene('h_hcq',{});return}_nx()}}
