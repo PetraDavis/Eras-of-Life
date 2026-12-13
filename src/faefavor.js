@@ -53,3 +53,6 @@ A.ffRight=function(){const m=mg(),t=[];st.energy--;if(!m.fcurse){afterAct('The f
 // panel
 const _magicPanelFF=magicPanel;
 magicPanel=function(){let h=_magicPanelFF();const m=mg();if(!h||!m||!m.fcurse)return h;return h.replace('</ul>',()=>`<li><span class="n">Fae curse</span><div class="s">${esc({luck:'Bad luck',looks:'A plainer face',dreams:'Nightmares'}[m.fcurse.k])}, until you make it right</div></li></ul>`)};
+// a favor is only owed if you really paid with one (fix 2026-12-13): clears a favor with no matching deal
+{const fx=()=>{const m=mg();if(m&&m.favor===1&&!(m.deals||[]).some(d=>d.p==='favor')){m.favor=0;m.favorY=null;m.favorZ=null}};
+ const _bs=beginSeason;beginSeason=function(){fx();return _bs.apply(this,arguments)};const _nx=A.next;A.next=function(){fx();return _nx.apply(this,arguments)}}
