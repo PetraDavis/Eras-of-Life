@@ -80,7 +80,7 @@ const BHEV=[{id:'h_bface',w:7,ages:[10,1000],era:SBERAS,ok:()=>hBl()&&(spKnown()
   return o}}];
 EV.push(...BHEV);for(const e of BHEV)EVM[e.id]=e;
 // a Blank ally warns you about hunters
-const _bsBL=beginSeason;beginSeason=function(){_bsBL();const p=st.p;if(p&&p.blAlly&&typeof hn==='function'&&hn()&&!hn().spot&&st.sc&&st.sc.t){hn().spot=1;st.sc.t.push(`A message from your Blank ally: "Careful. ${hKid()?hKid().first:'The '+hn().role} is a hunter."`)}};
+const _bsBL=beginSeason;beginSeason=function(){_bsBL();const p=st.p;if(p&&p.blAlly&&typeof hn==='function'&&hn()&&!hn().spot&&!(typeof hKid==="function"&&hKid())&&st.sc&&st.sc.t){hn().spot=1;st.sc.t.push(`A message from your Blank ally: "Careful. ${hKid()?hKid().first:'The '+hn().role} is a hunter."`)}};
 
 // ===== SPECIES PERSONALITY TENDENCIES (new magical NPCs only, so existing friends keep theirs)
 const SPPERS={elf:['calm','artsy','bookish'],fae:['funny','dreamy','moody'],dwarf:['stubborn','loyal','honest'],vampire:['calm','moody','showoff'],merfolk:['curious','cheerful','dreamy'],giant:['kind','shy','loyal'],dryad:['kind','calm','artsy'],demon:['rebellious','bossy','stubborn'],angel:['kind','honest','cheerful'],wechuge:['moody','brave','stubborn'],aracinia:['shy','kind','bookish'],felisari:['curious','nosy','showoff'],starborn:['dreamy','curious','calm'],storm:['calm','brave','moody'],blank:['shy','nosy','ambitious']};

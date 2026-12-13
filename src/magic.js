@@ -129,7 +129,7 @@ const SP={
   boost:p=>{p.tal.music=cl(p.tal.music+10,1,99);p.stats.happy=cl(p.stats.happy+5)},
   pw:[['Heal someone with light','Kind, and noticed',()=>{if(st.p.mg.dim)return['You try, but the light only flickers. You have not been very kind lately.'];rbump('nice',5);bump('happy',4);bump('fam',2);return['You heal a sick neighbor with warm light. They cry and thank you over and over.']},.1],['Sense the truth','Spot lies',()=>{bump('smarts',3);return['You can feel when someone is lying, like a cold breeze.']},.02]],
   end:'At the very end, people say the room fills with gentle light. Everyone there feels calm.'},
- aracinia:{n:'Aracinia',a:'an',lv:[70,83],sty:['mysterious'],life:500,ageless:1,
+ aracinia:{n:'Aracinia',a:'an',lv:[70,83],sty:['mysterious'],life:400,ageless:1,
   birth:'In certain light, your newborn eyes have the faintest red shine. Your mother decides it must be the candle.',
   kid:['You climb everything: trees, walls, the roof. You never fall, and spiders never bother you, not even once.','You can see in the dark better than the cat. Your eyes seem to catch a slight red hue at night.','You are patient and clever, and you can sit and watch something for hours without moving.'],
   late:'Your irises have grown unusually large, so your eyes look deep and dark, with a red hue when the light hits them. Small tremors in the ground tell you who is coming before you see them.',
