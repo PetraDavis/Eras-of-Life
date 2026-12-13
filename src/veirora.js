@@ -22,7 +22,7 @@ SUBTLE.veirora=['"Your eyes are hazel," a friend says, squinting. "No, wait. Gre
 SPHOB.veirora=['art','photo','outdoor'];
 SPTL.veirora=['stealth','charm','perc'];
 TELLH.veirora=3;TELLSEE.veirora='your green eyes turning teal when you get upset, and the faint shimmer in your hair in the cold';
-SPAPP.veirora={e:['green that shifts to teal','green-teal, shifting like hazel']};
+SPAPP.veirora={e:['shifting green-teal','almost-hazel green-teal']};
 SPPERS.veirora=['dreamy','cheerful','artsy'];
 const vre=()=>!!(mg()&&mg().sp==='veirora'&&mg().known);
 // top tier for the government, high for hunters
@@ -104,3 +104,8 @@ A.vrC=function(d){const g=st.gc,t=[];if(!g){afterAct('Free',['You are free now.'
  A.gc(g.tk);if(st.sc&&st.sc.t)st.sc.t.unshift(...t)};
 // working for the government: a ribbon a year
 {const _my=magicYear;magicYear=function(){_my();const m=mg();if(!m||!vre()||!m.govJob||m.govPause||st.age<13)return;if((m.rib||0)>0){m.rib--;st.msg=(st.msg||[]).concat(['The government collected an aurora ribbon again this year.'])}else if(st.p.stats.health>=30){bump('health',-2);st.msg=(st.msg||[]).concat(['The government made you pull a ribbon out of the air for them again. It wore you out.'])}}}
+// hair tells on the roll screen too (Petra 2026-12-13)
+SPAPP.veirora.h=x=>/shimmer/.test(x)?x:'cold-shimmering '+x;
+if(SPAPP.storm)SPAPP.storm.h=x=>/static/.test(x)?x:'static-lifted '+x;
+// species looks also show whenever you get a species after birth (and only once per species)
+{const _ss=setSpecies;setSpecies=function(p,k,how){const r=_ss.apply(this,arguments);try{if(p&&p.app&&p.appSp!==k){spApp(p);p.appSp=k}}catch(e){}return r}}
