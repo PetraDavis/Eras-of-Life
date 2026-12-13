@@ -21,7 +21,7 @@ TELLH.umbral=3;TELLSEE.umbral='your near-black eyes with their faint silver ring
 const umb=()=>!!(mg()&&mg().sp==='umbral'&&mg().known);
 // reveal: during an eclipse, or a moment of great anger or grief
 Object.defineProperty(SP.umbral,'reveal',{get(){return R(['On the night of a lunar eclipse, the moon turns dark red and something inside you breaks open.','At the worst moment of your life, when the anger and grief are too big to hold, something inside you breaks open.'])+' Your back burns, and huge black feathered wings unfold and spread wide. Your skin turns pale with faint silver marks, a dark, broken halo flickers above your head, and your eyes blaze silver. A tall figure with the same wings lands beside you without a sound. "You are Umbral," they say. "Long ago, some angels chose freedom over rules. We are their children. We answer to no one. Not even heaven."'},configurable:true});
-SPAPP.umbral={e:['near-black with a faint silver ring','very dark with a thin silver ring']};
+SPAPP.umbral={e:['silver-ringed near-black','silver-ringed, very dark']};
 SPPERS.umbral=['calm','rebellious','loyal'];
 // hunters and the government want them badly
 {const _h=heat;heat=function(v){if(v>0&&mg()&&mg().sp==='umbral'&&mg().known)v=Math.round(v*1.3);return _h(v)}}
