@@ -210,3 +210,5 @@ const hQ=f=>{const was=st.hQuiet;st.hQuiet=1;try{return f()}finally{st.hQuiet=wa
 // 2) the first little sign is guaranteed within about a year of the crush starting, even as casual friends
 {const _nx=A.next;A.next=function(){const p=st.p,k=p&&!st.dead&&!st.gc&&hn()?hkAny():null;
  if(k&&!k.dead&&!k.far&&k.hcrush&&!k.hsN&&k.hcS!=null&&st.year-k.hcS>=1&&hkConf(k)===0&&p.date!==k.id&&p.partner!==k.id&&k.meter>=5&&k.hsY!==st.year){evScene('h_hcq',{});return}_nx()}}
+// young hunter kids a bit more common before 14 (Petra)
+for(const id of ['h_young','h_famkid','h_practice']){const e=EVM[id];if(!e)continue;const d=Object.getOwnPropertyDescriptor(e,'w');const base=d&&d.get?d.get:(()=>{const v=e.w;return()=>v})();Object.defineProperty(e,'w',{get(){const w=base.call(e);return st.age<14?w*2:w},set(v){},configurable:true})}
