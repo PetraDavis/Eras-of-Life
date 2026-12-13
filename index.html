@@ -6077,8 +6077,8 @@ const _govTestUM=govTest;govTest=function(){return umb()?'They test how far you 
 SP.veirora={n:'Veirora',a:'a',lv:[84,96],sty:['unusual'],life:250,ageless:1,
  birth:'You are born on the night of a great solar flare. All over the world, the sky lights up green and pink, even in places that have never seen the northern lights.',
  kid:['You love the cold. You go out to play in the snow with no coat on and never shiver.','The lights flicker every time you have a tantrum. Your parents blame the wiring.','A neighbor says your eyes are hazel. Your aunt says they are green. Your best friend swears they are teal. Somehow, everyone is a little bit right.','"Wait, did your eyes change color?" a friend asks. They were green this morning. Now they look almost teal.','Sometimes you see faint colors dancing in the sky that nobody else can see.'],
- late:'Your eyes shift like hazel eyes, from green to teal and back: greener when you are calm, tealer when your feelings run high. In the cold, your hair shimmers with a faint glow.',
- tell:'green eyes that shift to teal when you are emotional, and hair that shimmers in the cold',tshort:'green-to-teal shifting eyes',
+ late:'Your eyes shift like hazel eyes, from green to teal and back: greener when you are calm, tealer when your feelings run high. Your hair is a deep purplish black, and in the cold it shimmers with a faint glow.',
+ tell:'green eyes that shift to teal when you are emotional, and purplish-black hair that shimmers in the cold',tshort:'green-to-teal shifting eyes',
  weak:'Heat and summer leave you drained and dull. When your feelings run high, faint colors show on your skin. And in modern times, electronics glitch around you.',
  glimpse:'your body stretched long and thin like a curtain of light, glowing green, pink and violet, rippling in the air',
  boost:p=>{p.tal.art=cl(p.tal.art+20,1,99)},
@@ -6179,7 +6179,7 @@ A.vrC=function(d){const g=st.gc,t=[];if(!g){afterAct('Free',['You are free now.'
 // working for the government: a ribbon a year
 {const _my=magicYear;magicYear=function(){_my();const m=mg();if(!m||!vre()||!m.govJob||m.govPause||st.age<13)return;if((m.rib||0)>0){m.rib--;st.msg=(st.msg||[]).concat(['The government collected an aurora ribbon again this year.'])}else if(st.p.stats.health>=30){bump('health',-2);st.msg=(st.msg||[]).concat(['The government made you pull a ribbon out of the air for them again. It wore you out.'])}}}
 // hair tells on the roll screen too (Petra 2026-12-13)
-SPAPP.veirora.h=x=>/shimmer/.test(x)?x:'cold-shimmering '+x;
+SPAPP.veirora.h=()=>'purplish-black, cold-shimmering';
 if(SPAPP.storm)SPAPP.storm.h=x=>/static/.test(x)?x:'static-lifted '+x;
 // species looks also show whenever you get a species after birth (and only once per species)
 {const _ss=setSpecies;setSpecies=function(p,k,how){const r=_ss.apply(this,arguments);try{if(p&&p.app&&p.appSp!==k){spApp(p);p.appSp=k}}catch(e){}return r}}
