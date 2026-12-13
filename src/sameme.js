@@ -10,7 +10,7 @@ function smStart(rand){const o=st,p=o.p;if(!p)return;const n=smFree();if(!n){o.s
 // apply what you keep to every roll while this restart is waiting on the roll screen
 {const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);const k=st&&st.smKeep;if(!k||!p)return p;
  if(k.sp&&SP[k.sp]){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,k.sp,"born")}else if(p.mg){p.mg.sp=null}p.stats.looks=k.looks;
- if(k.style)p.style=k.style;p.smNew=1;return p}}
+ if(k.style&&!(k.sp&&SP[k.sp]&&SP[k.sp].sty&&!SP[k.sp].sty.includes(k.style)))p.style=k.style;p.smNew=1;return p}}
 {const _rc=renderCreate;renderCreate=function(){if(st)st.smKeep=null;return _rc.apply(this,arguments)}}
 {const _go=()=>{};A.smSame=()=>smStart(false);A.smRand=()=>smStart(true);A.smCls=()=>{st.smCls=st.smCls==='new'?'keep':'new'}}
 const smBtns=()=>`<button class="ch" data-a="smSame">Same me, new life<small>${st.smErr?'All 3 save slots are full. Clear one first.':'Same era, new family and people. This life stays saved.'}</small></button><button class="ch" data-a="smRand">Same me, random era<small>New era, new family and people</small></button><button class="ch" data-a="smCls">Class on restart: ${st.smCls==='new'?'Roll again':'Keep'}<small>Tap to change</small></button>`;
