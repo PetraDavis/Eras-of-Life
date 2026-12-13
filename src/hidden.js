@@ -18,7 +18,7 @@ if(EVM.h_arrive){EVM.h_arrive.t=()=>{st.done['ha'+st.year]=1;const h=hNew(0),m=m
  EVM.h_arrive.c=()=>[['Keep your distance from newcomers','Better safe',()=>{heat(-2);return['You keep to yourself for a while.']}],['Be friendly to everyone','Nothing to hide here',()=>{if(pr(.4+TL('charm')/200+TL('lie')/250)){heat(-4);return['You are so normal and friendly that nobody gives you a second look.']}hHeat(4);return['You chat with the new people. One of them seems very interested in you. You are not sure which.']}]]}
 if(EVM.h_early){const _t=EVM.h_early.t;EVM.h_early.t=function(){_t.apply(this,arguments);const x=st.p.nc[st.p.nc.length-1],d=ncDecoy();return[ncArriveTxt(x),`Not long after, ${ncArriveTxt(d).replace(/^A /,'a ')}`,'Lately, you have a strange feeling that someone is watching you. You cannot tell who, or why.']}}
 // decoy newcomers keep arriving over the years (some are just nosy)
-const NCEV=[{id:'h_decoy',get w(){return hn()?4:2},ages:[8,99999],era:SBERAS,ok:()=>{const m=mg();return m&&(spKnown()||hasGift()||(m.clues||[]).length>=2)&&!st.done['hd'+st.year]&&ncL().length<5},
+const NCEV=[{id:'h_decoy',get w(){return hn()?4:2},ages:[8,99999],era:SBERAS,ok:()=>{const m=mg();return m&&(spKnown()||hasGift())&&!st.done['hd'+st.year]&&ncL().length<5},
  h:'A new face',t:()=>{st.done['hd'+st.year]=1;const x=ncDecoy();return[ncArriveTxt(x)]},c:()=>[['Say hello','Be friendly',()=>['You say hello. They seem nice.']],['Keep your distance','Just in case',()=>['You keep to yourself. Better safe than sorry.']]]}];
 EV.push(...NCEV);for(const e of NCEV)EVM[e.id]=e;
 

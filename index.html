@@ -4596,16 +4596,16 @@ const HNEV=[
  c:c=>{const o=[['Play it cool','Act completely normal',()=>{if(pr(.35+TL('stealth')/200+TL('lie')/250)){heat(-3);if(typeof tlUp==='function')tlUp('stealth',1);return['You do not even blink. Nothing to see here.']}hHeat(10);return['You flinch, just a little. They notice. You can tell.']}],
   ['Make an excuse and leave','Get away',()=>{hHeat(4);return['You mumble something and leave quickly. Not suspicious at all. Probably.']}]];
   if(spKnown()||hasGift())o.push(['Use magic to hide it','Risky but smooth',()=>{if(pr(.3+TL('magic')/150)){heat(-6);if(typeof tlUp==='function')tlUp('magic',1);return['A tiny bit of magic, and your tell vanishes for a moment. Perfect.']}hHeat(12);return['The magic flickers at the wrong moment. Their eyes go wide.']}]);
-  if(hn().spot)o.push(['Feed them a false clue','Send them the wrong way',()=>{if(pr(.3+TL('lie')/150+st.p.stats.smarts/300)){heat(-12);return['You "accidentally" let slip a story that points to someone in the next town over. They write it down eagerly.']}hHeat(8);return['They do not fall for it. Now they are even more interested.']}]);return o}},
+  if(hn().spot&&(spKnown()||hasGift()))o.push(['Feed them a false clue','Send them the wrong way',()=>{if(pr(.3+TL('lie')/150+st.p.stats.smarts/300)){heat(-12);return['You "accidentally" let slip a story that points to someone in the next town over. They write it down eagerly.']}hHeat(8);return['They do not fall for it. Now they are even more interested.']}]);return o}},
 // you spot a fake friend: what to do
-{id:'h_ffknow',w:8,once:0,ages:[9,1000],era:MAGIC_ERAS,ok:()=>{const k=hKid();return k&&hn().spot&&!k.hcrush&&!k.ffd},h:'Your friend is a hunter',
+{id:'h_ffknow',w:8,once:0,ages:[9,1000],era:MAGIC_ERAS,ok:()=>{const k=hKid();return k&&hn().spot&&!k.hcrush&&!k.ffd&&(spKnown()||hasGift())},h:'Your friend is a hunter',
  t:()=>{const k=hKid();k.ffd=1;return[`You find ${k.first}'s hidden notebook. Inside are pages of notes about you: what you eat, when you go out, ${hSp()&&TELLSEE[hSp()]?TELLSEE[hSp()]:'every strange thing you do'}. ${cap(P(k).s)} was never really your friend. ${cap(P(k).s)} is a hunter-in-training.`]},
  c:()=>{const k=hKid();return[['Confront them','Have it out',()=>{fbump(k,-20);if(pr(.4)){hEnd(`Confronted ${k.n}, a young hunter, who left town.`);return[`"I know what you are doing," you say. ${k.first} goes pale, and a week later ${P(k).p||'their'} family moves away.`]}hHeat(10);return[`${k.first} smirks. "So you DO have something to hide." That did not go well.`]}],
   ['Feed them false clues','Play along',()=>{if(pr(.45+TL('lie')/150)){heat(-15);return[`You keep acting like a friend, but everything you "let slip" is fake. ${k.first}'s notes are full of nonsense now.`]}hHeat(8);return['You overdo it, and they get suspicious.']}],
   ['Cut them off','Stop seeing them',()=>{fbump(k,-30);heat(-4);return[`You stop answering when ${k.first} calls for you. Without you around, there is nothing for ${P(k).o} to write down.`]}],
   ['Try to win them over','Be a real friend',()=>{if(pr(.2+k.meter/200+(k.open||50)/300)){k.hally=1;k.kn=1;fbump(k,12);heat(-20);hEnd(`${k.n}, a young hunter, became a real friend.`);log(`${k.n} quit spying on you.`);return[`You tell ${k.first} you know, and that you still want to be friends. ${cap(P(k).s)} bursts into tears. "My family makes me do it. I do not even want to." From now on, ${P(k).s} is truly on your side.`]}hHeat(12);return[`${k.first} goes cold. "You are a monster. My family told me so." ${cap(P(k).s)} runs home.`]}]]}},
 // hunter-in-training with a crush on you: torn
-{id:'h_torn',w:8,once:0,ages:[12,25],era:MAGIC_ERAS,ok:()=>{const k=hKid();return k&&k.hcrush&&!k.torn&&k.meter>=45&&st.year-hn().y>=1},h:'Torn',
+{id:'h_torn',w:8,once:0,ages:[12,25],era:MAGIC_ERAS,ok:()=>{const k=hKid();return k&&(spKnown()||hasGift())&&k.hcrush&&!k.torn&&k.meter>=45&&st.year-hn().y>=1},h:'Torn',
  t:()=>{const k=hKid();k.torn=1;k.rom=Math.max(k.rom||0,50);return[`${k.first} has been quiet all day. Finally ${P(k).s} blurts it out. "My family hunts people like you. I was supposed to watch you and report back. But I... I really like you. I do not know what to do."`]},
  c:()=>{const k=hKid();const pick=(bonus)=>{const r=Math.random()+bonus+k.meter/300;
    if(r>=.9){k.hally=1;k.kn=1;k.hleft=1;fbump(k,15);heat(-25);st.p.hEnemy=surnameOf(k);hEnd(`${k.n} left hunting for you.`);log(`${k.n}'s hunter family turned against you.`);return[`${k.first} takes your hand. "I am done. I am not a hunter anymore." ${cap(P(k).s)} tells ${P(k).p||'their'} family. They do not take it well, and from now on, that family is your enemy. But ${k.first} is on your side, for good.`]}
@@ -4640,7 +4640,7 @@ A.next=function(){const h=hn(),m=mg();if(h&&!h.done&&m&&(spKnown()||hasGift())&&
 const DISG={anc:'Wear a hood and keep your head down',med:'Wear a wide hat or a veil',mod:'Wear tinted glasses or colored contacts',fut:'Use an eye filter and a face-blur scarf'};
 const _magicActsHN=magicActs;
 magicActs=function(){const o=_magicActsHN();const p=st.p;if((spKnown()||hasGift())&&(hn()||(mg().heat||0)>=20)&&p.hdis!==st.year){const fut=typeof isFut==='function'&&isFut();o.push({t:'Wear a disguise',s:`${DISG[fut?'fut':p.era]||DISG.mod}. 1 coin, lasts the year`,a:'hDis'})}
- if(hn()&&hn().spot)o.push({t:'Deal with the hunter',s:hKid()?hKid().first:hn().n,a:'hDeal'});return o};
+ if(hn()&&hn().spot&&(spKnown()||hasGift()))o.push({t:'Deal with the hunter',s:hKid()?hKid().first:hn().n,a:'hDeal'});return o};
 Object.assign(A,{
  hDis(){const p=st.p,fut=typeof isFut==='function'&&isFut();st.energy--;if(p.coins>=1)bump('coins',-1);p.hdis=st.year;heat(-3);afterAct('A disguise',[{anc:'You pull a hood low and keep to the shadows.',med:'You wear a wide-brimmed hat and keep your eyes down.',mod:'You get tinted glasses and colored contacts. Your tell is much harder to see now.',fut:'You switch on an eye filter that makes your eyes look perfectly ordinary on every camera.'}[fut?'fut':p.era]||'You hide your tell as best you can.','For the rest of the year, your tell is much harder to notice.'])},
  hDeal(){if(!hn()){afterAct('The hunter',['The hunter is already gone.']);return}const h=hn(),k=hKid(),who=k?k.first:`the ${h.role}`;scene('The hunter',[`${cap(who)} is a hunter. You are sure of it now. What will you do?`],[{t:'Avoid them completely',s:'Out of sight, out of mind',a:'hDo',d:'avoid'},{t:'Feed them false clues',s:'Lying helps',a:'hDo',d:'false'},{t:'Confront them',s:'Risky',a:'hDo',d:'conf'},...(mg().world?[{t:'Ask the hidden world for help',s:'They know how to handle hunters',a:'hDo',d:'world'}]:[]),{t:'Back',s:'Pick something else',a:'menu'}])},
@@ -5820,7 +5820,7 @@ if(EVM.h_arrive){EVM.h_arrive.t=()=>{st.done['ha'+st.year]=1;const h=hNew(0),m=m
  EVM.h_arrive.c=()=>[['Keep your distance from newcomers','Better safe',()=>{heat(-2);return['You keep to yourself for a while.']}],['Be friendly to everyone','Nothing to hide here',()=>{if(pr(.4+TL('charm')/200+TL('lie')/250)){heat(-4);return['You are so normal and friendly that nobody gives you a second look.']}hHeat(4);return['You chat with the new people. One of them seems very interested in you. You are not sure which.']}]]}
 if(EVM.h_early){const _t=EVM.h_early.t;EVM.h_early.t=function(){_t.apply(this,arguments);const x=st.p.nc[st.p.nc.length-1],d=ncDecoy();return[ncArriveTxt(x),`Not long after, ${ncArriveTxt(d).replace(/^A /,'a ')}`,'Lately, you have a strange feeling that someone is watching you. You cannot tell who, or why.']}}
 // decoy newcomers keep arriving over the years (some are just nosy)
-const NCEV=[{id:'h_decoy',get w(){return hn()?4:2},ages:[8,99999],era:SBERAS,ok:()=>{const m=mg();return m&&(spKnown()||hasGift()||(m.clues||[]).length>=2)&&!st.done['hd'+st.year]&&ncL().length<5},
+const NCEV=[{id:'h_decoy',get w(){return hn()?4:2},ages:[8,99999],era:SBERAS,ok:()=>{const m=mg();return m&&(spKnown()||hasGift())&&!st.done['hd'+st.year]&&ncL().length<5},
  h:'A new face',t:()=>{st.done['hd'+st.year]=1;const x=ncDecoy();return[ncArriveTxt(x)]},c:()=>[['Say hello','Be friendly',()=>['You say hello. They seem nice.']],['Keep your distance','Just in case',()=>['You keep to yourself. Better safe than sorry.']]]}];
 EV.push(...NCEV);for(const e of NCEV)EVM[e.id]=e;
 
@@ -6346,7 +6346,8 @@ function hkFr(){const h=hn();let n=h&&h.id!=null?npc(h.id):null;if(!n&&h&&h.kidI
 {const _rvH=rvbump;rvbump=function(n,v){if(n&&n.hunterKid&&v>0)return;return _rvH.apply(this,arguments)}}
 // ===== young hunter crushes play out quietly (Petra 2026-12-13): only ~15% confess openly (always if you already spotted them)
 const hkAny=()=>{const h=hn();if(!h)return null;return h.id!=null?npc(h.id):h.kidId?npc(h.kidId):null};
-const hkConf=k=>{if(k.hconf==null)k.hconf=(hn()&&hn().spot)||pr(.15)?1:0;return k.hconf};
+const hAware=()=>spKnown()||hasGift();
+const hkConf=k=>{if(!hAware())return 0;if(k.hconf==null)k.hconf=(hn()&&hn().spot)||pr(.15)?1:0;return k.hconf};
 if(EVM.h_torn){const e=EVM.h_torn,_ok=e.ok;e.ok=()=>{const k=hkAny();return _ok()&&hkConf(k)===1}}
 // hidden crush (Petra 2026-12-13): they hide it; only small signs show. Their quiet choice shows through what they do.
 const hkDecide=k=>{if(k.torn)return;k.torn=1;const r=Math.random()+(k.hlean||0)+k.meter/300;const o=r>=.9?'quit':r>=.45?'ally':'turn';st.p.hkLater={id:k.id,o,y:st.year+1}};
@@ -6361,8 +6362,8 @@ const hkSign=k=>{const o=P(k).o,s=P(k).s,pp=P(k).p,fr=known().filter(n=>n.id!==k
  if(gone)L.push(`Someone started asking nosy questions about you. ${k.first} quietly changed the subject and sent them the wrong way. ${s[0].toUpperCase()+s.slice(1)} never mentions it.`,`${k.first} steers you away from a street you were about to walk down. "Not that way. Trust me." ${s[0].toUpperCase()+s.slice(1)} will not say why.`);
  if(fr&&pr(.35))L.push(`${fr.first} leans over and whispers, "You know ${k.first} likes you, right? It is SO obvious."`);
  return R(L)};
-{const e={id:'h_hcq',w:9,ages:[11,40],era:SBERAS,ok:()=>{const k=hkAny();return !!(k&&k.hcrush&&!k.dead&&!k.far&&k.meter>=20&&st.year-hn().y>=1&&hkConf(k)===0&&k.hsY!==st.year&&(k.hsN||0)<6&&!(st.p.date===k.id||st.p.partner===k.id))},h:'Little things',
- t:()=>{const k=hkAny();k.hsY=st.year;k.hsN=(k.hsN||0)+1;if(k.hsN>=3)hkDecide(k);return[hkSign(k)]},
+{const e={id:'h_hcq',w:16,ages:[11,40],era:SBERAS,ok:()=>{const k=hkAny();return !!(k&&k.hcrush&&!k.dead&&!k.far&&k.meter>=20&&st.year-hn().y>=1&&hkConf(k)===0&&!(k.hsY===st.year&&(k.hsC||0)>=2)&&(k.hsN||0)<10&&!(st.p.date===k.id||st.p.partner===k.id))},h:'Little things',
+ t:()=>{const k=hkAny();if(k.hsY!==st.year)k.hsC=0;k.hsC=(k.hsC||0)+1;k.hsY=st.year;k.hsN=(k.hsN||0)+1;if(k.hsN>=3)hkDecide(k);return[hkSign(k)]},
  c:()=>{const k=hkAny(),p=st.p,o=[
   ['Pretend you did not notice','Let it be',()=>[`You let it go. ${k.first} seems relieved.`]],
   ['Be extra kind back','Smile at them',()=>{fbump(k,4);k.hlean=(k.hlean||0)+.08;return[`You smile and say something nice. ${k.first} goes even redder and mumbles thanks.`]}],
@@ -6383,7 +6384,7 @@ const hkSign=k=>{const o=P(k).o,s=P(k).s,pp=P(k).p,fr=known().filter(n=>n.id!==k
  if(fr&&pr(.4))t.push(`${fr.first} corners you by the lockers. "Okay, I am not supposed to tell you this. But ${k.first} wants to ask you to the dance and is way too scared. So. Now you know."`,`Later ${k.first} walks up, red to the ears. "So... did somebody say something to you? Because, um. Do you want to go? With me? You can say no."`);
  else t.push(`${k.first} falls into step beside you after class. "So... are you going to the dance? Not with me, I mean. Unless... I mean, if you wanted to. With me. Forget it, that was weird."`,`${S} stares hard at the ground and waits.`);
  const c=[{t:'Say yes',s:'You would like that',a:'hkDz',d:'yes'}];
- if(hn().spot)c.push({t:'Say yes, and ask about their family',s:'You know what they are',a:'hkDz',d:'fam'},{t:'Say yes, and try to win them over',s:'Maybe they could be on your side',a:'hkDz',d:'win'});
+ if(hn().spot&&hAware())c.push({t:'Say yes, and ask about their family',s:'You know what they are',a:'hkDz',d:'fam'},{t:'Say yes, and try to win them over',s:'Maybe they could be on your side',a:'hkDz',d:'win'});
  c.push({t:'Say no, kindly',s:'Not like that',a:'hkDz',d:'no'});scene('Someone wants to ask you',t,c)};
 A.hkDz=function(d){const p=st.p,q=st.hkDz,k=q&&npc(q.id);st.hkDz=null;if(!k)return A.dance(0);const s=P(k).s,S=cap(s),i=q.i;
  if(d==='no'){fbump(k,-3);k.hcold=st.year+1;k.hlean=(k.hlean||0)-.05;_d.call(A,i);st.sc.t.unshift(`${k.first} shrugs like it was nothing. "Yeah, no, totally. I was just asking." For a while after that, ${s} is quiet and a little cold around you.`);return}
@@ -6398,7 +6399,7 @@ const _z3=A.dz3;A.dz3=function(kk){const id=st.hkSlow;st.hkSlow=null;_z3.apply(t
 {const e=EVM.h_hcq,_ok=e.ok;e.ok=()=>{const k=hkAny();return _ok()&&!(k.hcold&&st.year<k.hcold)}}
 if(EVM.h_hang){const e=EVM.h_hang,_ok=e.ok;e.ok=()=>{const k=hkAny();return _ok()&&!(k&&k.hcold&&st.year<k.hcold)}}
 // ===== secret notes from a young hunter with a hidden crush (Petra 2026-12-13): at most one a year, uses the secret note mystery
-{const e={id:'h_note',w:6,ages:[10,40],era:SBERAS,ok:()=>{const p=st.p,k=hkAny();return !!(k&&!k.dead&&k.hcrush&&hkConf(k)===0&&!p.noteM&&!p.jailT&&k.meter>=30&&k.hnY!==st.year&&!(k.hcold&&st.year<k.hcold)&&p.date!==k.id&&p.partner!==k.id&&known().length>=3)},h:'A note with no name',
+{const e={id:'h_note',w:8,ages:[10,40],era:SBERAS,ok:()=>{const p=st.p,k=hkAny();return !!(k&&!k.dead&&k.hcrush&&hkConf(k)===0&&!p.noteM&&!p.jailT&&k.meter>=30&&k.hnY!==st.year&&!(k.hcold&&st.year<k.hcold)&&p.date!==k.id&&p.partner!==k.id&&known().length>=3)},h:'A note with no name',
  t:()=>{const p=st.p,k=hkAny(),m=mg(),warn=hTarget()&&m&&(m.heat||0)>=25&&!(p.hkLater&&p.hkLater.o==='turn');k.hnY=st.year;
   p.noteM={s:k.id,k:'crush',sus:ntSuspects(k),cl:['hw'],tries:0,y:st.year};const t=[`A note, ${R(NTWHERE())}. There is no name on it.`];
   if(warn){k.hwarnN=(k.hwarnN||0)+1;st.hkWarn=1;t.push(R([`"Do not go to ${{anc:'the old well',med:'the old mill',c19:'the rail yard',c50:'the old drive-in',mod:'the empty lot behind the mall'}[p.era]||'the old mill'} on Friday. Please."`,`"Someone has been asking questions about you. Be careful who you talk to."`,`"Take a different way home this week. Do not ask why."`]))}
@@ -6437,7 +6438,7 @@ if(EVM.h_hang){const e=EVM.h_hang,_ok=e.ok;e.ok=()=>{const k=hkAny();return _ok(
     p.hkLater=null;k.hally=1;k.hdbl=1;if(m)m.heat=Math.max(0,(m.heat||0)-15);return[`"They think I am one of them now. Fine. Let them. I will hear everything they plan, and I will tell you first." ${k.first} is a double agent now, on your side.`]}]];
    if(k.hcrush||p.date===k.id||p.partner===k.id)o.push(['"Run away with me"',`${k.first} asks you to leave together`,()=>{k.hally=1;k.hleft=1;p.partner=k.id;p.rs='dating';if(p.date===k.id)p.date=null;k.rom=Math.max(k.rom||0,65);if(m)m.heat=0;bump('happy',6);log(`Ran away with ${k.n} to escape a hunter family.`);return end(`${k.n} ran away with you, leaving hunting behind.`,[`${k.first} grabs your hands. "Come with me. Tonight. Somewhere they will never look." You go. A new town, a tiny apartment, and ${k.first} laughing for real for the first time since you met.`])}]);
    return o}
-  if(w==='none'&&!h.spot)return[['Watch them closely','Something is off',()=>{if(pr(.35+(typeof TL==='function'?TL('perc'):0)/120)){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);if(typeof hkDecide==='function')hkDecide(k);return[`You see it: the way ${k.first} checks the exits, the thing under the cloth, the way the adults watch YOU. ${k.first}'s family are hunters. And now, so is ${k.first}.`]}if(typeof hkDecide==='function')hkDecide(k);return['You watch all night, but nothing makes sense. It was probably just a weird family party.']}],
+  if(w==='none'&&!h.spot)return[['Watch them closely','Something is off',()=>{if(pr(.35+(typeof TL==='function'?TL('perc'):0)/120)){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);if(typeof hkDecide==='function')hkDecide(k);return[`You see it: the way ${k.first} checks the exits, the thing under the cloth, the way the adults watch YOU. ${hAware()?`${k.first}'s family are hunters. And now, so is ${k.first}.`:`Whatever ${k.first}'s family is part of, it is not normal. And now ${k.first} is part of it too.`}`]}if(typeof hkDecide==='function')hkDecide(k);return['You watch all night, but nothing makes sense. It was probably just a weird family party.']}],
    ['Enjoy the party','It is a celebration',()=>{if(typeof hkDecide==='function')hkDecide(k);bump('happy',2);return['You eat too much cake and dance badly with the one cousin who is willing. It is a nice night.']}]];
   return[['Wish them well','Carefully',()=>{if(typeof hkDecide==='function')hkDecide(k);return[`${k.first} hugs you. "Whatever happens next... I am sorry." ${cap(P(k).s)} does not explain.`]}]]}};EV.push(e);EVM[e.id]=e}
 // a double agent warns you each year
@@ -6467,7 +6468,7 @@ const hkVoice=(k,q,c)=>{const n=k.first,s=P(k).s,S=cap(s),pp=k.pers,full=c?`"${q
   funny:`${n} grins. ${full} Then ${s} does a terrible impression of you, and you both laugh.`,bookish:`${n} pushes up ${P(k).p} sleeves. "I read something once... anyway. ${q}"${c?` A pause. "${c}"`:''}`,curious:`${n} tilts ${P(k).p} head. ${full}`,
   nosy:`${n} leans in way too close. ${full}`,calm:`${n} says it softly, like it is nothing. ${full}`,dreamy:`${n} is staring at the sky. ${full}`,showoff:`${n} flips ${P(k).p} hair. ${full}`,brave:`${n} just asks, straight out. ${full}`,honest:`${n} looks right at you. ${full}`};
  return V[pp]||`${n} says, out of nowhere: ${full}`};
-{const e={id:'h_probe',w:7,ages:[8,40],era:SBERAS,ok:()=>{const p=st.p,k=typeof hKid==='function'&&hn()&&hkAny();return !!(k&&!k.dead&&!k.far&&!k.hally&&!k.hleft&&k.meter>=25&&p.mg&&p.mg.sp&&!(k.hpY===st.year&&(k.hpC||0)>=2))},h:'Just talking',
+{const e={id:'h_probe',w:12,ages:[8,40],era:SBERAS,ok:()=>{const p=st.p,k=typeof hKid==='function'&&hn()&&hkAny();return !!(k&&!k.dead&&!k.far&&!k.hally&&!k.hleft&&k.meter>=25&&p.mg&&p.mg.sp&&!(k.hpY===st.year&&(k.hpC||0)>=4))},h:'Just talking',
  t:()=>{const p=st.p,k=hkAny(),sp=p.mg.sp;if(k.hpY!==st.year){k.hpY=st.year;k.hpC=0}k.hpC++;const L=(HKQ[sp]||[]).concat(HKQ.gen),pick=R(HKQ[sp]&&pr(.6)?HKQ[sp]:HKQ.gen);
   return[R([`You and ${k.first} are hanging out, just talking about nothing.`,`${k.first} walks home with you.`,`You are sitting with ${k.first} at lunch.`]),hkVoice(k,pick[0],pr(.75)?pick[1]:null)]},
  c:()=>{const k=hkAny(),h=hn(),bad=v=>{if(!h.train&&hTarget())hHeat(v)},good=v=>{const m=mg();if(m&&!h.train)m.heat=Math.max(0,(m.heat||0)-v)};
@@ -6492,7 +6493,7 @@ const hkTeach=()=>{const h=hn();return !!(h&&h.id==null&&h.kidId&&/teacher|schoo
  c:()=>{const h=hn(),k=npc(h.kidId),cov=k&&k.hcov;if(k)k.hcov=0;const ok=v=>{const m=mg();if(m)m.heat=Math.max(0,(m.heat||0)-v)};
   return[['Stay calm and act normal','Just another day',()=>{if(cov||pr(.4+TL('lie')/120+TL('charm')/200)){ok(2);if(typeof tlUp==='function')tlUp('lie',1);return['You act completely normal. The teacher writes something down, but you do not think it was anything important.']}hHeat(4);if(typeof gbump==='function')gbump(-1);return[`You try to stay calm, but your hands shake. You are so nervous in this class that your grades start slipping.`]}],
    ['Make an excuse to leave','Bathroom! Headache!',()=>{hHeat(2);bump('happy',-1);return['You get out of there fast. It works today. But the teacher watches you go.']}],
-   ['Watch the teacher back','Something is off',()=>{if(!h.spot&&pr(.15+TL('perc')/120)){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);return[`You watch the teacher as closely as the teacher watches you. The notebook. The questions. The way ${k?`${k.first} goes quiet whenever you come up`:'other adults nod at them'}. This is not a normal teacher. This is a hunter. And ${k?k.first:'their kid'} is their kid.`]}hHeat(1);return['You stare back. The teacher just smiles and goes on with the lesson.']}]]}};EV.push(e);EVM[e.id]=e}
+   ['Watch the teacher back','Something is off',()=>{if(!h.spot&&pr(.15+TL('perc')/120)){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);return[`You watch the teacher as closely as the teacher watches you. The notebook. The questions. The way ${k?`${k.first} goes quiet whenever you come up`:'other adults nod at them'}. ${hAware()?`This is not a normal teacher. This is a hunter. And ${k?k.first:'their kid'} is their kid.`:'This is not a normal teacher. You do not know what they want from you, but you are going to find out.'}`]}hHeat(1);return['You stare back. The teacher just smiles and goes on with the lesson.']}]]}};EV.push(e);EVM[e.id]=e}
 // the torn kid may steer their parent wrong at home
 {const _ny=newYear;newYear=function(){_ny.apply(this,arguments);if(!st.p||st.dead||!hkTeach())return;const h=hn(),k=npc(h.kidId),m=mg();if(k&&!k.dead&&k.hcrush&&((k.hlean||0)>.1||k.hally)&&m&&(m.heat||0)>10&&pr(.4)){m.heat=Math.max(0,m.heat-5);if(pr(.4)){st.msg=st.msg||[];st.msg.push(`You overhear ${k.first} arguing with ${P(k).p} parent outside school. "You are wrong about them. Just leave it." It goes quiet when they see you.`)}}}}
 // a hunter teacher's family turns up a bit more often (still rare)
@@ -6502,7 +6503,8 @@ const hQ=f=>{const was=st.hQuiet;st.hQuiet=1;try{return f()}finally{st.hQuiet=wa
 {const _h=heat;heat=function(v){const n=D.length;const r=_h.apply(this,arguments);if(st.hQuiet)D.splice(n);return r}}
 {const quiet=()=>{const h=hn();return !h||!h.spot};
  for(const id of ['h_young','h_famkid','h_practice','h_parkid','h_hang','h_hcq','h_note','h_probe','h_tclass','h_test','h_early','h_arrive']){const e=EVM[id];if(!e||!e.c)continue;const c0=e.c;
-  e.c=function(){const L=c0.apply(this,arguments);return Array.isArray(L)?L.map(o=>Array.isArray(o)&&typeof o[2]==='function'?[o[0],o[1],(...a)=>quiet()?hQ(()=>o[2](...a)):o[2](...a),...o.slice(3)]:o):L}}
+  const always=['h_hang','h_hcq','h_note','h_famkid','h_parkid','h_practice'].includes(id);
+  e.c=function(){const L=c0.apply(this,arguments);return Array.isArray(L)?L.map(o=>Array.isArray(o)&&typeof o[2]==='function'?[o[0],o[1],(...a)=>(always||quiet())?hQ(()=>o[2](...a)):o[2](...a),...o.slice(3)]:o):L}}
  const _bs=beginSeason;beginSeason=function(){return hQ(()=>_bs.apply(this,arguments))};const _nyQ=newYear;newYear=function(){return hQ(()=>_nyQ.apply(this,arguments))}}
 // passive danger (just having a hunter around, seasons passing) never shows numbers; only things you do yourself do (Petra 2026-12-13)
 
@@ -6655,6 +6657,11 @@ if(typeof LIBB==='object')LIBB.push(
  {t:'On the Grinning Kind',ty:'hunter',e:'c19',f:'a hunter\'s journal with a cracked leather cover',sp:['grinner'],k:'sp',x:'Watch for the smile that is too wide and the eyes that do not blink. They cannot hold a polite smile in bright, crowded rooms. And never laugh at one. They do not forget, and the cackle that follows is enough to make a grown man run.'},
  {t:'Subject G: Truth Detection Trials',ty:'sci',e:'fut',f:'a data file',sp:['grinner'],k:'sp',x:'Subject identified 100 of 100 lies in trials. Average blink rate: twice per hour. Subject repeatedly made the lab staff laugh, which was not part of the test. Subject appears to experience strangers\' opinions as mildly interesting rather than important.'},
  {t:'Grinners: A Friendly Guide',ty:'hidden',e:'mod',f:'a small book from the hidden market with a smiley face on the cover',sp:['grinner'],k:'sp',x:'Grinners are mostly harmless and mostly hilarious. They are very talented, learn fast, and do not care much what strangers think. They read souls, sense lies, and have very strange luck. They are usually kind underneath. People just assume they are plotting something.'});
+// ===== new people never share a first name with you, your family or anyone you know (Petra 2026-12-13)
+{const _mk=makeNPC;makeNPC=function(kind){const n=_mk.apply(this,arguments);try{const p=st.p;const used=new Set([p.name,p.mom&&p.mom.n,p.dad&&p.dad.n,...(p.sibs||[]).map(x=>x.n),...(p.kids||[]).map(x=>x.n),...st.npcs.filter(x=>x!==n&&!x.dead).map(x=>x.first)].filter(Boolean));
+ if(used.has(n.first)){const gk=n.g==='girl'?'g':'b';const keys=Object.keys(NAMES);let nw=null;
+  for(let i=0;i<40&&!nw;i++){const k=i<20&&n.nk?n.nk:R(keys);const pool=(NAMES[k]||{})[gk];if(!pool)continue;const c=R(pool);if(!used.has(c))nw=c}
+  if(nw){const old=n.first;n.first=nw;n.n=n.n===old?nw:String(n.n).replace(old,nw)}}}catch(e){}return n}}
 // ===== Rheumatologist (a special mention for Petra's mom) and joint healers in older eras
 CAR.mod.push({k:'rheum',L:['rheumatology fellow','rheumatologist','head of rheumatology'],e:'med',m:'medicine',pay:88});
 CAR.c50.push({k:'rheum',L:['rheumatology resident','rheumatologist','chief of rheumatology'],e:'med',m:'medicine',pay:70});
