@@ -1,5 +1,5 @@
 // ===== UMBRAL (16th species, dark angels: angels who chose freedom over rules; independent, not evil) (Petra 2026-12-13). Loads after govdeal.js.
-SP.umbral={n:'Umbral',a:'an',lv:[70,83],sty:['scarypretty','mysterious'],life:300,ageless:1,
+SP.umbral={n:'Umbral',a:'an',lv:[70,83],sty:['scarypretty'],life:300,ageless:1,
  birth:'You are born on the night of a lunar eclipse. As the moon turns dark red, every candle in the house flickers at once, and a single black feather drifts down onto your blanket.',
  kid:['You keep dreaming that you are falling through a starless sky. You always wake up just before you land.','Your mother keeps finding soft black feathers near your bed. Nobody has a bird.','Crows and ravens follow you to school. Some days there are a dozen of them on the fence, watching you.','When you get really upset, the lights flicker. Everyone says it is the old wiring.'],
  late:'Your eyes have gone so dark they are nearly black, with a faint silver ring around the edge. And on sunny days, your shadow looks wrong, as if it has wings.',
