@@ -17,12 +17,12 @@ const HKEV=[
  t:()=>{const h=hn(),n=makeNPC('school');n.age=st.age+ri(-1,1);n.hunterKid=1;n.hf=1;n.hpar=1;meetNPC(n,22,true);h.kidId=n.id;if(pr(.4)&&st.age>=11)n.hcrush=1;
   return[`${n.first}, the kid of the ${h.role}, picks you out right away. ${cap(P(n).s)} is ${PERS[n.pers]}, and always wants to come over to your house.`]},
  c:()=>{const n=npc(hn().kidId);return[['Become friends','Sure',()=>{fbump(n,8);return[`${n.first} becomes a regular at your house.`]}],['Not too close','Just a feeling',()=>{fbump(n,-3);return['You keep things friendly but careful.']}]]}},
-{id:'h_hang',get w(){const k=hkFr();return k?9:0},ages:[7,25],era:SBERAS,ok:()=>!!hkFr()&&!st.gc&&!st.done['hh'+st.year+'_'+st.season],h:()=>`${hkFr().first} wants to hang out`,
+{id:'h_hang',get w(){const k=hkFr();return k?18:0},ages:[7,25],era:SBERAS,ok:()=>!!hkFr()&&!st.gc&&!st.done['hh'+st.year+'_'+st.season],h:()=>`${hkFr().first} wants to hang out`,
  t:()=>{st.done['hh'+st.year+'_'+st.season]=1;const n=hkFr();return[R([`${n.first} asks you to hang out again. ${cap(P(n).s)} asks a lot.`,`${n.first} shows up at your door with snacks. "Want to do something?"`,`${n.first} saves you a seat and asks if you want to come over after school.`])]},
- c:()=>{const n=hkFr();return[['Hang out','Have fun',()=>{fbump(n,6);bump('happy',3);if(hn()&&!hn().train&&hTarget())hHeat(2);const t=[R([`You have a great time with ${n.first}.`,`You and ${n.first} talk for hours.`])];if(pr(.3))t.push(`${cap(P(n).s)} asks a few curious questions about your family, and about ${R(['what you do at night','why you never get sick','where you were last week'])}.`);return t}],
+ c:()=>{const n=hkFr();return[['Hang out','Have fun',()=>{fbump(n,6);bump('happy',3);if(hn()&&!hn().train&&!n.hally&&hTarget())hHeat(2);const t=[R([`You have a great time with ${n.first}.`,`You and ${n.first} talk for hours.`])];if(pr(.3))t.push(`${cap(P(n).s)} asks a few curious questions about your family, and about ${R(['what you do at night','why you never get sick','where you were last week'])}.`);return t}],
   ['Not today','Make an excuse',()=>{fbump(n,-2);return[`${n.first} looks disappointed. "Okay. Maybe next time?"`]}]]}}];
 EV.push(...HKEV);for(const e of HKEV)EVM[e.id]=e;
-function hkFr(){const h=hn();let n=h&&h.id!=null?npc(h.id):null;if(!n&&h&&h.kidId)n=npc(h.kidId);return n&&!n.dead&&!n.far&&n.meter>=15&&!n.hally?n:null}
+function hkFr(){const h=hn();let n=h&&h.id!=null?npc(h.id):null;if(!n&&h&&h.kidId)n=npc(h.kidId);return n&&!n.dead&&!n.far&&n.meter>=5&&!n.hleft?n:null}
 // training kids are not hunting you yet: they only start if they notice something
 {const _bs=beginSeason;beginSeason=function(){const p=st.p,h=p&&p.hn;if(h&&h.train){p.hn=null;try{_bs()}finally{p.hn=h}
   if(hTarget()&&pr(.12)){h.train=0;const n=hKid();if(n&&st.sc&&st.sc.t)st.sc.t.push(`Lately ${n.first} has been looking at you differently. Closer. Like ${P(n).s} has noticed something.`)}return}
@@ -191,4 +191,6 @@ const hQ=f=>{const was=st.hQuiet;st.hQuiet=1;try{return f()}finally{st.hQuiet=wa
 {const quiet=()=>{const h=hn();return !h||!h.spot};
  for(const id of ['h_young','h_famkid','h_practice','h_parkid','h_hang','h_hcq','h_note','h_probe','h_tclass','h_test','h_early','h_arrive']){const e=EVM[id];if(!e||!e.c)continue;const c0=e.c;
   e.c=function(){const L=c0.apply(this,arguments);return Array.isArray(L)?L.map(o=>Array.isArray(o)&&typeof o[2]==='function'?[o[0],o[1],(...a)=>quiet()?hQ(()=>o[2](...a)):o[2](...a),...o.slice(3)]:o):L}}
- const _bs=beginSeason;beginSeason=function(){const h=hn();if(h&&!h.spot&&(h.kidId||h.id!=null))return hQ(()=>_bs.apply(this,arguments));return _bs.apply(this,arguments)}}
+ const _bs=beginSeason;beginSeason=function(){return hQ(()=>_bs.apply(this,arguments))};const _nyQ=newYear;newYear=function(){return hQ(()=>_nyQ.apply(this,arguments))}}
+// passive danger (just having a hunter around, seasons passing) never shows numbers; only things you do yourself do (Petra 2026-12-13)
+
