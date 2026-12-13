@@ -1,5 +1,5 @@
 // ===== STARBORN (Petra approved 2026-12-12). Loads after hunters.js. The only species that can also appear in the 1800s and 1950s.
-SP.starborn={n:'Starborn',a:'a',lv:[84,96],sty:['striking'],life:400,ageless:1,
+SP.starborn={n:'Starborn',a:'a',lv:[84,96],sty:['striking'],life:500,ageless:1,
  birth:'The midwife says a star fell across the sky the night you were born, so bright it lit up the whole room. Your eyes are an unusual blue, and there is a streak of white in your black baby hair.',
  kid:['You could stare at the night sky for hours. You know every star by heart before you can read.','Some nights you wake up standing at the window, looking up, with no idea how you got there.','You make lucky guesses all the time. You knew it would rain, and you knew who was at the door before they knocked.','Animals go very still and quiet around you, like they are listening for something.'],
  late:'Your eyes have turned a striking blue, and your black hair has turned almost blue, with a soft white shine on it. One night when you are upset, your skin gives off the faintest silver glow, just for a second.',

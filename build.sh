@@ -24,6 +24,12 @@ for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout steal; do 
 [ -f govmore.js ] && F="$F govmore.js"
 [ -f papers.js ] && F="$F papers.js"
 [ -f hidden.js ] && F="$F hidden.js"
+[ -f govdeal.js ] && F="$F govdeal.js"
+[ -f umbral.js ] && F="$F umbral.js"
+[ -f veirora.js ] && F="$F veirora.js"
+[ -f library.js ] && F="$F library.js"
+[ -f erachange.js ] && F="$F erachange.js"
+[ -f hunterkids.js ] && F="$F hunterkids.js"
 [ -f rheum.js ] && F="$F rheum.js"
 F="$F render.js"
 { echo '{'; cat $F; echo '}'; } > /tmp/g2.js && node --check /tmp/g2.js || exit 1
