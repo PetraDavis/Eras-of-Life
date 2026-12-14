@@ -28,3 +28,7 @@ const hk2=()=>{const p=st.p;return p&&p.hk2!=null?npc(p.hk2):null};
 // when the main hunter is spotted, you may realize the second one too
 {const _bs=beginSeason;beginSeason=function(){const r=_bs.apply(this,arguments);const h=typeof hn==='function'&&hn(),n=hk2();if(h&&h.spot&&n&&!n.hk2seen&&pr(.3)&&st.sc&&Array.isArray(st.sc.t)){n.hk2seen=1;st.sc.t.push(`Now that you know what to look for, you notice ${n.first} does it too: the careful questions, the little notebook. There are two of them.`)}return r}}
 // Calune second sight and Grinner soul reading already recognise any n.hunterKid
+// Petra 2026-12-14: hunter kids always stay in your life until 18 (unless YOU move away)
+{const hkKeep=()=>{const p=st&&st.p;if(!p||!st.npcs)return;for(const k of st.npcs){if(!k.hunterKid||k.dead)continue;if(k.hTown==null)k.hTown=p.town;
+  if(k.hgone)continue;if(k.far&&npcAge(k)<18&&!k.thinkDead){if(p.town===k.hTown){k.far=0;k.hstay=1}else k.hgone=1}else if(!k.far)k.hTown=p.town}};
+ const _r=render;render=function(){try{hkKeep()}catch(e){}return _r.apply(this,arguments)}}
