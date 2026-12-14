@@ -38,6 +38,7 @@ for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout steal; do 
 [ -f hpri.js ] && F="$F hpri.js"
 [ -f hsib.js ] && F="$F hsib.js"
 [ -f fgrudge.js ] && F="$F fgrudge.js"
+[ -f tester.js ] && F="$F tester.js"
 [ -f quiz.js ] && F="$F quiz.js"
 [ -f rheum.js ] && F="$F rheum.js"
 F="$F render.js"
