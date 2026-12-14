@@ -59,7 +59,7 @@ EV.push(...GREV);for(const e of GREV)EVM[e.id]=e;
 A.grMenu=function(){const k='gr'+st.year+'_'+st.season;if(st.done[k]){afterAct('Too tired',['Your eyes ache. You need to rest before you can do that again.']);return}
  scene('Read someone\'s soul',['Whose secret do you want to see?'],known().slice(0,6).map(n=>({t:n.n,s:`Friendship ${Math.round(n.meter)}`,a:'grRead',d:n.id})).concat([{t:'Back',s:'Not now',a:'menu'}]))};
 A.grRead=function(id){const n=npc(id),p=st.p;st.done['gr'+st.year+'_'+st.season]=1;st.energy=Math.max(0,st.energy-1);if(typeof tlUp==='function')tlUp('perc',1);let s;
- const h=typeof hn==='function'&&hn();if(n.hunterKid){s=`${n.first} is training to hunt people like you.`;if(h)h.spot=1}
+ const h=typeof hn==='function'&&hn();if(n.hunterKid){s=`${n.first} has a secret notebook full of notes about you, and a family who asks about you every night.`;if(h)h.spot=1}
  else if(n.fake){n.fakeSeen=1;s=`${n.first} is only pretending to be your friend.`}
  else if(n.sp&&n.secret){n.kn=1;s=`${n.first} is secretly ${spA(n.sp)}, just like hidden folk are.`}
  else if((n.rom||0)>=30||(p.adm&&p.adm.id===n.id))s=`${n.first} has a crush on you.`;
