@@ -14,7 +14,7 @@ const HKEV=[
   return[`${n.first}, a kid at school, keeps showing up wherever you are. ${cap(P(n).s)} always has a little notebook, and suddenly wants to be your friend.`]},
  c:()=>{const n=hKid();return[['Make friends','Maybe they are just shy',()=>{fbump(n,6);return[`${n.first} is delighted, and starts inviting you everywhere.`]}],['Ask about the notebook','Be direct',()=>{if(pr(.35+TL('perc')/150)){hn().spot=1;return[`${n.first} snaps it shut too fast. You catch one word on the page before it closes: your name. Why would anyone take notes about you?`]}return[`"Just doodles," ${n.first} says with a smile.`]}]]}},
 {id:'h_parkid',w:5,ages:[7,17],era:SBERAS,ok:()=>{const h=hn();return !!(h&&h.id==null&&!h.kidId&&!st.gc&&/teacher|neighbor|doctor|vicar|priest|healer|coach|merchant|advisor|foreman|salesman|coworker/i.test(h.role||''))},h:'A new friend',
- t:()=>{const h=hn(),n=makeNPC('school');n.age=st.age+ri(-1,1);n.hunterKid=1;n.hf=1;n.hpar=1;meetNPC(n,22,true);h.kidId=n.id;if(pr(.4)&&st.age>=11)n.hcrush=1;
+ t:()=>{const h=hn(),n=makeNPC('school');n.age=st.age+ri(-1,1);n.hunterKid=1;n.hf=1;n.hpar=1;meetNPC(n,22,true);h.kidId=n.id;if(pr(.4)&&st.age>=11&&n.age>=11)n.hcrush=1;
   return[`${n.first}, the kid of the ${h.role}, picks you out right away. ${cap(P(n).s)} is ${PERS[n.pers]}, and always wants to come over to your house.`]},
  c:()=>{const n=npc(hn().kidId);return[['Become friends','Sure',()=>{fbump(n,8);return[`${n.first} becomes a regular at your house.`]}],['Not too close','Just a feeling',()=>{fbump(n,-3);return['You keep things friendly but careful.']}]]}},
 {id:'h_hang',get w(){const k=hkFr();return k?18:0},ages:[7,25],era:SBERAS,ok:()=>!!hkFr()&&!st.gc&&!st.done['hh'+st.year+'_'+st.season],h:()=>`${hkFr().first} wants to hang out`,
@@ -87,7 +87,7 @@ const _z3=A.dz3;A.dz3=function(kk){const id=st.hkSlow;st.hkSlow=null;_z3.apply(t
 {const e=EVM.h_hcq,_ok=e.ok;e.ok=()=>{const k=hkAny();return _ok()&&!(k.hcold&&st.year<k.hcold)}}
 if(EVM.h_hang){const e=EVM.h_hang,_ok=e.ok;e.ok=()=>{const k=hkAny();return _ok()&&!(k&&k.hcold&&st.year<k.hcold)}}
 // ===== secret notes from a young hunter with a hidden crush (Petra 2026-12-13): at most one a year, uses the secret note mystery
-{const e={id:'h_note',w:8,ages:[10,40],era:SBERAS,ok:()=>{const p=st.p,k=hkAny();return !!(k&&!k.dead&&k.hcrush&&hkConf(k)===0&&!p.noteM&&!p.jailT&&k.meter>=30&&k.hnY!==st.year&&!(k.hcold&&st.year<k.hcold)&&p.date!==k.id&&p.partner!==k.id&&known().length>=3)},h:'A note with no name',
+{const e={id:'h_note',w:8,ages:[11,40],era:SBERAS,ok:()=>{const p=st.p,k=hkAny();return !!(k&&npcAge(k)>=11&&!k.dead&&k.hcrush&&hkConf(k)===0&&!p.noteM&&!p.jailT&&k.meter>=30&&k.hnY!==st.year&&!(k.hcold&&st.year<k.hcold)&&p.date!==k.id&&p.partner!==k.id&&known().length>=3)},h:'A note with no name',
  t:()=>{const p=st.p,k=hkAny(),m=mg(),warn=hTarget()&&m&&(m.heat||0)>=25&&!(p.hkLater&&p.hkLater.o==='turn');k.hnY=st.year;
   p.noteM={s:k.id,k:'crush',sus:ntSuspects(k),cl:['hw'],tries:0,y:st.year};const t=[`A note, ${R(NTWHERE())}. There is no name on it.`];
   if(warn){k.hwarnN=(k.hwarnN||0)+1;st.hkWarn=1;t.push(R([`"Do not go to ${{anc:'the old well',med:'the old mill',c19:'the rail yard',c50:'the old drive-in',mod:'the empty lot behind the mall'}[p.era]||'the old mill'} on Friday. Please."`,`"Someone has been asking questions about you. Be careful who you talk to."`,`"Take a different way home this week. Do not ask why."`]))}

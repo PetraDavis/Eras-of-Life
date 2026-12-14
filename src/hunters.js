@@ -16,7 +16,7 @@ function hRole0(){const e=st.p.era,fut=typeof isFut==='function'&&isFut();if(st.
  return R(e==='anc'?['new elder who teaches the children','traveling healer']:e==='med'?['new priest','new teacher at the abbey school']:['new teacher','new coach','new school nurse'])}
 function hWho(){const e=st.p.era;if(e==='mod')return R(['gov','gov','family']);if(e==='med')return R(['church','church','lord','family']);return R(['elders','family','family'])}
 function hNew(young){const p=st.p,g=pr(.5)?'girl':'boy';const t=pr(.12)?'kind':pr(.5)?'rook':'vet';const h={t,who:hWho(),y:st.year,spot:0};
- if(young){const n=makeNPC('school');n.age=st.age+ri(-1,1);n.hunterKid=1;n.hf=1;meetNPC(n,18,true);n.meter=cl(n.meter+10,3,60);h.id=n.id;h.n=n.n;h.role='new kid in town';h.who='family';if(pr(.4)&&st.age>=11)n.hcrush=1}
+ if(young){const n=makeNPC('school');n.age=st.age+ri(-1,1);n.hunterKid=1;n.hf=1;meetNPC(n,18,true);n.meter=cl(n.meter+10,3,60);h.id=n.id;h.n=n.n;h.role='new kid in town';h.who='family';if(pr(.4)&&st.age>=11&&n.age>=11)n.hcrush=1}
  else{h.n=fullName(R(NAMES[p.nk][g==='girl'?'g':'b']),surname(p.nk,g,p.era),p.nk);h.g=g;h.role=hRole()}
  p.hn=h;log(young?`A new kid, ${h.n}, moved to town.`:`A ${h.role}, ${h.n}, came to town.`);return h}
 const hKid=()=>{const h=hn();return h&&h.id!=null?npc(h.id):null};
