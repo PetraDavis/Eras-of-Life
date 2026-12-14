@@ -20,7 +20,7 @@ const NOTEV=[{id:'nt_note',w:5,once:0,ages:[10,40],ok:()=>!st.p.noteM&&!st.p.jai
 EV.push(...NOTEV);for(const e of NOTEV)EVM[e.id]=e;
 // detective menu in activities
 const _alNT=actList;actList=function(){const o=_alNT(),p=st.p;if(!p||!p.noteM||p.jailT>0)return o;if(st.year-p.noteM.y>2||!npc(p.noteM.s)){p.noteM=null;return o}const i=o.findIndex(x=>x.a==='do'&&x.d==='rest');o.splice(i<0?o.length:i,0,{t:'The secret note',s:'Who sent it?',a:'ntMenu'});return o};
-A.ntMenu=function(){const m=st.p.noteM,s=npc(m.s),sus=m.sus.map(npc).filter(Boolean);const t=['You take out the note again.',...m.cl.map(k=>ntClue(k,s)),`Your suspects: ${sus.map(n=>n.first).join(', ')}.`];
+A.ntMenu=function(){const m=st.p.noteM,s=npc(m.s),sus=m.sus.map(npc).filter(Boolean);const t=['You take out the note again.',...m.cl.map(k=>ntClue(k,s)).filter(Boolean),`Your suspects: ${sus.map(n=>n.first).join(', ')}.`];
  const c=[];if(!m.cl.includes('cmp'))c.push({t:ntMod()?'Compare it to their messages':'Compare it to their handwriting',s:ntMod()?'Scroll through old messages. 1 energy':'Find something each of them wrote. 1 energy',a:'ntDo',d:'cmp'});
  if(!m.cl.includes('d'))c.push({t:'Look closer at the note',s:'Doodles and details. 1 energy',a:'ntDo',d:'look'});
  c.push({t:'Ask a friend',s:'They might know something. 1 energy',a:'ntDo',d:'ask'});c.push({t:'Wait and catch them',s:'Stake out the spot. 1 energy',a:'ntDo',d:'catch'});
