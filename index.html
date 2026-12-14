@@ -6865,6 +6865,100 @@ const hk2=()=>{const p=st.p;return p&&p.hk2!=null?npc(p.hk2):null};
 // when the main hunter is spotted, you may realize the second one too
 {const _bs=beginSeason;beginSeason=function(){const r=_bs.apply(this,arguments);const h=typeof hn==='function'&&hn(),n=hk2();if(h&&h.spot&&n&&!n.hk2seen&&pr(.3)&&st.sc&&Array.isArray(st.sc.t)){n.hk2seen=1;st.sc.t.push(`Now that you know what to look for, you notice ${n.first} does it too: the careful questions, the little notebook. There are two of them.`)}return r}}
 // Calune second sight and Grinner soul reading already recognise any n.hunterKid
+// Petra 2026-12-14: hunter kids always stay in your life until 18 (unless YOU move away)
+{const hkKeep=()=>{const p=st&&st.p;if(!p||!st.npcs)return;for(const k of st.npcs){if(!k.hunterKid||k.dead)continue;if(k.hTown==null)k.hTown=p.town;
+  if(k.hgone)continue;if(k.far&&npcAge(k)<18&&!k.thinkDead){if(p.town===k.hTown){k.far=0;k.hstay=1}else k.hgone=1}else if(!k.far)k.hTown=p.town}};
+ const _r=render;render=function(){try{hkKeep()}catch(e){}return _r.apply(this,arguments)}}
+// ===== HUNTER SIBLINGS (Petra 2026-12-14): 1 in 4 hunter families (more for high-priority species) have 2 kids. Twins in your grade, or an older/younger sibling you meet later.
+// Each sibling has their own normal personality (Petra); behavior follows it. They share info, whisper together, have drama over a crush, and each makes their own choice at 18.
+const hsCold=n=>['moody','bossy','nosy','stubborn'].includes(n&&n.pers);
+const hsOf=k=>k&&k.hsib!=null?npc(k.hsib):null;
+const hsPair=()=>{const p=st.p;const s=p&&p.hsibId!=null?npc(p.hsibId):null;const m=s?hsOf(s):null;return s&&m?{s,m}:null};
+{const _hn=hNew;hNew=function(young){const h=_hn.apply(this,arguments);try{const p=st.p,k=young&&h.id!=null?npc(h.id):null;
+ if(k&&!p.hsibId&&pr(Math.min(.5,.25*(typeof hpri==='function'?hpri():1)))){const twin=pr(.5);const s=makeNPC('school');s.hunterKid=1;s.hf=1;s.rel=k.rel;s.cls=k.cls;s.her=k.her;s.from=k.from;
+  s.age=twin?k.age:k.age+R([-2,-1,1,2]);s.hsib=k.id;k.hsib=s.id;s.twin=twin?1:0;k.twin=s.twin;p.hsibId=s.id;
+  
+  if(twin){meetNPC(s,10,true);if(hsCold(s))s.meter=cl(s.meter-6,3,60);h.sibNote=1}}}catch(e){}return h}}
+const hsRel=(s,k)=>s.twin?`${k.first}'s twin`:`${k.first}'s ${s.age>k.age?'older':'younger'} ${s.g==='girl'?'sister':'brother'}`;
+// twins: mention them on arrival
+{const _bs=beginSeason;beginSeason=function(){const r=_bs.apply(this,arguments);try{const h=hn(),q=hsPair();if(h&&h.sibNote&&q&&st.sc&&Array.isArray(st.sc.t)){h.sibNote=0;st.sc.t.push(`${q.m.first} has a twin, ${q.s.first}. ${q.s.first} is ${PERS[q.s.pers]}${q.s.pers===q.m.pers?', just like '+q.m.first:', not much like '+q.m.first+' at all'}.`)}}catch(e){}return r}}
+const HSBEV=[
+{id:'hs_meet',w:10,ages:[6,17],era:SBERAS,ok:()=>{const q=hsPair();return !!(q&&!q.s.met&&q.m.met&&!q.m.dead)},h:'Meet the family',
+ t:()=>{const q=hsPair(),s=q.s,k=q.m;st.hsM=s.id;meetNPC(s,8,true);if(hsCold(s))s.meter=cl(s.meter-6,3,60);
+  return[`At ${R(['a club meeting','a friend\'s house','the market','a game after school'])}, you meet ${hsRel(s,k)}, ${s.first}.`,`${cap(P(s).s)} is ${PERS[s.pers]}. `+(hsCold(s)?`${cap(P(s).s)} looks you up and down. "So you are the one ${k.first} keeps talking about."`:s.pers==='shy'?`${cap(P(s).s)} mumbles hello and hides behind ${k.first}, but keeps peeking at you.`:`${cap(P(s).s)} asks you a lot of questions. Way more than ${k.first} does.`)]},
+ c:()=>{const s=npc(st.hsM);return[['Be friendly','Any friend of theirs...',()=>{fbump(s,4);return[`${s.first} ${hsCold(s)?'nods, very slightly. It is a start.':'smiles. "We are going to get along."'}`]}],['Keep it short','You have places to be',()=>['You say a quick hello and move on.']]]}},
+{id:'hs_whisper',w:5,ages:[6,17],era:SBERAS,ok:()=>{const q=hsPair();return !!(q&&q.s.met&&q.m.met&&st.p.hswY!==st.year)},h:'Whispering',
+ t:()=>{st.p.hswY=st.year;const q=hsPair();st.hsW=q.s.id;return[`You walk up to ${q.m.first} and ${q.s.first}. They are whispering, heads close together. The second they see you, they both go quiet and smile at exactly the same time.`]},
+ c:()=>{const q=hsPair();return[['Ask what they were talking about','Just curious',()=>{const h=hn();if(h&&!h.spot&&pr(.2+(typeof TL==='function'?TL('perc'):0)/150)&&(spKnown()||hasGift())){h.spot=1;return['"Nothing," they say together. Too fast. You catch one word before they stopped: your name. And another one: "tell".']}return['"Nothing," they say together. Siblings, right?']}],['Let it go','Sibling stuff',()=>['You pretend you did not notice. They are definitely weird about something.']]]}},
+{id:'hs_share',w:4,ages:[8,17],era:SBERAS,ok:()=>{const q=hsPair();return !!(q&&q.s.met&&q.m.met&&q.m.meter>=20&&st.p.hssY!==st.year)},h:'They talk',
+ t:()=>{st.p.hssY=st.year;const q=hsPair(),a=pr(.5)?q.m:q.s,b=a===q.m?q.s:q.m;st.hsA=a.id;return[`You tell ${a.first} something small and private: where you go when you need to be alone. The very next day, ${b.first} mentions it like ${P(b).s} has always known.`]},
+ c:()=>{const a=npc(st.hsA),b=hsOf(a);return[['Tell them off','That was private',()=>{fbump(a,-3);return[`${a.first} looks guilty. "We tell each other everything. Sorry." ${b?b.first:'The other one'} does not look sorry at all.`]}],['Be more careful','Tell them less',()=>{if(typeof hQ==='function')hQ(()=>heat(-1));return['You decide that anything you tell one of them, you are telling both.']}]]}},
+{id:'hs_drama',w:6,ages:[11,17],era:SBERAS,ok:()=>{const q=hsPair();if(!q)return false;const c=q.m.hcrush?q.m:q.s.hcrush?q.s:null;return !!(c&&q.s.met&&q.m.met&&st.p.hsdY!==st.year)},h:'Sibling drama',
+ t:()=>{st.p.hsdY=st.year;const q=hsPair(),c=q.m.hcrush?q.m:q.s,o=hsOf(c);const r={honest:'tell',nosy:'tell',bossy:'warn',stubborn:'warn',moody:'warn',kind:'cover',loyal:'cover',funny:'cover',cheerful:'cover'}[o.pers]||R(['warn','cover','tell']);st.hsD={c:c.id,o:o.id,r};
+  const T={warn:`You overhear ${o.first} and ${c.first} arguing behind the school. "You KNOW what Mom and Dad would say. Stay away from them," ${o.first} hisses. ${c.first} stares at the ground.`,
+   cover:`${c.first} almost says something to you, something important, but ${o.first} suddenly cuts in, changes the subject, and drags ${P(c).o} away. Later ${o.first} gives you a tiny nod, like ${P(o).s} is protecting you both.`,
+   tell:`${c.first} shows up at school looking upset. You find out ${o.first} told their parents that ${c.first} "likes" you. Now their parents are watching you even more closely.`};return[T[r]]},
+ c:()=>{const d=st.hsD,c=npc(d.c),o=npc(d.o);return[['Talk to '+c.first,'Make sure they are okay',()=>{fbump(c,4);if(d.r==='tell')hQ(()=>heat(4));if(d.r==='cover')hQ(()=>heat(-2));if(d.r==='warn'){c.hlean=(c.hlean||0)+.05}return[`${c.first} smiles, a little sadly. "My family is... complicated. But I am glad you are here."`]}],['Stay out of it','Not your business',()=>{if(d.r==='tell')hQ(()=>heat(4));if(d.r==='cover')hQ(()=>heat(-2));return['You keep your distance. Whatever is going on between those two, it is big.']}]]}},
+{id:'hs_grow',w:30,ages:[16,30],era:SBERAS,ok:()=>{const q=hsPair();return !!(q&&!q.s.dead&&!q.s.hgrown&&q.s.met&&npcAge(q.s)>=18)},h:'Their own choice',
+ t:()=>{const q=hsPair(),s=q.s,k=q.m;s.hgrown=1;const side=(s.hlean||0)>0||s.hally||(s.meter||0)>=50&&!hsCold(s)||((s.meter||0)>=65);st.hsG={id:s.id,side};
+  if(side){s.hally=1;return[`${s.first} finds you the week ${P(s).s} turns 18. "I know what you are. I have known for a long time. ${k.hally?`${k.first} and I both`:'I'} decided we are not going to hunt you. Whatever my family says."`]}
+  if(typeof hQ==='function')hQ(()=>heat(6));st.p.hsibFoe=s.id;return[`On ${P(s).p} 18th birthday, ${s.first} stops pretending. ${cap(P(s).s)} looks you right in the eye and says, very quietly, "I am going to finish what my family started." ${k.hally?`${k.first} begs ${P(s).o} to stop. ${cap(P(s).s)} will not listen.`:''}`]},
+ c:()=>{const g=st.hsG,s=npc(g.id);return g.side?[['Thank them','You will never forget this',()=>{fbump(s,10);return[`${s.first} hugs you. For the first time, ${P(s).s} seems relaxed around you.`]}]]:[['Stand your ground','You are not afraid',()=>{bump('happy',-2);return['You do not flinch. But from now on, you will have to watch your back.']}],['Try to talk them down','Maybe there is still hope',()=>{if(pr(.25+(typeof TL==='function'?TL('charm'):0)/150)){st.p.hsibFoe=null;s.hally=1;fbump(s,8);return[`You talk for hours. In the end, ${s.first} sighs. "Fine. You are not what they said you were."`]}return[`${s.first} shakes ${P(s).p} head and walks away.`]}]]}}];
+EV.push(...HSBEV);for(const e of HSBEV)EVM[e.id]=e;
+// a sibling who turned on you keeps quietly hunting
+{const _ny=newYear;newYear=function(){_ny.apply(this,arguments);const p=st.p;if(p&&p.hsibFoe!=null){const s=npc(p.hsibFoe);if(!s||s.dead||s.far){p.hsibFoe=null;return}if(typeof hQ==='function')hQ(()=>heat(2))}}}
+// ===== GRUDGES BETWEEN YOUR FRIENDS (Petra 2026-12-14). p.fg = [{a,b,why,y,life}] (npc ids). Most fade in 1-2 yrs; stubborn/moody can keep one for life.
+const fgFr=()=>known().filter(n=>n.meter>=30&&!n.hunterKid);
+const fgL=()=>{const p=st.p;p.fg=p.fg||[];return p.fg.filter(g=>{const a=npc(g.a),b=npc(g.b);return a&&b&&!a.dead&&!b.dead&&!a.far&&!b.far})};
+const fgHas=(a,b)=>fgL().some(g=>(g.a===a.id&&g.b===b.id)||(g.a===b.id&&g.b===a.id));
+const fgEnd=g=>{const p=st.p;p.fg=(p.fg||[]).filter(x=>x!==g)};
+const FGCLASH=[['bossy','stubborn'],['bossy','rebellious'],['showoff','honest'],['nosy','shy'],['moody','cheerful'],['ambitious','dreamy'],['bossy','bossy'],['stubborn','stubborn']];
+const fgClash=(a,b)=>FGCLASH.some(([x,y])=>(a.pers===x&&b.pers===y)||(a.pers===y&&b.pers===x));
+const FGWHY={rumor:(a,b)=>`${b.first} heard a rumor that ${a.first} has been saying mean things behind ${P(b).p} back. Now they are not speaking.`,
+ crush:(a,b)=>`${a.first} and ${b.first} both have a crush on the same person, and it has turned ugly.`,
+ secret:(a,b)=>`${a.first} told everyone a secret ${b.first} trusted ${P(a).o} with. ${b.first} is furious.`,
+ picked:(a,b)=>`${b.first} got picked last for a team, and ${a.first} was the one picking. ${b.first} has not forgotten it.`,
+ jealous:(a,b)=>`${a.first} is jealous of ${b.first}. Everything seems to come easy to ${P(b).o}, and ${a.first} cannot stand it.`,
+ clash:(a,b)=>`${a.first} is ${PERS[a.pers]} and ${b.first} is ${PERS[b.pers]}, and they finally clash. Loudly.`};
+const fgPeace=()=>.3+(typeof TL==='function'?TL('charm'):0)/120+((st.p.repu&&st.p.repu.nice)||0)/250;
+const fgCur=()=>{const g=st.fgC&&(st.p.fg||[]).find(x=>x.k===st.fgC);return g?{g,a:npc(g.a),b:npc(g.b)}:null};
+const FGEV=[
+{id:'fg_start',w:4,ages:[7,99999],ok:()=>{const f=fgFr();return f.length>=2&&fgL().length<2&&st.p.fgsY!==st.year&&!st.p.jailT},h:'Your friends are fighting',
+ t:()=>{st.p.fgsY=st.year;const f=fgFr().slice(0,8);let a,b;const cl=[];for(const x of f)for(const y of f)if(x!==y&&fgClash(x,y)&&!fgHas(x,y))cl.push([x,y]);
+  if(cl.length&&pr(.5))[a,b]=R(cl);else{a=R(f);b=R(f.filter(x=>x!==a&&!fgHas(x,a)))||f.find(x=>x!==a)}
+  const why=fgClash(a,b)&&pr(.6)?'clash':R(st.age>=12?['rumor','crush','secret','jealous','picked']:['rumor','secret','jealous','picked']);
+  const life=['stubborn','moody'].some(x=>a.pers===x||b.pers===x)&&pr(.4);const g={a:a.id,b:b.id,why,y:st.year,life:life?1:0,k:'g'+st.year+'_'+a.id+b.id};st.p.fg=st.p.fg||[];st.p.fg.push(g);st.fgC=g.k;
+  return[FGWHY[why](a,b),`Both of them want you on their side.`]},
+ c:()=>{const q=fgCur();if(!q)return[['Okay','',()=>[]]];const{g,a,b}=q;return[
+  [`Side with ${a.first}`,`${b.first} will be hurt`,()=>{fbump(a,5);fbump(b,-7);return[`${a.first} is so relieved. ${b.first} stops saving you a seat.`]}],
+  [`Side with ${b.first}`,`${a.first} will be hurt`,()=>{fbump(b,5);fbump(a,-7);return[`${b.first} hugs you. ${a.first} gives you a cold look across the room.`]}],
+  ['Stay out of it','Do not pick a side',()=>{fbump(a,-1);fbump(b,-1);return['You refuse to pick a side. Neither of them is thrilled, but neither of them is angry at you either.']}],
+  ['Try to help them make up','Be the peacemaker',()=>{if(pr(fgPeace())){fgEnd(g);fbump(a,4);fbump(b,4);if(st.p.repu)rbump('nice',3);if(typeof tlUp==='function')tlUp('charm',1);return[`You get them both in the same room and make them actually talk. It is awkward, then it is tearful, then they are laughing. They both thank you.`]}fbump(a,-2);fbump(b,-2);return['You try, but it only makes things worse. "Stay out of it!" they both snap, at the exact same time.']}]]}},
+{id:'fg_gossip',w:4,ages:[8,99999],ok:()=>fgL().length>0&&st.p.fggY!==st.year,h:'Gossip',
+ t:()=>{st.p.fggY=st.year;const g=R(fgL());const [x,y]=pr(.5)?[g.a,g.b]:[g.b,g.a];st.fgG={x,y};const a=npc(x),b=npc(y);return[`${a.first} pulls you aside. "Can you believe ${b.first}? ${R([`${cap(P(b).s)} is SO fake.`,`${cap(P(b).s)} thinks ${P(b).s} is better than everyone.`,`Do not trust ${P(b).o} with anything.`])}" ${a.first} watches to see what you will say.`]},
+ c:()=>{const a=npc(st.fgG.x),b=npc(st.fgG.y);return[['Pass it on','Tell '+b.first,()=>{fbump(b,2);fbump(a,-5);const g=fgL().find(z=>(z.a===a.id&&z.b===b.id)||(z.a===b.id&&z.b===a.id));if(g){g.y=st.year;if(pr(.3))g.life=1}if(st.p.repu)rbump('trouble',2);return[`You tell ${b.first}. ${cap(P(b).s)} is furious, and the fight gets even worse. ${a.first} finds out it was you.`]}],
+  [`Defend ${b.first}`,'That is not fair',()=>{fbump(a,-3);fbump(b,2);if(st.p.repu)rbump('nice',2);return[`"That is not fair," you say. ${a.first} rolls ${P(a).p} eyes, but does not say anything else.`]}],
+  ['Stay quiet','Just nod',()=>{fbump(a,1);return['You just nod. You feel a little bad about it later.']}]]}},
+{id:'fg_hang',w:3,ages:[8,99999],ok:()=>fgL().length>0&&st.p.fghY!==st.year,h:'Awkward invite',
+ t:()=>{st.p.fghY=st.year;const g=R(fgL());st.fgC=g.k;const a=npc(g.a),b=npc(g.b);return[`You are planning ${st.age<13?'a get-together':st.age<18?'a hangout':'a dinner'}, and you want both ${a.first} and ${b.first} there. But they are still not speaking.`]},
+ c:()=>{const q=fgCur();if(!q)return[['Okay','',()=>[]]];const{g,a,b}=q;return[['Invite them both anyway','Maybe it will force them to talk',()=>{if(pr(.45+(g.life?-.25:0))){fgEnd(g);fbump(a,3);fbump(b,3);return[`It is SO awkward for the first hour. Then someone tells a story that makes both of them laugh, and suddenly they are talking again. You might have fixed it.`]}fbump(a,-3);fbump(b,-3);bump('happy',-3);g.y=st.year;return[`It is a disaster. ${a.first} leaves early, ${b.first} sulks all night, and somehow both of them are mad at you for it.`]}],
+  [`Invite only ${a.first}`,'Keep the peace',()=>{fbump(a,3);fbump(b,-3);return[`You have fun with ${a.first}. ${b.first} hears all about it later and is hurt.`]}],
+  [`Invite only ${b.first}`,'Keep the peace',()=>{fbump(b,3);fbump(a,-3);return[`You have fun with ${b.first}. ${a.first} finds out and is hurt.`]}]]}},
+{id:'fg_lunch',w:3,ages:[12,18],ok:()=>fgL().length>0&&fgFr().length>=4&&st.p.fglY!==st.year&&!st.adult,h:'The lunch table splits',
+ t:()=>{st.p.fglY=st.year;const g=R(fgL());st.fgC=g.k;const a=npc(g.a),b=npc(g.b);return[`The fight between ${a.first} and ${b.first} has gotten so big that your whole friend group is splitting in two. Half of them sit with ${a.first} now, and half with ${b.first}.`]},
+ c:()=>{const q=fgCur();if(!q)return[['Okay','',()=>[]]];const{a,b}=q;const others=fgFr().filter(n=>n!==a&&n!==b);const half=Math.ceil(others.length/2);return[
+  [`Sit with ${a.first}'s side`,'Pick a table',()=>{fbump(a,4);fbump(b,-5);others.slice(half).forEach(n=>fbump(n,-2));return['You sit with '+a.first+'. Some of your other friends look at you like you betrayed them.']}],
+  [`Sit with ${b.first}'s side`,'Pick a table',()=>{fbump(b,4);fbump(a,-5);others.slice(0,half).forEach(n=>fbump(n,-2));return['You sit with '+b.first+'. Some of your other friends look at you like you betrayed them.']}],
+  ['Switch tables every day','Stay friends with everyone',()=>{bump('happy',-2);if(st.p.repu)rbump('nice',2);return['You switch tables every day. It is exhausting, but you keep everyone as friends. Mostly.']}]]}},
+{id:'fg_makeup',w:3,ages:[7,99999],ok:()=>fgL().some(g=>!g.life&&st.year-g.y>=1),h:'Friends again',
+ t:()=>{const g=R(fgL().filter(g=>!g.life&&st.year-g.y>=1));fgEnd(g);const a=npc(g.a),b=npc(g.b);a.fgBff=b.id;b.fgBff=a.id;return[`Out of nowhere, ${a.first} and ${b.first} make up. They apologize, laugh about how silly it all was, and now they are closer than they ever were before.`]},
+ c:()=>[['That is great','Finally',()=>{bump('happy',3);return['Things feel easy again. You did not realize how tense it had been.']}]]},
+{id:'fg_life',w:3,ages:[20,99999],ok:()=>fgL().some(g=>g.life&&st.year-g.y>=3)&&st.p.fgwY!==st.year,h:'Still not speaking',
+ t:()=>{st.p.fgwY=st.year;const g=R(fgL().filter(g=>g.life&&st.year-g.y>=3));st.fgC=g.k;const a=npc(g.a),b=npc(g.b);return[`At ${R(['your birthday party','a wedding','a big family dinner','a holiday party'])}, ${a.first} and ${b.first} still will not even look at each other. It has been ${st.year-g.y} years.`]},
+ c:()=>{const q=fgCur();if(!q)return[['Okay','',()=>[]]];const{g,a,b}=q;return[['Seat them far apart','Keep the peace',()=>['You put them at opposite ends of the room. The night goes fine.']],['Make them talk','Enough is enough',()=>{if(pr(fgPeace()*.6)){fgEnd(g);fbump(a,3);fbump(b,3);return[`After all these years, it takes one honest conversation. They end the night hugging. Everyone cries.`]}fbump(a,-2);fbump(b,-2);return['They both walk out. Some grudges last forever.']}]]}}];
+EV.push(...FGEV);for(const e of FGEV)EVM[e.id]=e;
+// ordinary grudges fade after about 1-2 years
+{const _ny=newYear;newYear=function(){_ny.apply(this,arguments);const p=st.p;if(!p||!p.fg)return;for(const g of [...p.fg]){const a=npc(g.a),b=npc(g.b);if(!a||!b||a.dead||b.dead){fgEnd(g);continue}if(!g.life&&st.year-g.y>=2&&pr(.6)){fgEnd(g);log(`${a.n} and ${b.n} finally got over their fight.`)}}}}
 // ===== "WHICH SPECIES ARE YOU?" QUIZ (Petra 2026-12-13). Unlocks after you have played a life. Taken ONCE ever (saved in localStorage 'eol-quiz').
 // Afterwards the create screen has a lasting "Play as your quiz species" option you can use for as many lives as you want.
 const QZK='eol-quiz';
