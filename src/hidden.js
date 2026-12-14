@@ -39,10 +39,10 @@ Object.assign(A,{
   if(x.real&&h){h.spot=1;hHeat(5);t.push(`You look ${ncName(x)} straight in the eye and say it. For a second, the friendly mask slips. "So you figured it out." You were right. Now you both know.`)}
   else{x.cleared=1;heat(3);if(x.id!=null&&npc(x.id))fbump(npc(x.id),-25);bump('happy',-3);t.push(`${cap(ncName(x))} stares at you, shocked and hurt. "A WHAT? I just moved here!" They were just a ${x.role}. People start whispering that you are paranoid. And it makes them wonder what you are hiding.`)}
   afterAct('An accusation',t)},
- ncWatch(){const h=hn(),t=[];st.energy--;if(h&&!h.spot&&pr(.25+TL('perc')/120)){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);const x=ncL().find(x=>x.real);t.push(`You watch everyone carefully. Then you see it: ${x?ncName(x):'one of them'} slipping a notebook full of notes about you into a coat pocket. A hunter.`)}
+ ncWatch(){const h=hn(),t=[];st.energy--;if(h&&!h.spot&&pr(.25+TL('perc')/120)){h.spot=1;if(typeof tlUp==='function')tlUp('perc',2);const x=ncL().find(x=>x.real);t.push(`You watch everyone carefully. Then you see it: ${x?ncName(x):'one of them'} slipping a notebook full of notes about you into a coat pocket. Your blood runs cold.`)}
   else{if(typeof tlUp==='function')tlUp('perc',1);const L=ncL().filter(x=>!x.real);if(L.length&&pr(.5)){t.push(`You notice ${ncName(R(L))} acting a little nosy. But nosy is not the same as a hunter... is it?`)}else t.push('You watch and watch, but nothing gives anyone away.')}
   afterAct('Watching',t)},
- ncAsk(){const h=hn(),t=[];st.energy--;if(h&&!h.spot&&pr(.55)){h.spot=1;const x=ncL().find(x=>x.real);t.push(`A friend in the hidden world comes back with a name: ${x?ncName(x):'one of the newcomers'}. "That one is a hunter. Be careful."`)}else t.push(h?'Your hidden-world friends are still trying to find out.':'Your hidden-world friends say none of the newcomers are hunters, as far as they can tell.');afterAct('A quiet question',t)}});
+ ncAsk(){const h=hn(),t=[];st.energy--;if(h&&!h.spot&&pr(.55)){h.spot=1;const x=ncL().find(x=>x.real);t.push(`A friend in the hidden world comes back with a name: ${x?ncName(x):'one of the newcomers'}. "Be careful around that one. They ask too many questions about our kind."`)}else t.push(h?'Your hidden-world friends are still trying to find out.':'Your hidden-world friends say none of the newcomers are hunters, as far as they can tell.');afterAct('A quiet question',t)}});
 
 // ===== long-lived species age on their own clock (health/looks decline follows species lifespan)
 {const _oay=oldAgeYear;oldAgeYear=function(t){const p=st.p,b=(typeof lifeBonus==='function')?lifeBonus():0;
@@ -68,8 +68,8 @@ Object.assign(A,{
  tlMenu(){const L=tlWho();scene('Tell someone the truth',[`Who do you want to tell that you are ${spA(mg().sp)}? Once they know, you cannot take it back.`],L.map(x=>({t:x.n.n,s:x.r,a:'tlDo',d:x.n.id})).concat([{t:'Back',s:'Not yet',a:'menu'}]))},
  tlDo(id){const n=npc(id),p=st.p,t=[];st.energy=Math.max(0,st.energy-1);const love=id===p.partner||id===p.date;
   const k=typeof hKid==='function'?hKid():null;
-  if(k&&k===n){n.kn=1;if((love&&(n.rom||0)>=60||n.meter>=70)&&pr(.55)){n.hally=1;if(love)n.rom=cl((n.rom||50)+10);t.push(`You tell ${n.first} everything. ${cap(P(n).s)} goes very still. Then ${P(n).s} whispers, "I already knew. I was sent here to find you." ${cap(P(n).s)} takes your hand. "But I am not going to tell them. Not now. Not ever."`);log(`${n.n}, a hunter in training, chose you over the hunters.`)}
-   else{heat(20);gov(6);if(love)n.rom=cl((n.rom||50)-20);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} does not look surprised at all. "Thank you," ${P(n).s} says quietly. Something about the way ${P(n).s} says it makes your stomach drop. ${cap(P(n).s)} was the hunter's eyes all along.`)}
+  if(k&&k===n){n.kn=1;if((love&&(n.rom||0)>=60||n.meter>=70)&&pr(.55)){n.hally=1;if(love)n.rom=cl((n.rom||50)+10);t.push(`You tell ${n.first} everything. ${cap(P(n).s)} goes very still. Then ${P(n).s} whispers, "I already knew. I was sent here to find you." ${cap(P(n).s)} takes your hand. "But I am not going to tell them. Not now. Not ever."`);log(`${n.n} chose you over their family.`)}
+   else{heat(20);gov(6);if(love)n.rom=cl((n.rom||50)-20);t.push(`You tell ${n.first} the truth. ${cap(P(n).s)} does not look surprised at all. "Thank you," ${P(n).s} says quietly. Something about the way ${P(n).s} says it makes your stomach drop. ${cap(P(n).s)} had been watching you for someone all along.`)}
    return afterAct('The truth',t)}
   if(!love)return afterAct('The truth',tellTruth(n));
   const s=mg().sp,dark=['vampire','demon','wechuge','aracinia'].includes(s);
