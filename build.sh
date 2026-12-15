@@ -35,6 +35,9 @@ for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout steal; do 
 [ -f grinners.js ] && F="$F grinners.js"
 [ -f styles2.js ] && F="$F styles2.js"
 [ -f calune.js ] && F="$F calune.js"
+[ -f loluria.js ] && F="$F loluria.js"
+[ -f saela.js ] && F="$F saela.js"
+[ -f pystra.js ] && F="$F pystra.js"
 [ -f hpri.js ] && F="$F hpri.js"
 [ -f hsib.js ] && F="$F hsib.js"
 [ -f hnote.js ] && F="$F hnote.js"
@@ -42,6 +45,7 @@ for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout steal; do 
 [ -f fgrudge.js ] && F="$F fgrudge.js"
 [ -f tester.js ] && F="$F tester.js"
 [ -f quiz.js ] && F="$F quiz.js"
+[ -f gpri.js ] && F="$F gpri.js"
 [ -f rheum.js ] && F="$F rheum.js"
 F="$F render.js"
 { echo '{'; cat $F; echo '}'; } > /tmp/g2.js && node --check /tmp/g2.js || exit 1

@@ -1,7 +1,8 @@
 // ===== "WHICH SPECIES ARE YOU?" QUIZ (Petra 2026-12-13). Unlocks after you have played a life. Taken ONCE ever (saved in localStorage 'eol-quiz').
 // Afterwards the create screen has a lasting "Play as your quiz species" option you can use for as many lives as you want.
 const QZK='eol-quiz';
-const QZ=()=>{try{return JSON.parse(localStorage.getItem(QZK)||'{}')||{}}catch(e){return{}}};
+// Petra 2026-12-14: whenever a new species is added, the quiz unlocks for one more take (q.n = species count at the last take; old takes count as 19).
+const QZ=()=>{try{const q=JSON.parse(localStorage.getItem(QZK)||'{}')||{};if(q.taken&&(q.n||19)<SPK.length){q.taken=0;q.again=1}return q}catch(e){return{}}};
 const qzSave=o=>{try{localStorage.setItem(QZK,JSON.stringify({...QZ(),...o}))}catch(e){}};
 const QZQ=[
  ['You wake up at 3 AM. Why?',[['A sound outside',{calune:2,felisari:2,wechuge:1}],['A dream you can\'t shake',{starborn:2,fae:1,dryad:1,veirora:1}],['You\'re thirsty',{vampire:2,merfolk:2}],['The room feels too warm',{veirora:2,wechuge:1,aracinia:1}],['You never really sleep',{umbral:2,vampire:1,blank:1,elf:1}]]],
@@ -26,18 +27,18 @@ const qzName=k=>SP[k]?cap(SP[k].n):k;
 function qzCard(k,big){const s=SP[k];if(!s)return'';const lv=Math.round((s.lv[0]+s.lv[1])/2);const look=`${lookLevel(lv,st.form&&st.form.g)}, ${(s.sty||['classic']).map(x=>styN(x,st.form&&st.form.g)).join(' or ')}`;
  return big?`<h2>You are ${esc(spA(k))}!</h2><p><b>Looks:</b> ${esc(look)}</p><p><b>Powers:</b> ${esc((s.pw||[]).map(x=>x[0]).join(', ')||'Hidden gifts')}</p><p><b>Weakness:</b> ${esc(s.weak||'')}</p><p><b>Tell in human form:</b> ${esc(s.tell||'')}</p><p><b>Extra years of life:</b> about ${s.life}${s.ageless?', and you stop aging':''}</p>`:`<b>${esc(qzName(k))}</b>`}
 function qzView(){const q=st.qz,app=document.getElementById('app');if(!app||!q)return;let h='';
- if(q.res){const t=q.res;h=`<div class="card"><div class="create">${qzCard(t[0],1)}<p class="lead">Close matches: ${qzCard(t[1])} and ${qzCard(t[2])}.</p><p class="lead">This quiz can only be taken once. You can start a life as ${esc(spA(t[0]))} as many times as you like from the create screen.</p><div class="btns"><button class="ch main" data-qz="play">Start a life as ${esc(spA(t[0]))}<small>Turns on "Play as your quiz species"</small></button><button class="ch" data-qz="close">Back<small>To the create screen</small></button></div></div></div>`}
- else if(q.intro){h=`<div class="card"><div class="create"><h2>Which species are you?</h2><p class="lead">Answer 12 questions to find out which of the ${SPK.length} species you are. You can only take this quiz ONCE, ever, so answer honestly! Afterwards you can play as your species whenever you want.</p><div class="btns"><button class="ch main" data-qz="go">Start the quiz<small>12 questions</small></button><button class="ch" data-qz="close">Not now<small>Back to the create screen</small></button></div></div></div>`}
+ if(q.res){const t=q.res;h=`<div class="card"><div class="create">${qzCard(t[0],1)}<p class="lead">Close matches: ${qzCard(t[1])} and ${qzCard(t[2])}.</p><p class="lead">This quiz can only be taken once (you get one more take whenever new species are added). You can start a life as ${esc(spA(t[0]))} as many times as you like from the create screen.</p><div class="btns"><button class="ch main" data-qz="play">Start a life as ${esc(spA(t[0]))}<small>Turns on "Play as your quiz species"</small></button><button class="ch" data-qz="close">Back<small>To the create screen</small></button></div></div></div>`}
+ else if(q.intro){h=`<div class="card"><div class="create"><h2>Which species are you?</h2><p class="lead">Answer 12 questions to find out which of the ${SPK.length} species you are. You can only take this quiz once (plus one more take each time new species are added), so answer honestly! Afterwards you can play as your species whenever you want.</p><div class="btns"><button class="ch main" data-qz="go">Start the quiz<small>12 questions</small></button><button class="ch" data-qz="close">Not now<small>Back to the create screen</small></button></div></div></div>`}
  else{const Q=QZQ[q.i];h=`<div class="card"><div class="create"><p class="lead">Question ${q.i+1} of ${QZQ.length}</p><h2>${esc(Q[0])}</h2><div class="btns">${(q.ord&&q.ord[q.i]||Q[1].map((x,j)=>j)).map(j=>`<button class="ch" data-qz="a${j}">${esc(Q[1][j][0])}</button>`).join('')}</div></div></div>`}
  app.innerHTML=h}
 {const _rc=renderCreate;renderCreate=function(){if(st.qz){document.getElementById('where').textContent='Which species are you?';qzView();return}const r=_rc.apply(this,arguments);try{const q=QZ(),f=st.form;const rb=document.getElementById('roll');if(!rb)return r;let h='';
- if(q.sp&&SP[q.sp])h=`<div class="fld"><span class="lab">Your quiz species: ${esc(qzName(q.sp))}</span><div class="btns"><button class="ch" data-qz="toggle">Play as ${esc(spA(q.sp))}: ${f.qzOn?'On':'Off'}<small>${f.qzOn?'Your next life will be born '+esc(spA(q.sp))+'. Tap to turn off.':'Tap to be born '+esc(spA(q.sp))+'. Discovery and clues work as usual.'}</small></button><button class="ch" data-qz="see">See your result<small>No retakes</small></button></div></div>`;
+ if(q.sp&&SP[q.sp])h=`<div class="fld"><span class="lab">Your quiz species: ${esc(qzName(q.sp))}</span><div class="btns"><button class="ch" data-qz="toggle">Play as ${esc(spA(q.sp))}: ${f.qzOn?'On':'Off'}<small>${f.qzOn?'Your next life will be born '+esc(spA(q.sp))+'. Tap to turn off.':'Tap to be born '+esc(spA(q.sp))+'. Discovery and clues work as usual.'}</small></button><button class="ch" data-qz="see">See your result<small>No retakes</small></button>${q.again&&qzPlayed()?`<button class="ch" data-qz="open">Take the quiz again<small>New species were added! One more take. Your new result replaces the old one.</small></button>`:''}</div></div>`;
  else if(!q.taken&&qzPlayed())h=`<div class="fld"><span class="lab">New!</span><div class="btns"><button class="ch" data-qz="open">Which species are you?<small>A one-time quiz. Then you can play as your species.</small></button></div></div>`;
  if(h)rb.parentElement.insertAdjacentHTML('beforebegin',h)}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!b)return;const v=b.dataset.qz,q=QZ();
  if(v==='open'){if(q.taken)return;st.qz={intro:1,ans:[]}}
  else if(v==='go'){if(q.taken){st.qz=null}else st.qz={i:0,ans:[],ord:QZQ.map(Q=>{const o=Q[1].map((x,j)=>j);for(let i=o.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[o[i],o[r]]=[o[r],o[i]]}return o})}}
- else if(v[0]==='a'&&st.qz&&!st.qz.res){st.qz.ans.push(+v.slice(1));st.qz.i++;if(st.qz.i>=QZQ.length){const t=qzScore(st.qz.ans);qzSave({taken:1,sp:t[0],top:t});st.qz={res:t}}}
+ else if(v[0]==='a'&&st.qz&&!st.qz.res){st.qz.ans.push(+v.slice(1));st.qz.i++;if(st.qz.i>=QZQ.length){const t=qzScore(st.qz.ans);qzSave({taken:1,sp:t[0],top:t,n:SPK.length,again:0});st.qz={res:t}}}
  else if(v==='see'){if(q.top)st.qz={res:q.top}}
  else if(v==='play'){st.form.qzOn=1;st.qz=null}
  else if(v==='close'){st.qz=null}
@@ -45,3 +46,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!
  try{save()}catch(x){}render();window.scrollTo(0,0)});
 // being born as your quiz species
 {const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{const q=QZ();if(p&&f&&f.qzOn&&q.sp&&SP[q.sp]&&!(st&&st.smKeep)){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,q.sp,'born');p.qzSp=1}}catch(e){}return p}}
+
+// quiz: add Loluria to some answers
+{const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].loluria=w};
+ add('Pick a sound','Rain on a window',2);add('Your favorite time of day','Sunrise',2);add('Pick something to keep in your pocket','A seashell',1);add('Where would you go to be alone?','The beach',1);add('Something precious is lost. You...','Wait for it to come back',2);add('If you could keep one moment forever','A quiet night',1);add('What do people get wrong about you?','That you are sweet',1);add('Your friends call you when they need...','Advice',1)}
+
+{const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].saela=w};
+ add('What bothers you most?','Being ignored',1);add('Pick a sound','Waves',1);add('Pick something to keep in your pocket','A seashell',2);add('What do people get wrong about you?','That you are sweet',2);add('At a party you are usually...','In the middle of it',1);add('Your friends call you when they need...','Someone to make them laugh',1);add('If you could keep one moment forever','Laughing with friends',1)}
+
+{const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].pystra=w};
+ add('Pick a sound','A crackling fire',2);add('Your friends call you when they need...','Someone to back them up',1);add('What bothers you most?','Being trapped',1);add('At a party you are usually...','In the middle of it',1);add('Your favorite time of day','Sunset',1);add('Something precious is lost. You...','Search everywhere',1);add('If you could keep one moment forever','A storm',1)}
