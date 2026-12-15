@@ -2,7 +2,7 @@
 // Afterwards the create screen has a lasting "Play as your quiz species" option you can use for as many lives as you want.
 const QZK='eol-quiz';
 // Petra 2026-12-14: whenever a new species is added, the quiz unlocks for one more take (q.n = species count at the last take; old takes count as 19).
-const QZ=()=>{try{const q=JSON.parse(localStorage.getItem(QZK)||'{}')||{};if(q.taken&&(q.n||19)<SPK.length){q.taken=0;q.again=1}return q}catch(e){return{}}};
+const QZ=()=>{try{const q=JSON.parse(localStorage.getItem(QZK)||'{}')||{};if(q.taken&&((q.n||19)<SPK.length+(typeof SPGONE==="object"?SPGONE.length:0)||(typeof SPGONE==="object"&&SPGONE.includes(q.sp)))){q.taken=0;q.again=1}return q}catch(e){return{}}};
 const qzSave=o=>{try{localStorage.setItem(QZK,JSON.stringify({...QZ(),...o}))}catch(e){}};
 const QZQ=[
  ['You wake up at 3 AM. Why?',[['A sound outside',{calune:2,felisari:2,wechuge:1}],['A dream you can\'t shake',{starborn:2,fae:1,dryad:1,veirora:1}],['You\'re thirsty',{vampire:2,merfolk:2}],['The room feels too warm',{veirora:2,wechuge:1,aracinia:1}],['You never really sleep',{umbral:2,vampire:1,blank:1,elf:1}]]],
@@ -38,7 +38,7 @@ function qzView(){const q=st.qz,app=document.getElementById('app');if(!app||!q)r
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!b)return;const v=b.dataset.qz,q=QZ();
  if(v==='open'){if(q.taken)return;st.qz={intro:1,ans:[]}}
  else if(v==='go'){if(q.taken){st.qz=null}else st.qz={i:0,ans:[],ord:QZQ.map(Q=>{const o=Q[1].map((x,j)=>j);for(let i=o.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[o[i],o[r]]=[o[r],o[i]]}return o})}}
- else if(v[0]==='a'&&st.qz&&!st.qz.res){st.qz.ans.push(+v.slice(1));st.qz.i++;if(st.qz.i>=QZQ.length){const t=qzScore(st.qz.ans);qzSave({taken:1,sp:t[0],top:t,n:SPK.length,again:0});st.qz={res:t}}}
+ else if(v[0]==='a'&&st.qz&&!st.qz.res){st.qz.ans.push(+v.slice(1));st.qz.i++;if(st.qz.i>=QZQ.length){const t=qzScore(st.qz.ans);qzSave({taken:1,sp:t[0],top:t,n:SPK.length+(typeof SPGONE==="object"?SPGONE.length:0),again:0});st.qz={res:t}}}
  else if(v==='see'){if(q.top)st.qz={res:q.top}}
  else if(v==='play'){st.form.qzOn=1;st.qz=null}
  else if(v==='close'){st.qz=null}
