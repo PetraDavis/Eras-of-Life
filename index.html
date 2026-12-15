@@ -7419,7 +7419,7 @@ function tstPanel(){const p=st.p,m=p.mg,h=typeof hn==='function'?hn():null,L=[];
 // Afterwards the create screen has a lasting "Play as your quiz species" option you can use for as many lives as you want.
 const QZK='eol-quiz';
 // Petra 2026-12-14: whenever a new species is added, the quiz unlocks for one more take (q.n = species count at the last take; old takes count as 19).
-const QZ=()=>{try{const q=JSON.parse(localStorage.getItem(QZK)||'{}')||{};if(q.taken&&(q.n||19)<SPK.length){q.taken=0;q.again=1}return q}catch(e){return{}}};
+const QZ=()=>{try{const q=JSON.parse(localStorage.getItem(QZK)||'{}')||{};if(q.taken&&((q.n||19)<SPK.length+(typeof SPGONE==="object"?SPGONE.length:0)||(typeof SPGONE==="object"&&SPGONE.includes(q.sp)))){q.taken=0;q.again=1}return q}catch(e){return{}}};
 const qzSave=o=>{try{localStorage.setItem(QZK,JSON.stringify({...QZ(),...o}))}catch(e){}};
 const QZQ=[
  ['You wake up at 3 AM. Why?',[['A sound outside',{calune:2,felisari:2,wechuge:1}],['A dream you can\'t shake',{starborn:2,fae:1,dryad:1,veirora:1}],['You\'re thirsty',{vampire:2,merfolk:2}],['The room feels too warm',{veirora:2,wechuge:1,aracinia:1}],['You never really sleep',{umbral:2,vampire:1,blank:1,elf:1}]]],
@@ -7455,7 +7455,7 @@ function qzView(){const q=st.qz,app=document.getElementById('app');if(!app||!q)r
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!b)return;const v=b.dataset.qz,q=QZ();
  if(v==='open'){if(q.taken)return;st.qz={intro:1,ans:[]}}
  else if(v==='go'){if(q.taken){st.qz=null}else st.qz={i:0,ans:[],ord:QZQ.map(Q=>{const o=Q[1].map((x,j)=>j);for(let i=o.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[o[i],o[r]]=[o[r],o[i]]}return o})}}
- else if(v[0]==='a'&&st.qz&&!st.qz.res){st.qz.ans.push(+v.slice(1));st.qz.i++;if(st.qz.i>=QZQ.length){const t=qzScore(st.qz.ans);qzSave({taken:1,sp:t[0],top:t,n:SPK.length,again:0});st.qz={res:t}}}
+ else if(v[0]==='a'&&st.qz&&!st.qz.res){st.qz.ans.push(+v.slice(1));st.qz.i++;if(st.qz.i>=QZQ.length){const t=qzScore(st.qz.ans);qzSave({taken:1,sp:t[0],top:t,n:SPK.length+(typeof SPGONE==="object"?SPGONE.length:0),again:0});st.qz={res:t}}}
  else if(v==='see'){if(q.top)st.qz={res:q.top}}
  else if(v==='play'){st.form.qzOn=1;st.qz=null}
  else if(v==='close'){st.qz=null}
@@ -7483,6 +7483,20 @@ const GOLD={veirora:1.5,starborn:1.5,aracinia:1.5,wechuge:1.5,storm:1.3,dryad:.6
 // Pystra (22nd species): hunters 1.2, government 1.2 (Petra to confirm)
 HPRI.pystra=1.2;GPRI.pystra=1.2;
 {const _h=heat;heat=function(v){if(v>0&&mg()&&mg().sp==='pystra'&&mg().known)v=Math.round(v*1.2);return _h(v)}}
+// ===== RETIRED SPECIES (Petra 2026-12-15): Grinners, Felisari, Dryad, Half-giant.
+// They stay in SP so old saves and NPCs keep working, but they are removed from SPK, so no new ones are born,
+// met, offered by fae deals or the Rite, rolled in the quiz, or taught at magic school. Their books are hidden.
+var SPGONE=['grinner','felisari','dryad','giant'];
+for(const k of SPGONE){const i=SPK.indexOf(k);if(i>=0)SPK.splice(i,1)}
+var TEACHGONE=[];for(let i=TEACH.length-1;i>=0;i--)if(SPGONE.includes(TEACH[i].sp))TEACHGONE.push(...TEACH.splice(i,1));
+{const L=LIBB;for(let i=L.length-1;i>=0;i--){const b=L[i];if(b.sp.includes('*'))continue;const left=b.sp.filter(x=>!SPGONE.includes(x));if(!left.length)L.splice(i,1);else b.sp=left}
+ const fix={"Hunting tips thread (pinned)":"Sea folk: check who smells like the ocean in a landlocked town. Check the pool cameras for faint scales. And watch who always finds an excuse to go swimming.",
+ "Brother Aldous's Secret Bestiary":"The spider-dragon in our cellar was gentle and spun silk for the altar cloths. She asked for nothing but a quiet corner and a little warmth. I hid this book so the bishop would never find her.",
+ "A Lady Naturalist's Unpublished Notebook":"My nephew gives everyone little shocks and loves thunderstorms. When he is upset, the sky goes gray over the garden. I shall never publish this. He is my family, not my specimen.",
+ "Mars Medical Bay, Case Notes":"The merfolk patient weakens fast in the dry Martian air and needs the reservoir every few days. The Tempestari patient is miserable in the sealed domes; there is no wind on Mars."};
+ for(const b of L)if(fix[b.t])b.x=fix[b.t]}
+// an old save whose mentor or classes were with a retired teacher keeps that teacher
+{const _r=render;render=function(){try{const s=st.p&&st.p.ms;if(s)for(const t of TEACHGONE)if((s.mentor===t.k||(s.tc&&s.tc[t.k]))&&!TEACH.includes(t))TEACH.push(t)}catch(e){}return _r.apply(this,arguments)}}
 // ===== Rheumatologist (a special mention for Petra's mom) and joint healers in older eras
 CAR.mod.push({k:'rheum',L:['rheumatology fellow','rheumatologist','head of rheumatology'],e:'med',m:'medicine',pay:88});
 CAR.c50.push({k:'rheum',L:['rheumatology resident','rheumatologist','chief of rheumatology'],e:'med',m:'medicine',pay:70});
