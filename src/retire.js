@@ -1,14 +1,25 @@
-// ===== RETIRED SPECIES (Petra 2026-12-15): Grinners, Felisari, Dryad, Half-giant.
+// ===== RETIRED SPECIES (Petra 2026-12-15): Grinners, Felisari, Dryad, Half-giant (and Dwarf, Petra 2026-12-15).
 // They stay in SP so old saves and NPCs keep working, but they are removed from SPK, so no new ones are born,
 // met, offered by fae deals or the Rite, rolled in the quiz, or taught at magic school. Their books are hidden.
-var SPGONE=['grinner','felisari','dryad','giant'];
+var SPGONE=['grinner','felisari','dryad','giant','dwarf','demon'];
+// the hiding-from-hunters class stays; its dwarf teacher is replaced by a vampire teacher
+{const t=TEACH.find(t=>t.k==='hunters');if(t&&t.sp==='dwarf'){t.sp='vampire';t.n='Master Orrin Greycloak';t.d='Gruff and strict, but he has kept hundreds of students hidden from hunters over the centuries, and he never lets anyone forget it.'}}
 for(const k of SPGONE){const i=SPK.indexOf(k);if(i>=0)SPK.splice(i,1)}
 var TEACHGONE=[];for(let i=TEACH.length-1;i>=0;i--)if(SPGONE.includes(TEACH[i].sp))TEACHGONE.push(...TEACH.splice(i,1));
 {const L=LIBB;for(let i=L.length-1;i>=0;i--){const b=L[i];if(b.sp.includes('*'))continue;const left=b.sp.filter(x=>!SPGONE.includes(x));if(!left.length)L.splice(i,1);else b.sp=left}
  const fix={"Hunting tips thread (pinned)":"Sea folk: check who smells like the ocean in a landlocked town. Check the pool cameras for faint scales. And watch who always finds an excuse to go swimming.",
  "Brother Aldous's Secret Bestiary":"The spider-dragon in our cellar was gentle and spun silk for the altar cloths. She asked for nothing but a quiet corner and a little warmth. I hid this book so the bishop would never find her.",
  "A Lady Naturalist's Unpublished Notebook":"My nephew gives everyone little shocks and loves thunderstorms. When he is upset, the sky goes gray over the garden. I shall never publish this. He is my family, not my specimen.",
+ "Old Earth Fairy Tales, Restored Archive":"Long ago on Old Earth, the elves danced in rings of light and sang to the stars on midsummer nights. Nobody knows if they were ever real.",
+ "Signs of the Hidden Among Us":"If the child cannot tell a lie, even to save itself, note it. If a star fell the night it was born and its hair shines white under the moon, note it. Report every note to the bishop.",
+ "The Burned Diary of a Witchfinder":"The golden boy healed my horse with his hands. I was told to report him. I could not do it. [pages missing]",
+ "Marks on the Tally Stick":"Scales after the river: sea-kin. Frost on summer grass: the cold one. Flowers out of season where someone sat: the woods-kin. Little gems where someone rested: the clear ones.",
+ "The Saga of the Hidden Kinds":"Know your kin by small signs. The sea-folk must swim. The fire-folk must stay out of the rain. The clear ones must stay away from loud horns. The mirror-faced ones are not welcome at the fae court, but they are kin all the same. Shelter any of us who knock at your door.",
+ "Which Magical Species Are You? Take the Quiz!":"Do you like pizza? You're an elf! Do you love the color purple? Definitely a fae. Do you stay up late on your phone? Sorry, you're a vampire.",
+ "Anomalous Lifespans in Hidden Populations":"Estimated extra years beyond a human life: angel-touched 15, merfolk 30, wechuge 40, Blank 50, Calune 120, Tempestari 150, Saela 150, Loluria 200, Slaemira 200, elf 250, Pystra 250, Veirora 250, Umbral 300, vampire 350, fae 375, Aracinia 400, Prisani 400, Starborn 500. The human children of long-lived subjects age normally.",
+ "SafeHaven":"Tonight: clear skies, good for Starborn. Heat warning Saturday, Veirora and wechuge stay cool. Hunter sighting near the old church; Umbral, stay in the shadows. Fireworks downtown Friday, so Prisani and Slaemira friends, find somewhere quiet. Reminder: changing your name too often gets noticed. Stay safe.",
+ "OmniPedia: Magical Species (auto-written)":"Fae are a type of insect. Aracinia are robots built in 2089. Pystra love swimming and are the best divers in the solar system. Starborn come from the planet Neptune.",
  "Mars Medical Bay, Case Notes":"The merfolk patient weakens fast in the dry Martian air and needs the reservoir every few days. The Tempestari patient is miserable in the sealed domes; there is no wind on Mars."};
- for(const b of L)if(fix[b.t])b.x=fix[b.t]}
+ for(const b of L){if(fix[b.t])b.x=fix[b.t];b.x=b.x.replace(/ Modern museum card: "A 19th-century physician's casebook describing a patient who could shrink at will\.[^"]*"/,'')}}
 // an old save whose mentor or classes were with a retired teacher keeps that teacher
 {const _r=render;render=function(){try{const s=st.p&&st.p.ms;if(s)for(const t of TEACHGONE)if((s.mentor===t.k||(s.tc&&s.tc[t.k]))&&!TEACH.includes(t))TEACH.push(t)}catch(e){}return _r.apply(this,arguments)}}
