@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!
  else if(v==='toggle'){st.form.qzOn=st.form.qzOn?0:1}
  try{save()}catch(x){}render();window.scrollTo(0,0)});
 // being born as your quiz species
-{const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{const q=QZ();if(p&&f&&f.qzOn&&q.sp&&SP[q.sp]&&!(st&&st.smKeep)){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,q.sp,'born');p.qzSp=1}}catch(e){}return p}}
+{const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{const q=QZ();if(p&&f&&f.qzOn&&!(typeof tstNm==='function'&&tstNm(f.name)&&f.tstSp)&&q.sp&&SP[q.sp]&&!(st&&st.smKeep)){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,q.sp,'born');p.qzSp=1}}catch(e){}return p}}
 
 // quiz: add Loluria to some answers
 {const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].loluria=w};
@@ -62,3 +62,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!
 // Slaemira quiz answers (Petra 2026-12-15)
 {const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].slaemira=w};
  add('You wake up at 3 AM. Why?','A dream you can\'t shake',3);add('If you could keep one moment forever','A quiet night',2);add('Where would you go to be alone?','An old library',1);add('Pick a sound','Rain on a window',1);add('What do people get wrong about you?','That you are shy',1);add('Your favorite time of day','Sunset',1);add('Something precious is lost. You...','Search everywhere',1)}
+// Quamirii quiz answers (Petra 2026-12-15) - very rare
+{const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].quamirii=w};
+ add('What bothers you most?','Being seen too clearly',2);add('Where would you go to be alone?','Nowhere',1);add('Pick a sound','Rain on a window',1);add('If you could keep one moment forever','A quiet night',1);add('What do people get wrong about you?','That you are cold',1);QZRARE.quamirii=.7}
