@@ -49,11 +49,16 @@ A.tree=function(){const p=st.p;if(!st.treeBack)st.treeBack=st.sc;const al=(a,d)=
 A.treeBack=function(){if(st.treeBack){st.sc=st.treeBack;st.treeBack=null}else menu(['What next?'])};
 const _spFA=sidePanels;sidePanels=function(){let h=_spFA();return h.replace(/(<h3>Family<\/h3>)/,`$1<div class="btns" style="margin-bottom:8px"><button class="ch" data-a="tree">See your family tree<small>Grandparents to grandkids</small></button></div>`)};
 // ---- three save slots. The active life always lives in the normal save; other slots wait in their own keys.
-const SLOTK=n=>`lifestory-slot-${n}`;const slotNow=()=>st.slotN||1;
+const SLOTK=n=>`lifestory-slot-${n}`;const slotNow=()=>{if(typeof slotFix==='function')slotFix();return st.slotN||1};
 function slotInfo(n){let s=null;if(n===slotNow())s=st;else{try{s=JSON.parse(localStorage.getItem(SLOTK(n))||'null')}catch(e){s=null}}if(!s||!s.p)return'Empty';const p=s.p;return`${p.name}, ${(ERAS[p.era]||{l:p.era}).l}, age ${s.age}${s.scr==='end'?', life over':''}`}
 function slotGo(n){const cur=slotNow();if(n===cur)return;try{localStorage.setItem(SLOTK(cur),JSON.stringify(st))}catch(e){}let s=null;try{s=JSON.parse(localStorage.getItem(SLOTK(n))||'null');localStorage.removeItem(SLOTK(n))}catch(e){}
  st=s&&s.scr?s:{scr:'create',form:{name:'',g:'girl',era:'mod',cls:'comfortable'}};st.slotN=n;st.confirm=0}
 A.slot1=()=>slotGo(1);A.slot2=()=>slotGo(2);A.slot3=()=>slotGo(3);
+// Fix (Petra 2026-12-15): erasing a life in slot 2 or 3 used to drop st.slotN, so the game thought you were in slot 1 and the next switch wrote over slot 1. Keep the slot number when a life is erased.
+const _nlSL=A.newlife;A.newlife=function(){const n=st.slotN;const r=_nlSL.apply(this,arguments);if(n&&st&&!st.slotN)st.slotN=n;return r};
+// Repair for saves already hit by the bug: no slot number but slot 1 is waiting in its own key means this life is really in slot 2 or 3.
+function slotFix(){try{if(st&&!st.slotN&&localStorage.getItem(SLOTK(1))){const f=[2,3].find(n=>!localStorage.getItem(SLOTK(n)));if(f)st.slotN=f}}catch(e){}}
+
 const slotHTML=()=>`<section class="card panel"><h3>Save slots</h3><div class="btns">${[1,2,3].map(n=>`<button class="ch${n===slotNow()?' main':''}" data-a="slot${n}">Slot ${n}${n===slotNow()?' (playing)':''}<small>${esc(slotInfo(n))}</small></button>`).join('')}</div></section>`;
 const _spSL=sidePanels;sidePanels=function(){let h=_spSL();return h.replace(/(<section class="card panel"><h3>Start over<\/h3>)/,`${slotHTML()}$1`)};
 const _rcSL=renderCreate;renderCreate=function(){_rcSL();const a=$('app');if(a&&!document.getElementById('slotBox'))a.insertAdjacentHTML('beforeend',`<div id="slotBox" style="max-width:760px;margin:16px auto">${slotHTML()}</div>`)};
