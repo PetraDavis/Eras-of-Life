@@ -56,3 +56,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!
 
 {const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].pystra=w};
  add('Pick a sound','A crackling fire',2);add('Your friends call you when they need...','Someone to back them up',1);add('What bothers you most?','Being trapped',1);add('At a party you are usually...','In the middle of it',1);add('Your favorite time of day','Sunset',1);add('Something precious is lost. You...','Search everywhere',1);add('If you could keep one moment forever','A storm',1)}
+// Prisani quiz answers (Petra 2026-12-15)
+{const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].prisani=w};
+ add('Pick something to keep in your pocket','A smooth stone',3);add('What do people get wrong about you?','That you are simple',2);add('What bothers you most?','Being rushed',1);add('What bothers you most?','Being lied to',1);add('Where would you go to be alone?','An old library',1);add('Pick a sound','Rain on a window',1);add('A stranger is staring at you. You...','Stare back',1)}
+// Slaemira quiz answers (Petra 2026-12-15)
+{const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].slaemira=w};
+ add('You wake up at 3 AM. Why?','A dream you can\'t shake',3);add('If you could keep one moment forever','A quiet night',2);add('Where would you go to be alone?','An old library',1);add('Pick a sound','Rain on a window',1);add('What do people get wrong about you?','That you are shy',1);add('Your favorite time of day','Sunset',1);add('Something precious is lost. You...','Search everywhere',1)}
