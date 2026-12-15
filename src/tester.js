@@ -15,3 +15,13 @@ function tstPanel(){const p=st.p,m=p.mg,h=typeof hn==='function'?hn():null,L=[];
  for(const g of (p.fg||[])){const a=npc(g.a),b=npc(g.b);if(a&&b)li('Grudge',`${a.first} vs ${b.first} (${g.why}${g.life?', lifelong':''})`)}
  return `<section class="card panel"><h3>Tester mode</h3><ul class="ppl">${L.join('')}</ul></section>`}
 {const _sp=sidePanels;sidePanels=function(){const h=_sp.apply(this,arguments);try{if(tstOn())return tstPanel()+h}catch(e){}return h}}
+// Petra 2026-12-15: when the name is "Auria", the create screen shows a species picker (tester only).
+const tstNm=n=>String(n||'').trim().toLowerCase()==='auria';
+{const _rc=renderCreate;renderCreate=function(){const r=_rc.apply(this,arguments);try{const f=st.form,rb=document.getElementById('roll'),nm=document.getElementById('nm');if(!rb||!nm)return r;
+ const opts=[['','Random (normal rules)'],['human','Human (no species)']].concat(SPK.map(k=>[k,SP[k].n])).map(([v,t])=>`<option value="${v}"${(f.tstSp||'')===v?' selected':''}>${esc(t)}</option>`).join('');
+ rb.parentElement.insertAdjacentHTML('beforebegin',`<div class="fld" id="tstBox" style="display:${tstNm(f.name)?'block':'none'}"><label for="tstSp">Tester mode: species</label><select id="tstSp">${opts}</select></div>`);
+ document.getElementById('tstSp').addEventListener('change',e=>{f.tstSp=e.target.value;try{save()}catch(x){}});
+ nm.addEventListener('input',()=>{const b=document.getElementById('tstBox');if(b)b.style.display=tstNm(nm.value)?'block':'none'})}catch(e){}return r}}
+{const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{if(p&&f&&tstNm(f.name)&&f.tstSp){
+ if(f.tstSp==='human'){if(p.mg){p.mg.sp=null;p.mg.how=''}p.appSp=null}
+ else if(SP[f.tstSp]){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,f.tstSp,'tester');p.mg.how='born';p.tstSp=1}}}catch(e){}return p}}
