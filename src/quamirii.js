@@ -25,7 +25,7 @@ TELLH.quamirii=1;TELLSEE.quamirii='your violet-blue hair and very dark blue eyes
 SPAPP.quamirii={e:['very dark blue','deep midnight blue'],h:()=>R(['dark violet','dark blue with a purple shine','blue-black with violet lights'])};
 SPPERS.quamirii=['calm','curious','dreamy'];
 // very rare: most rolls that land on Quamirii are rerolled
-{const _ss=setSpecies;setSpecies=function(p,k,how){if(k==='quamirii'&&how==='born'&&pr(.7))k=R(SPK.filter(x=>x!=='quamirii'));return _ss.call(this,p,k,how)}}
+{const _ss=setSpecies;setSpecies=function(p,k,how){if(k==='quamirii'&&how==='born'&&!(p&&p.tstForce)&&pr(.7))k=R(SPK.filter(x=>x!=='quamirii'));return _ss.call(this,p,k,how)}}
 {const _mk=makeNPC;makeNPC=function(kind){const n=_mk.apply(this,arguments);try{if(n.sp==='quamirii'&&pr(.7)){const k=R(SPK.filter(x=>x!=='quamirii'));n.sp=k;n.looks=ri(...SP[k].lv);n.style=R(SP[k].sty)}}catch(e){}return n}}
 const qmn=()=>!!(mg()&&mg().sp==='quamirii');const qmk=()=>qmn()&&mg().known;
 Object.defineProperty(SP.quamirii,'reveal',{get(){return R(['A car swerves toward you, and the whole world stops. Then you are on the other side of the street.','You feel so much, all at once, that the whole room goes quiet and everyone in it starts to cry with you.'])+' Your skin turns see-through, soft pink, purple and blue. Behind your back, wings of shattered crystal drift open, made of floating pieces that do not touch, not attached to you at all, yet somehow still yours. Your eyes glow blue-violet. Later, a calm woman with violet hair appears beside you without walking there. "Hello. You are a '+QMN+'. We are a little bit everywhere. Try not to let anyone stare at you too long."'},configurable:true});
