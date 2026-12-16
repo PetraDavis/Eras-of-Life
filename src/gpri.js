@@ -35,3 +35,6 @@ HPRI.quamirii=1.6;GPRI.quamirii=1.6;
 HPRI.ekoni=1.2;GPRI.ekoni=1.4;HPRI.dacika=1.3;GPRI.dacika=1.1;
 {const _h=heat;heat=function(v){const m=mg();if(v>0&&m&&m.known&&(m.sp==='ekoni'||m.sp==='dacika'))v=Math.round(v*(m.sp==='ekoni'?1.2:1.3));return _h(v)}}
 {const J={ekoni:'spying through walls and wearing other faces for the government',dacika:'spying from the shadows for the government'};for(const k in J)if(SPG[k]&&!SPG[k].job)SPG[k].job=J[k]}
+// Halcyra (my picks, ask Petra): hunters 1.2, government 1.3
+HPRI.halcyra=1.2;GPRI.halcyra=1.3;
+{const _h=heat;heat=function(v){const m=mg();if(v>0&&m&&m.known&&m.sp==='halcyra')v=Math.round(v*1.2);return _h(v)}}
