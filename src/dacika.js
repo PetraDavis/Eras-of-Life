@@ -1,9 +1,9 @@
 // ===== DACIKA (darkness folk, Petra 2026-12-16; name to confirm). True form: smoky black skin that drifts like shadow at the edges,
-// pale silver eyes with no pupils. Human form tell: very dark eyes that seem to swallow light. Good-looking + Gloomy or Mysterious. +220.
+// pale silver eyes with no pupils. Human form tell: very dark eyes that seem to swallow light. Good-looking + Gloomy (Petra). +220.
 // Reveal 13-15 (my pick). Hunters 1.3, government 1.1 (in gpri.js). Powers: shadow step, night sight, darken a room, hide in shadow.
 // Weakness: bright sunlight drains energy.
 const DAN='Dacika';
-SP.dacika={n:DAN,a:'a',lv:[52,66],sty:['gloomy','mysterious'],life:220,
+SP.dacika={n:DAN,a:'a',lv:[52,66],sty:['gloomy'],life:220,
  birth:'You are born in the middle of the night, during a storm that knocked out every lamp in town. When the candles are lit, your eyes are so dark they seem to drink the light.',
  kid:['You never need a night-light. You can see fine in the dark.','Your eyes are so dark that people cannot tell where you are looking.','Long summer days at the beach leave you exhausted for days.','In photos, the shadows around you always look a little deeper.'],
  late:'You can see in total darkness like it is dusk. Shadows feel soft and welcoming, like a blanket. Bright sun, though, drains you like a long fever.',

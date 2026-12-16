@@ -1,11 +1,11 @@
 // ===== EKONI (bone + echo folk, Petra 2026-12-16). Usually very friendly. True form: silver hair, sky blue eyes, antlers,
 // a small teardrop sky blue gem at the base of the throat, bone plates wrapping the lower neck beside it, a slim bone ridge along each shoulder.
-// Human form tell: very light blonde hair + sky blue eyes. Beautiful + Ethereal. +180. Reveal 12-14 (my pick). Hunters 1.2, government 1.4 (in gpri.js).
+// Human form tell: very light blonde hair + sky blue eyes. Beautiful + Delicate (Petra). +180. Reveal 12-14 (my pick). Hunters 1.2, government 1.4 (in gpri.js).
 // Powers: echo sight, throw your voice, singing, echo double, borrow a face (shapeshift), mend bones, bone snap. Always sense what sight cannot.
 // Gem: part of them. They can shed it (a new one grows in about 2 years); without it they are weaker. A shed gem worn by someone else lets them sense
 // what sight cannot. Gem uses are in EKGEM so more can be added. Weakness: loud noise dazes them.
 const EKN='Ekoni';
-SP.ekoni={n:EKN,a:'an',lv:[70,83],sty:['ethereal'],life:180,
+SP.ekoni={n:EKN,a:'an',lv:[70,83],sty:['delicate'],life:180,
  birth:'You are born on a quiet morning, and your first cry echoes strangely, as if the room were much bigger than it is. Your hair is so light it is almost white, and your eyes are a clear sky blue.',
  kid:['You always know where everyone in the house is, even with your eyes closed.','When you sing, the whole room goes still. Grown-ups stop talking to listen.','You can make your voice sound like it is coming from the closet. Your little cousins love it.','Your hair is so light it almost glows, and your eyes are the clear blue of a summer sky.'],
  late:'You can hear the shape of a room just by humming. You know who is behind a door before it opens. When someone hurts their arm, you can almost feel the bone, and you know if it is broken. And very loud noises make your head spin.',
