@@ -56,6 +56,7 @@ for x in friends2 pets family2 diff voice2 notes work2 fdeath hangout steal; do 
 [ -f retire.js ] && F="$F retire.js"
 [ -f rheum.js ] && F="$F rheum.js"
 [ -f disasters.js ] && F="$F disasters.js"
+[ -f npcage.js ] && F="$F npcage.js"
 F="$F render.js"
 { echo '{'; cat $F; echo '}'; } > /tmp/g2.js && node --check /tmp/g2.js || exit 1
 { cat head.html; echo '<script>{'; cat $F; echo '}</script></body></html>'; } > ../index.html
