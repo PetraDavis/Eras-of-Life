@@ -18,10 +18,10 @@ function tstPanel(){const p=st.p,m=p.mg,h=typeof hn==='function'?hn():null,L=[];
 // Petra 2026-12-15: when the name is "Auria", the create screen shows a species picker (tester only).
 const tstNm=n=>String(n||'').trim().toLowerCase()==='auria';
 {const _rc=renderCreate;renderCreate=function(){const r=_rc.apply(this,arguments);try{const f=st.form,rb=document.getElementById('roll'),nm=document.getElementById('nm');if(!rb||!nm)return r;
- const opts=[['','Random (normal rules)'],['human','Human (no species)']].concat(SPK.map(k=>[k,SP[k].n])).map(([v,t])=>`<option value="${v}"${(f.tstSp||'')===v?' selected':''}>${esc(t)}</option>`).join('');
+ const opts=[['','Random (normal rules)'],['human','Human (no species)']].concat(SPK.map(k=>[k,cap(SP[k].n)])).map(([v,t])=>`<option value="${v}"${(f.tstSp||'')===v?' selected':''}>${esc(t)}</option>`).join('');
  rb.parentElement.insertAdjacentHTML('beforebegin',`<div class="fld" id="tstBox" style="display:${tstNm(f.name)?'block':'none'}"><label for="tstSp">Tester mode: species</label><select id="tstSp">${opts}</select></div>`);
  document.getElementById('tstSp').addEventListener('change',e=>{f.tstSp=e.target.value;try{save()}catch(x){}});
  nm.addEventListener('input',()=>{const b=document.getElementById('tstBox');if(b)b.style.display=tstNm(nm.value)?'block':'none'})}catch(e){}return r}}
 {const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{if(p&&f&&tstNm(f.name)&&f.tstSp){
  if(f.tstSp==='human'){if(p.mg){p.mg.sp=null;p.mg.how=''}p.appSp=null}
- else if(SP[f.tstSp]){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,f.tstSp,'tester');p.mg.how='born';p.tstSp=1}}}catch(e){}return p}}
+ else if(SP[f.tstSp]){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;p.tstForce=1;setSpecies(p,f.tstSp,'born');delete p.tstForce;p.mg.known=0;p.tstSp=1}}}catch(e){}return p}}

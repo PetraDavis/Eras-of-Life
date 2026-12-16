@@ -32,7 +32,7 @@ function qzView(){const q=st.qz,app=document.getElementById('app');if(!app||!q)r
  else{const Q=QZQ[q.i];h=`<div class="card"><div class="create"><p class="lead">Question ${q.i+1} of ${QZQ.length}</p><h2>${esc(Q[0])}</h2><div class="btns">${(q.ord&&q.ord[q.i]||Q[1].map((x,j)=>j)).map(j=>`<button class="ch" data-qz="a${j}">${esc(Q[1][j][0])}</button>`).join('')}</div></div></div>`}
  app.innerHTML=h}
 {const _rc=renderCreate;renderCreate=function(){if(st.qz){document.getElementById('where').textContent='Which species are you?';qzView();return}const r=_rc.apply(this,arguments);try{const q=QZ(),f=st.form;const rb=document.getElementById('roll');if(!rb)return r;let h='';
- if(q.sp&&SP[q.sp])h=`<div class="fld"><span class="lab">Your quiz species: ${esc(qzName(q.sp))}</span><div class="btns"><button class="ch" data-qz="toggle">Play as ${esc(spA(q.sp))}: ${f.qzOn?'On':'Off'}<small>${f.qzOn?'Your next life will be born '+esc(spA(q.sp))+'. Tap to turn off.':'Tap to be born '+esc(spA(q.sp))+'. Discovery and clues work as usual.'}</small></button><button class="ch" data-qz="see">See your result<small>No retakes</small></button>${q.again&&qzPlayed()?`<button class="ch" data-qz="open">Take the quiz again<small>New species were added! One more take. Your new result replaces the old one.</small></button>`:''}</div></div>`;
+ if(q.sp&&SP[q.sp]&&SPK.includes(q.sp))h=`<div class="fld"><span class="lab">Your quiz species: ${esc(qzName(q.sp))}</span><div class="btns"><button class="ch" data-qz="toggle">Play as ${esc(spA(q.sp))}: ${f.qzOn?'On':'Off'}<small>${f.qzOn?'Your next life will be born '+esc(spA(q.sp))+'. Tap to turn off.':'Tap to be born '+esc(spA(q.sp))+'. Discovery and clues work as usual.'}</small></button><button class="ch" data-qz="see">See your result<small>No retakes</small></button>${q.again&&qzPlayed()?`<button class="ch" data-qz="open">Take the quiz again<small>New species were added! One more take. Your new result replaces the old one.</small></button>`:''}</div></div>`;
  else if(!q.taken&&qzPlayed())h=`<div class="fld"><span class="lab">New!</span><div class="btns"><button class="ch" data-qz="open">Which species are you?<small>A one-time quiz. Then you can play as your species.</small></button></div></div>`;
  if(h)rb.parentElement.insertAdjacentHTML('beforebegin',h)}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!b)return;const v=b.dataset.qz,q=QZ();
@@ -45,7 +45,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qz]');if(!
  else if(v==='toggle'){st.form.qzOn=st.form.qzOn?0:1}
  try{save()}catch(x){}render();window.scrollTo(0,0)});
 // being born as your quiz species
-{const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{const q=QZ();if(p&&f&&f.qzOn&&!(typeof tstNm==='function'&&tstNm(f.name)&&f.tstSp)&&q.sp&&SP[q.sp]&&!(st&&st.smKeep)){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,q.sp,'born');p.qzSp=1}}catch(e){}return p}}
+{const _rl=rollLife;rollLife=function(f){const p=_rl.apply(this,arguments);try{const q=QZ();if(p&&f&&f.qzOn&&!(typeof tstNm==='function'&&tstNm(f.name)&&f.tstSp)&&q.sp&&SP[q.sp]&&SPK.includes(q.sp)&&!(st&&st.smKeep)){if(!p.mg)p.mg=newMg();p.mg.sp=null;p.appSp=null;setSpecies(p,q.sp,'born');p.qzSp=1}}catch(e){}return p}}
 
 // quiz: add Loluria to some answers
 {const add=(q,a,w)=>{const Q=QZQ.find(x=>x[0]===q);if(!Q)return;const A_=Q[1].find(x=>x[0]===a);if(A_)A_[1].loluria=w};
