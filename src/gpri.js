@@ -38,3 +38,8 @@ HPRI.ekoni=1.2;GPRI.ekoni=1.4;HPRI.dacika=1.3;GPRI.dacika=1.1;
 // Halcyra (my picks, ask Petra): hunters 1.2, government 1.3
 HPRI.halcyra=1.2;GPRI.halcyra=1.3;
 {const _h=heat;heat=function(v){const m=mg();if(v>0&&m&&m.known&&m.sp==='halcyra')v=Math.round(v*1.2);return _h(v)}}
+// Petra 2026-12-16: Quamirii were hunted less than their 1.6 priority. Their seasonal tell slips were the weakest (1),
+// so hunters rarely picked up the trail. Now 3 (like Veirora; x1.6 heat makes them the top). Hunter arrivals also scale with priority.
+TELLH.quamirii=3;
+for(const id of ['h_arrive','h_young','h_early']){const e=EVM[id];if(!e)continue;const d=Object.getOwnPropertyDescriptor(e,'w');const base=d&&d.get?d.get:(()=>d?d.value:1);
+ Object.defineProperty(e,'w',{get(){const w=base.call(e);return typeof hpri==='function'?w*hpri():w},configurable:true})}
