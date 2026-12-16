@@ -10,7 +10,7 @@ SP.blank={n:'Blank',a:'a',lv:[52,66],sty:['unusual'],life:50,
  boost:p=>{p.tal.stage=cl(p.tal.stage+15,1,99)},
  pw:[['Spread your null field','Every spell nearby fizzles',()=>{heat(-5);if(typeof tlUp==='function')tlUp('magic',1);return['You let your null field spread. Every bit of magic around you fizzles out. For once, nobody magical can find you.']},.02],
   ['Wear someone else\'s face','Copy a face and voice',()=>{const m=st.p.mg;m.copies=(m.copies||0)+1;bump('happy',3);const t=[R(['You copy the face and voice of a shopkeeper and talk your way into the back room. It is hilarious.','You wear the face of a famous singer for an afternoon. People ask for your autograph.','You copy a stranger\'s face just to see what it feels like to be someone else for a while.'])];if(m.copies>3){bump('happy',-4);t.push('But afterward, you cannot remember your favorite song. You are wearing other faces too much, and losing little bits of yourself.')}if(typeof tlUp==='function')tlUp('lie',1);return t},.05],
-  ['Shrug off magic','Nothing magical can touch you',()=>{bump('happy',3);return[R(['A fae tries its charm on you and pouts when it slides right off.','A vampire tries to hold your gaze. You just blink at them. Nothing happens.'])]},.03]],
+  ['Shrug off magic','Nothing magical can touch you',()=>{bump('happy',3);return[R(['A fae tries its charm on you and pouts when it slides right off.','An Umbral tries to hold your gaze. You just blink at them. Nothing happens.'])]},.03]],
  end:'At the end, you look into a mirror one last time and finally see your own face clearly. It is a kind face. You were never really blank at all.'};
 SPK.push('blank');
 REVAGE.blank=[12,14];
