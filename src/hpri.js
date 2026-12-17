@@ -32,3 +32,11 @@ const hk2=()=>{const p=st.p;return p&&p.hk2!=null?npc(p.hk2):null};
 {const hkKeep=()=>{const p=st&&st.p;if(!p||!st.npcs)return;for(const k of st.npcs){if(!k.hunterKid||k.dead)continue;if(k.hTown==null)k.hTown=p.town;
   if(k.hgone)continue;if(k.far&&npcAge(k)<18&&!k.thinkDead){if(p.town===k.hTown){k.far=0;k.hstay=1}else k.hgone=1}else if(!k.far)k.hTown=p.town}};
  const _r=render;render=function(){try{hkKeep()}catch(e){}return _r.apply(this,arguments)}}
+// Petra 2026-12-16: when a hunter family moves away, all their kids (main kid, siblings, the 2nd kid) really leave.
+// Kids are tagged with their family's year (k.hnY). A kid whose family is gone moves away for good, unless they chose your side.
+{const hkFam=()=>{const p=st&&st.p;if(!p||!st.npcs)return;const h=p.hn;
+  if(h){const mine=[typeof hkAny==='function'&&hkAny(),p.hk2!=null&&npc(p.hk2),p.hsibId!=null&&npc(p.hsibId)].filter(Boolean);for(const k of mine)if(k.hunterKid&&k.hnY==null)k.hnY=h.y}
+  for(const k of st.npcs){if(!k.hunterKid||k.dead||k.hally||k.hleft||k.hmoved)continue;
+   if(p.partner===k.id||p.date===k.id)continue;
+   if(!h||k.hnY!==h.y){k.hmoved=1;k.hgone=1;k.far=1;if(p.hk2===k.id)p.hk2=null}}};
+ const _r=render;render=function(){try{hkFam()}catch(e){}return _r.apply(this,arguments)}}

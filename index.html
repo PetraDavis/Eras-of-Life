@@ -7790,6 +7790,14 @@ const hk2=()=>{const p=st.p;return p&&p.hk2!=null?npc(p.hk2):null};
 {const hkKeep=()=>{const p=st&&st.p;if(!p||!st.npcs)return;for(const k of st.npcs){if(!k.hunterKid||k.dead)continue;if(k.hTown==null)k.hTown=p.town;
   if(k.hgone)continue;if(k.far&&npcAge(k)<18&&!k.thinkDead){if(p.town===k.hTown){k.far=0;k.hstay=1}else k.hgone=1}else if(!k.far)k.hTown=p.town}};
  const _r=render;render=function(){try{hkKeep()}catch(e){}return _r.apply(this,arguments)}}
+// Petra 2026-12-16: when a hunter family moves away, all their kids (main kid, siblings, the 2nd kid) really leave.
+// Kids are tagged with their family's year (k.hnY). A kid whose family is gone moves away for good, unless they chose your side.
+{const hkFam=()=>{const p=st&&st.p;if(!p||!st.npcs)return;const h=p.hn;
+  if(h){const mine=[typeof hkAny==='function'&&hkAny(),p.hk2!=null&&npc(p.hk2),p.hsibId!=null&&npc(p.hsibId)].filter(Boolean);for(const k of mine)if(k.hunterKid&&k.hnY==null)k.hnY=h.y}
+  for(const k of st.npcs){if(!k.hunterKid||k.dead||k.hally||k.hleft||k.hmoved)continue;
+   if(p.partner===k.id||p.date===k.id)continue;
+   if(!h||k.hnY!==h.y){k.hmoved=1;k.hgone=1;k.far=1;if(p.hk2===k.id)p.hk2=null}}};
+ const _r=render;render=function(){try{hkFam()}catch(e){}return _r.apply(this,arguments)}}
 // ===== HUNTER SIBLINGS (Petra 2026-12-14): 1 in 4 hunter families (more for high-priority species) have 2 kids. Twins in your grade, or an older/younger sibling you meet later.
 // Each sibling has their own normal personality (Petra); behavior follows it. They share info, whisper together, have drama over a crush, and each makes their own choice at 18.
 const hsCold=n=>['moody','bossy','nosy','stubborn'].includes(n&&n.pers);
@@ -8192,6 +8200,11 @@ HPRI.ekoni=1.2;GPRI.ekoni=1.4;HPRI.dacika=1.3;GPRI.dacika=1.1;
 // Halcyra (my picks, ask Petra): hunters 1.2, government 1.3
 HPRI.halcyra=1.2;GPRI.halcyra=1.3;
 {const _h=heat;heat=function(v){const m=mg();if(v>0&&m&&m.known&&m.sp==='halcyra')v=Math.round(v*1.2);return _h(v)}}
+// Petra 2026-12-16: Quamirii were hunted less than their 1.6 priority. Their seasonal tell slips were the weakest (1),
+// so hunters rarely picked up the trail. Now 3 (like Veirora; x1.6 heat makes them the top). Hunter arrivals also scale with priority.
+TELLH.quamirii=3;
+for(const id of ['h_arrive','h_young','h_early']){const e=EVM[id];if(!e)continue;const d=Object.getOwnPropertyDescriptor(e,'w');const base=d&&d.get?d.get:(()=>d?d.value:1);
+ Object.defineProperty(e,'w',{get(){const w=base.call(e);return typeof hpri==='function'?w*hpri():w},configurable:true})}
 // ===== RETIRED SPECIES (Petra 2026-12-15): Grinners, Felisari, Dryad, Half-giant (and Dwarf, Petra 2026-12-15).
 // They stay in SP so old saves and NPCs keep working, but they are removed from SPK, so no new ones are born,
 // met, offered by fae deals or the Rite, rolled in the quiz, or taught at magic school. Their books are hidden.
